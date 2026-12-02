@@ -1,0 +1,712 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>GALPI · 페이지 설계 검토</title>
+<link rel="icon" href="data:,">
+<style>
+* { box-sizing: border-box; }
+body { margin: 0; background: #fff; color: #161616; font: 1rem/1.55 system-ui, sans-serif; }
+h1,h2,h3,p,figure { margin: 0; }
+h1 { font-size: clamp(2rem, 5vw, 4rem); line-height: 1.15; }
+h2 { font-size: clamp(1.5rem, 3vw, 2.4rem); }
+a { color: inherit; }
+button, .action { display: inline-flex; align-items: center; justify-content: center; min-height: 44px; padding: .55rem .85rem; border: 1px solid #888; background: #fff; color: inherit; font: inherit; text-decoration: none; cursor: pointer; }
+button[aria-pressed="true"] { background: #272727; color: #fff; border-color: #272727; }
+button:disabled { color: #666; cursor: default; }
+:focus-visible { outline: 3px solid #333; outline-offset: 3px; }
+[hidden] { display: none !important; }
+.wrap { width: min(1120px, calc(100% - 2rem)); margin-inline: auto; }
+header, footer, section { border-bottom: 1px solid #bbb; }
+header .wrap, footer .wrap, .bar { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: .75rem; }
+header .wrap, footer .wrap { padding-block: 1rem; }
+nav, .controls, .tags { display: flex; flex-wrap: wrap; gap: .5rem; align-items: center; }
+nav a { padding: .55rem .4rem; }
+section { padding-block: clamp(3rem, 8vw, 7rem); }
+section:nth-child(even) { background: #f3f3f3; }
+.stack > * + * { margin-top: 1rem; }
+.note { color: #505050; font-size: .875rem; }
+.panel { border: 1px solid #aaa; padding: clamp(.75rem, 2vw, 1.5rem); }
+.placeholder { display: grid; place-content: center; text-align: center; background: #ddd; border: 1px solid #999; padding: .5rem; }
+.choice { text-align: center; min-height: min(510px, 70vh); display: grid; align-content: center; justify-items: center; gap: 1rem; }
+.keywords { width: min(690px, 100%); display: grid; grid-template-columns: repeat(6, 1fr); gap: .5rem; }
+.keywords button { min-height: 62px; }
+.book-grid { display: grid; grid-template-columns: repeat(var(--count, 4), minmax(0,1fr)); gap: clamp(.5rem, 3vw, 2rem); }
+.book-grid button { aspect-ratio: 2 / 3; overflow-wrap: anywhere; }
+.book-detail { display: grid; grid-template-columns: minmax(120px, .7fr) 1fr; align-items: center; gap: clamp(1rem, 6vw, 5rem); }
+.book-detail .placeholder { width: min(100%, 225px); aspect-ratio: 2 / 3; margin-inline: auto; }
+.tags span { border: 1px solid #888; padding: .15rem .5rem; }
+.film { max-width: 920px; margin-inline: auto; }
+.film .placeholder { aspect-ratio: 16 / 9; }
+.app-stage { min-height: 420px; display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); align-items: center; position: relative; isolation: isolate; padding-block: 1rem; }
+.app-type { grid-area: 1 / 1 / 2 / 8; text-align: center; font-size: clamp(1.6rem, 8vw, 6rem); font-weight: 700; color: #4a4a4a; z-index: -1; overflow-wrap: anywhere; }
+.phone { grid-area: 1 / 3 / 2 / 6; justify-self: center; position: relative; width: min(100%, 178px); aspect-ratio: 375 / 812; border: 5px solid #555; background: #ddd; display: grid; place-items: center; text-align: center; padding: .3rem; }
+.layer { display: none; grid-area: 1 / 1 / 2 / 4; width: 90%; max-width: 164px; aspect-ratio: 3 / 5; transform: rotate(-8deg); }
+.layer + .layer { grid-column: 5 / 8; justify-self: end; transform: rotate(8deg); }
+.app-stage[data-layout="B"] .layer { display: grid; }
+.app-stage[data-layout="B"] .app-type { align-self: start; font-size: 1.2rem; }
+.app-stage[data-layout="C"] .phone { grid-column: var(--phone-column, 1 / 4); transform: rotate(var(--angle, -8deg)); }
+.app-stage[data-layout="C"] .app-type { grid-column: var(--type-column, 4 / 8); font-size: clamp(1.2rem, 5vw, 3rem); }
+.reward { position: absolute; inset: 30% 6% auto; min-height: 30%; background: white; border: 2px solid #333; display: grid; place-items: center; padding: .25rem; }
+.goods-editorial { display: grid; grid-template-columns: 1.5fr 1fr 1fr; grid-template-rows: repeat(2, 135px); gap: .75rem; }
+.goods-editorial > :first-child { grid-row: span 2; }
+.goods-editorial > :nth-child(4) { grid-column: span 2; }
+.showcase { position: relative; isolation: isolate; display: grid; grid-template-columns: 1fr 2fr 1fr; align-items: center; gap: .5rem; min-height: 300px; }
+.showcase .product { min-height: var(--product-height, 215px); transform: translateY(var(--product-offset, 0)); }
+.showcase .periphery { min-height: 80px; font-size: .85rem; }
+.showcase .big-name { grid-area: 1 / 1 / 2 / 4; position: relative; z-index: -1; align-self: start; text-align: center; font-size: clamp(1rem, 7vw, 4rem); font-weight: 700; }
+.showcase > :not(.big-name) { grid-row: 1; }
+.gallery { display: grid; grid-auto-flow: column; grid-auto-columns: max(210px, 40%); gap: .75rem; overflow-x: auto; padding: .25rem .25rem .7rem; }
+.gallery .placeholder { min-height: 205px; }
+.hotspots { width: 100%; position: relative; min-height: 215px; aspect-ratio: 16 / 9; }
+.hotspots button { position: absolute; top: var(--y); left: var(--x); transform: translate(-50%, -50%); }
+.hotspots .caption { align-self: end; position: absolute; bottom: .5rem; inset-inline: .5rem; }
+.type-section { min-height: 60vh; display: grid; place-items: center; text-align: center; }
+.type-section h2 { font-size: clamp(2.3rem, 9vw, 6.5rem); }
+.logo { display: inline-flex; align-items: center; gap: .6rem; }
+.logo .placeholder { min-width: 3rem; }
+@media (max-width: 620px) {
+  .keywords { grid-template-columns: repeat(2, 1fr); }
+  .book-grid { grid-template-columns: repeat(2, minmax(0,1fr)); }
+  .book-detail { grid-template-columns: 1fr; }
+  .book-detail .placeholder { width: min(55%, 160px); }
+  .app-stage { min-height: 360px; }
+  .phone { grid-column: 2 / 7; width: min(100%, 132px); }
+  .app-stage[data-layout="C"] .phone { width: min(100%, 105px); }
+  .app-stage[data-layout="B"] .layer { font-size: .75rem; }
+  .goods-editorial { grid-template-rows: repeat(2, 90px); font-size: .8rem; }
+  .showcase .periphery { padding: .25rem; }
+  .gallery { grid-auto-columns: 75%; }
+}
+</style>
+</head>
+<body>
+<header id="top">
+  <div class="wrap">
+    <a class="logo" href="#top" aria-label="갈피 처음"><strong>GALPI · 갈피</strong></a>
+    <nav aria-label="섹션 이동">
+      <a href="#hero">이야기 추천</a><a href="#film">브랜드 영상</a><a href="#app">앱 서비스</a><a href="#goods">굿즈</a>
+    </nav>
+  </div>
+</header>
+<main>
+  <section id="hero">
+    <div class="wrap">
+      <div class="choice">
+        <h1>오늘, 어떤 이야기가 필요한가요?</h1>
+        <p>지금의 감정이나 상황에 맞는 키워드를 골라보세요.</p>
+        <div class="keywords" id="keywords" aria-label="감정 및 상황"></div>
+      </div>
+      <div id="hero-expanded" class="stack panel" hidden>
+        <div class="bar">
+          <p id="hero-state" role="status"></p>
+          <button type="button" id="reset-hero">감정 다시 선택</button>
+        </div>
+        <p class="note">테마 적용 범위 · 헤더, 히어로, 영상 주변, 앱 서비스, 굿즈, 타이포그래피, 푸터의 배경·텍스트·조작 요소. 원본 이미지와 영상 색상 유지.</p>
+        <div id="recommendations" class="stack">
+          <h2>추천 이야기</h2>
+          <p class="note">배치 비교용 · 목록과 선택 상태의 구성을 참고했으며 최종 배열은 검토 중입니다.</p>
+          <div class="controls" id="book-count" aria-label="추천 책 수 비교">
+            <button type="button" data-count="4" aria-pressed="true">4권</button>
+            <button type="button" data-count="5" aria-pressed="false">5권</button>
+          </div>
+          <div id="book-grid" class="book-grid"></div>
+        </div>
+        <div id="book-detail" class="book-detail" hidden>
+          <div class="placeholder" aria-hidden="true">선택한 책 표지</div>
+          <div class="stack">
+            <h2 id="book-title" tabindex="-1"></h2>
+            <p id="book-intro"></p>
+            <p id="book-excerpt"></p>
+            <div id="book-tags" class="tags"></div>
+            <div class="controls">
+              <button type="button" id="back-books">다른 책 보기</button>
+              <button type="button" id="detail-reset">다른 감정 선택</button>
+              <a class="action" href="#film">브랜드 영상으로</a>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+  <section id="film">
+    <div class="wrap film stack">
+      <h2>브랜드 광고 영상</h2>
+      <div class="placeholder">광고 영상 자리 · 16:9</div>
+      <div class="bar">
+        <div class="controls"><button type="button" disabled>재생</button><button type="button" disabled>정지</button></div>
+        <p class="note">재생 조작 위치 확인 · 스크롤 연출 검토 중</p>
+      </div>
+    </div>
+  </section>
+  <section id="app">
+    <div class="wrap stack">
+      <h2>앱 서비스와 완독 리워드</h2>
+      <div class="controls" id="app-options" aria-label="앱 레이아웃 비교">
+        <button type="button" data-layout="A" aria-pressed="true">A · 중앙 스마트폰</button>
+        <button type="button" data-layout="B" aria-pressed="false">B · 펼쳐지는 화면</button>
+        <button type="button" data-layout="C" aria-pressed="false">C · 챕터형</button>
+      </div>
+      <p class="note">장소 탐색 → 나의 이야기 보관함 → 감정 선택 → 완독 → 리워드 팝업</p>
+      <div class="app-stage panel" id="app-stage" data-layout="A">
+        <div class="app-type" id="app-type" aria-hidden="true"></div>
+        <div class="layer placeholder" id="previous-layer" aria-hidden="true"></div>
+        <div class="layer placeholder" id="next-layer" aria-hidden="true"></div>
+        <div class="phone">
+          <span id="phone-screen"></span>
+          <div class="reward" id="reward" hidden>리워드 팝업</div>
+        </div>
+      </div>
+      <div class="bar">
+        <p id="app-status" role="status"></p>
+        <div class="controls"><button type="button" id="previous-app">이전 화면</button><button type="button" id="next-app">다음 화면</button></div>
+      </div>
+    </div>
+  </section>
+  <section id="goods">
+    <div class="wrap stack">
+      <h2>갈피 굿즈</h2>
+      <div class="controls" id="goods-options" aria-label="굿즈 레이아웃 비교">
+        <button type="button" data-option="A" aria-controls="goods-A" aria-pressed="true">A · 에디토리얼</button>
+        <button type="button" data-option="B" aria-controls="goods-B" aria-pressed="false">B · 중앙 전환</button>
+        <button type="button" data-option="C" aria-controls="goods-C" aria-pressed="false">C · 가로 갤러리</button>
+        <button type="button" data-option="D" aria-controls="goods-D" aria-pressed="false">D · 목업 핫스팟</button>
+      </div>
+      <p class="note">목업에서 식별한 소품의 일반 명칭을 사용합니다. 제품 수와 공식 이름은 검토 중입니다.</p>
+      <div id="goods-A" class="goods-editorial">
+        <div class="placeholder">독서대 · 중심 오브제</div><div class="placeholder">책갈피</div><div class="placeholder">파우치</div><div class="placeholder">목업 속 소품과 타이포 자리</div>
+      </div>
+      <div id="goods-B" class="stack" hidden>
+        <div class="controls" id="products" aria-label="중앙에 놓을 굿즈">
+          <button type="button" data-product="0" aria-pressed="true">책갈피</button>
+          <button type="button" data-product="1" aria-pressed="false">머그</button>
+          <button type="button" data-product="2" aria-pressed="false">독서대</button>
+        </div>
+        <div class="controls" id="product-names" aria-label="제품명 위치 비교">
+          <button type="button" data-name-position="behind" aria-pressed="true">제품 뒤 대형 타이포</button>
+          <button type="button" data-name-position="below" aria-pressed="false">제품 아래 이름</button>
+        </div>
+        <figure class="stack">
+          <div class="showcase panel" id="showcase">
+            <strong class="big-name" id="big-name"></strong>
+            <div class="placeholder periphery" id="left-product"></div>
+            <div class="placeholder product" id="main-product"></div>
+            <div class="placeholder periphery" id="right-product"></div>
+          </div>
+          <figcaption id="below-name" hidden></figcaption>
+        </figure>
+        <p id="product-status" class="note" role="status"></p>
+      </div>
+      <div id="goods-C" class="stack" hidden>
+        <div class="controls"><button type="button" id="gallery-back">이전 소품</button><button type="button" id="gallery-forward">다음 소품</button></div>
+        <div class="gallery" id="goods-gallery" tabindex="0" aria-label="굿즈 가로 갤러리">
+          <div class="placeholder">독서대</div><div class="placeholder">책갈피</div><div class="placeholder">파우치</div><div class="placeholder">머그</div>
+        </div>
+      </div>
+      <div id="goods-D" class="stack" hidden>
+        <div class="placeholder hotspots">
+          <span>기존 전체 목업 이미지 자리</span>
+          <button type="button" style="--x:32%;--y:32%" data-hotspot="책갈피" aria-label="책갈피 위치" aria-pressed="false">+</button>
+          <button type="button" style="--x:73%;--y:67%" data-hotspot="머그" aria-label="머그 위치" aria-pressed="false">+</button>
+          <button type="button" style="--x:26%;--y:65%" data-hotspot="독서대" aria-label="독서대 위치" aria-pressed="false">+</button>
+        </div>
+        <p id="hotspot-status" role="status">위치를 선택하면 소품 이름이 표시됩니다.</p>
+      </div>
+    </div>
+  </section>
+  <section id="typography" class="type-section" aria-label="마지막 브랜드 문장">
+    <div class="wrap stack">
+      <h2>짧아도, 끝까지.</h2>
+      <p id="theme-line" class="note">감정 테마별 보조 문구 자리</p>
+    </div>
+  </section>
+</main>
+<footer id="footer">
+  <div class="wrap"><div class="logo"><span class="placeholder" aria-hidden="true">로고</span><strong>GALPI · 갈피</strong></div><a class="action" href="#top">맨 위로</a></div>
+</footer>
+<script>
+const themes = [
+  {
+    "name": "일·공부",
+    "line": "바쁜 하루에도, 마음이 머무를 한 페이지.",
+    "books": [
+      {
+        "title": "마침표 없는 하루",
+        "intro": "끝나지 않는 업무 속에서 자신만의 속도를 찾아가는 이야기.",
+        "excerpt": "오늘 끝내지 못한 일이 내일의 나를 설명하지는 않는다.",
+        "tags": [
+          "업무",
+          "부담",
+          "나만의 속도"
+        ]
+      },
+      {
+        "title": "한 줄씩 나아가는 중",
+        "intro": "작은 노력들이 쌓여 자신만의 길을 만드는 이야기.",
+        "excerpt": "한 줄을 더 적었다. 오늘은 그것으로 충분했다.",
+        "tags": [
+          "성장",
+          "공부",
+          "꾸준함"
+        ]
+      },
+      {
+        "title": "퇴근하지 못한 마음",
+        "intro": "일과 일상의 경계에서 마음의 여유를 되찾는 이야기.",
+        "excerpt": "몸은 집에 도착했지만, 마음은 아직 책상 앞이었다.",
+        "tags": [
+          "일상",
+          "위로",
+          "균형"
+        ]
+      },
+      {
+        "title": "조금 느린 성취",
+        "intro": "자신만의 기준으로 성장을 바라보는 이야기.",
+        "excerpt": "느린 걸음에도 분명 도착하는 곳이 있었다.",
+        "tags": [
+          "성취",
+          "자신감",
+          "응원"
+        ]
+      }
+    ]
+  },
+  {
+    "name": "관계",
+    "line": "마음과 마음 사이에 놓인 이야기.",
+    "books": [
+      {
+        "title": "보내지 못한 편지",
+        "intro": "끝내 전하지 못했던 마음을 조용히 마주하는 이야기.",
+        "excerpt": "보내지 못한 문장에도 마음은 남아 있었다.",
+        "tags": [
+          "그리움",
+          "관계",
+          "편지"
+        ]
+      },
+      {
+        "title": "우리 사이의 거리",
+        "intro": "가까움과 멀어짐 사이에서 관계의 의미를 발견하는 이야기.",
+        "excerpt": "가까이 있다는 것은 언제나 곁에 있는 것만은 아니었다.",
+        "tags": [
+          "이해",
+          "거리",
+          "사람"
+        ]
+      },
+      {
+        "title": "마음을 건네는 밤",
+        "intro": "평소 미뤄 둔 안부를 한 사람에게 전하는 이야기.",
+        "excerpt": "무슨 말을 써야 할지 몰라, 그저 잘 지내냐고 물었다.",
+        "tags": [
+          "안부",
+          "다정함",
+          "연결"
+        ]
+      },
+      {
+        "title": "안녕 이후의 계절",
+        "intro": "끝난 관계를 기억하며 자신의 일상으로 돌아오는 이야기.",
+        "excerpt": "함께하지 않는 계절에도 꽃은 피었다.",
+        "tags": [
+          "이별",
+          "기억",
+          "회복"
+        ]
+      }
+    ]
+  },
+  {
+    "name": "나 자신",
+    "line": "가장 가까운 나를, 다시 만나는 시간.",
+    "books": [
+      {
+        "title": "나를 닮은 낯선 사람",
+        "intro": "익숙하다고 생각했던 자신의 새로운 모습을 발견하는 이야기.",
+        "excerpt": "가장 오래 알고 지낸 사람을 이제야 만나고 있었다.",
+        "tags": [
+          "정체성",
+          "발견",
+          "사색"
+        ]
+      },
+      {
+        "title": "이름 없는 마음",
+        "intro": "쉽게 설명할 수 없는 감정에 천천히 다가가는 이야기.",
+        "excerpt": "이름을 붙이지 않아도 마음은 그곳에 있었다.",
+        "tags": [
+          "감정",
+          "내면",
+          "이해"
+        ]
+      },
+      {
+        "title": "혼자 걷는 이유",
+        "intro": "정해진 답 없이 자신이 원하는 방향을 찾아가는 이야기.",
+        "excerpt": "길을 잃은 것이 아니라 다른 방향을 보고 있었다.",
+        "tags": [
+          "자유",
+          "선택",
+          "탐색"
+        ]
+      },
+      {
+        "title": "충분하지 않아도",
+        "intro": "완벽하지 않은 자신의 모습을 받아들이는 이야기.",
+        "excerpt": "모든 빈칸을 채우지 않아도 나는 나였다.",
+        "tags": [
+          "자기이해",
+          "위로",
+          "수용"
+        ]
+      }
+    ]
+  },
+  {
+    "name": "쉼",
+    "line": "잠시 멈추어도 좋은 순간.",
+    "books": [
+      {
+        "title": "아무도 모르는 오후",
+        "intro": "익숙한 일상에서 벗어나 자신만의 조용한 시간을 발견하는 이야기.",
+        "excerpt": "아무도 찾지 않는 오후에 비로소 시간이 천천히 흘렀다.",
+        "tags": [
+          "휴식",
+          "고요함",
+          "오후"
+        ]
+      },
+      {
+        "title": "아무것도 하지 않는 연습",
+        "intro": "쉼마저 과제가 되어버린 일상에서 여유를 되찾는 이야기.",
+        "excerpt": "오늘의 빈 시간에는 아무 이름도 붙이지 않기로 했다.",
+        "tags": [
+          "여유",
+          "멈춤",
+          "일상"
+        ]
+      },
+      {
+        "title": "물결이 잠드는 곳",
+        "intro": "복잡한 생각이 고요한 풍경 속에서 가라앉는 이야기.",
+        "excerpt": "흔들리던 물 위로 다시 하늘이 비쳤다.",
+        "tags": [
+          "평온",
+          "자연",
+          "회복"
+        ]
+      },
+      {
+        "title": "차 한 잔의 시간",
+        "intro": "사소한 일상 속에서 마음이 편안해지는 순간을 발견하는 이야기.",
+        "excerpt": "차가 식는 동안에는 아무것도 서두르지 않았다.",
+        "tags": [
+          "소소함",
+          "안정",
+          "휴식"
+        ]
+      }
+    ]
+  },
+  {
+    "name": "새로운 시작",
+    "line": "아직 쓰이지 않은 다음 페이지.",
+    "books": [
+      {
+        "title": "문을 열기 전",
+        "intro": "새로운 도전을 앞두고 기대와 두려움 사이에 선 이야기.",
+        "excerpt": "문 너머의 풍경은 열어보기 전까지 알 수 없었다.",
+        "tags": [
+          "도전",
+          "용기",
+          "시작"
+        ]
+      },
+      {
+        "title": "처음이라는 이름의 길",
+        "intro": "익숙한 곳을 떠나 새로운 길을 선택하는 이야기.",
+        "excerpt": "처음이라는 말은 두려움과 기대를 함께 품고 있었다.",
+        "tags": [
+          "변화",
+          "여정",
+          "가능성"
+        ]
+      },
+      {
+        "title": "아직 피어나지 않은 것들",
+        "intro": "눈에 보이지 않는 가능성을 기다리며 성장하는 이야기.",
+        "excerpt": "보이지 않는 곳에서도 무언가는 자라고 있었다.",
+        "tags": [
+          "성장",
+          "기다림",
+          "희망"
+        ]
+      },
+      {
+        "title": "다시, 첫 문장",
+        "intro": "지나간 시간을 뒤로하고 자신의 이야기를 새롭게 시작하는 이야기.",
+        "excerpt": "새로운 이야기는 언제나 한 문장에서 시작되었다.",
+        "tags": [
+          "재시작",
+          "선택",
+          "미래"
+        ]
+      }
+    ]
+  },
+  {
+    "name": "좋은 하루",
+    "line": "평범한 오늘이 특별해지는 순간.",
+    "books": [
+      {
+        "title": "햇살 한 조각",
+        "intro": "평범한 아침에 찾아온 작은 행복을 담은 이야기.",
+        "excerpt": "창가에 내려앉은 햇살만으로도 좋은 아침이었다.",
+        "tags": [
+          "행복",
+          "아침",
+          "일상"
+        ]
+      },
+      {
+        "title": "사소해서 좋은 것들",
+        "intro": "작고 익숙한 것들에서 기쁨을 발견하는 이야기.",
+        "excerpt": "특별하지 않아서 더 오래 기억되는 순간들이 있었다.",
+        "tags": [
+          "소소함",
+          "감사",
+          "발견"
+        ]
+      },
+      {
+        "title": "오늘의 작은 행운",
+        "intro": "우연히 마주한 기분 좋은 순간들이 이어지는 이야기.",
+        "excerpt": "길을 조금 돌아갔더니 좋아하는 풍경을 만났다.",
+        "tags": [
+          "행운",
+          "산책",
+          "즐거움"
+        ]
+      },
+      {
+        "title": "기억하고 싶은 하루",
+        "intro": "지나가는 하루의 따뜻한 순간들을 마음에 담는 이야기.",
+        "excerpt": "오늘은 오래 기억하고 싶은 평범한 날이었다.",
+        "tags": [
+          "추억",
+          "따뜻함",
+          "하루"
+        ]
+      }
+    ]
+  }
+];
+
+const byId = id => document.getElementById(id);
+const keywords = byId('keywords');
+const heroExpanded = byId('hero-expanded');
+const recommendations = byId('recommendations');
+const detail = byId('book-detail');
+const bookGrid = byId('book-grid');
+let themeIndex = null;
+let bookCount = 4;
+let activeBook = null;
+
+function press(group, button) {
+  for (const item of group.querySelectorAll('button')) {
+    item.setAttribute('aria-pressed', String(item === button));
+  }
+}
+
+function renderHero() {
+  const theme = themes[themeIndex];
+  heroExpanded.hidden = !theme;
+  if (!theme) {
+    byId('theme-line').textContent = '감정 테마별 보조 문구 자리';
+    return;
+  }
+  const hasBook = activeBook !== null;
+  byId('hero-state').textContent = `상태 ${hasBook ? 'C · 책 정보' : 'B · 추천 목록'} / 선택 테마 ${theme.name}`;
+  byId('theme-line').textContent = theme.line;
+  recommendations.hidden = hasBook;
+  detail.hidden = !hasBook;
+
+  if (hasBook) {
+    const book = activeBook;
+    byId('book-title').textContent = book.title;
+    byId('book-intro').textContent = book.intro;
+    byId('book-excerpt').textContent = `“${book.excerpt}”`;
+    byId('book-tags').replaceChildren(...book.tags.map(tag => {
+      const label = document.createElement('span');
+      label.textContent = tag;
+      return label;
+    }));
+    return;
+  }
+
+  const comparisonBook = {
+    title: '다섯 번째 표지 · 비교용',
+    intro: '5권 배열에서 추가되는 자리입니다.',
+    excerpt: '작품이 정해지면 미리보기 문장을 이곳에 표시합니다.',
+    tags: ['배치 비교', '콘텐츠 미정']
+  };
+  const books = bookCount === 5 ? [...theme.books, comparisonBook] : theme.books;
+  bookGrid.style.setProperty('--count', bookCount);
+  bookGrid.replaceChildren(...books.map(book => {
+    const button = document.createElement('button');
+    button.type = 'button';
+    button.className = 'placeholder';
+    button.textContent = book.title;
+    button.addEventListener('click', () => {
+      activeBook = book;
+      renderHero();
+      byId('book-title').focus();
+    });
+    return button;
+  }));
+}
+
+function resetHero() {
+  themeIndex = null;
+  activeBook = null;
+  bookCount = 4;
+  press(keywords, null);
+  press(byId('book-count'), byId('book-count').querySelector('[data-count="4"]'));
+  renderHero();
+  keywords.querySelector('button').focus();
+}
+
+themes.forEach((theme, index) => {
+  const button = document.createElement('button');
+  button.type = 'button';
+  button.textContent = theme.name;
+  button.setAttribute('aria-pressed', 'false');
+  button.addEventListener('click', () => {
+    themeIndex = index;
+    activeBook = null;
+    press(keywords, button);
+    renderHero();
+  });
+  keywords.append(button);
+});
+byId('reset-hero').addEventListener('click', resetHero);
+byId('detail-reset').addEventListener('click', resetHero);
+byId('back-books').addEventListener('click', () => {
+  const title = activeBook.title;
+  activeBook = null;
+  renderHero();
+  [...bookGrid.children].find(button => button.textContent === title)?.focus();
+});
+for (const button of byId('book-count').querySelectorAll('button')) {
+  button.addEventListener('click', () => {
+    bookCount = Number(button.dataset.count);
+    press(byId('book-count'), button);
+    renderHero();
+  });
+}
+
+const appScreens = ['장소 탐색', '나의 이야기 보관함', '감정 선택', '완독'];
+const appStage = byId('app-stage');
+let appStep = 0;
+function renderApp() {
+  const hasReward = appStep === appScreens.length;
+  const index = Math.min(appStep, appScreens.length - 1);
+  const screen = appScreens[index];
+  byId('app-type').textContent = screen;
+  byId('phone-screen').textContent = screen;
+  byId('reward').hidden = !hasReward;
+  byId('previous-layer').textContent = appScreens[index - 1] ?? '이전 화면 레이어 자리';
+  byId('next-layer').textContent = appScreens[index + 1] ?? '화면 레이어 자리';
+  byId('app-status').textContent = ` ${appStep + 1} / 5 · ${hasReward ? '완독 화면 위 리워드 팝업' : screen}`.trim();
+  byId('previous-app').disabled = appStep === 0;
+  byId('next-app').disabled = hasReward;
+  byId('next-app').textContent = index === appScreens.length - 1 ? '리워드 팝업 보기' : '다음 화면';
+  const placements = [
+    ['1 / 4', '4 / 8', '-8deg'],
+    ['5 / 8', '1 / 5', '8deg'],
+    ['1 / 5', '5 / 8', '-4deg'],
+    ['4 / 8', '1 / 4', '0deg']
+  ];
+  ['--phone-column', '--type-column', '--angle'].forEach((name, position) => {
+    appStage.style.setProperty(name, placements[index][position]);
+  });
+}
+for (const button of byId('app-options').querySelectorAll('button')) {
+  button.addEventListener('click', () => {
+    appStage.dataset.layout = button.dataset.layout;
+    press(byId('app-options'), button);
+  });
+}
+byId('previous-app').addEventListener('click', () => { appStep -= 1; renderApp(); });
+byId('next-app').addEventListener('click', () => { appStep += 1; renderApp(); });
+renderApp();
+
+const goodsOptions = byId('goods-options');
+for (const button of goodsOptions.querySelectorAll('button')) {
+  button.addEventListener('click', () => {
+    press(goodsOptions, button);
+    for (const choice of goodsOptions.querySelectorAll('button')) {
+      byId(choice.getAttribute('aria-controls')).hidden = choice !== button;
+    }
+  });
+}
+
+const products = ['책갈피', '머그', '독서대'];
+let currentProduct = 0;
+let previousProduct = null;
+let namePosition = 'behind';
+function renderProduct() {
+  const name = products[currentProduct];
+  byId('big-name').textContent = name;
+  byId('below-name').textContent = name;
+  byId('big-name').hidden = namePosition !== 'behind';
+  byId('below-name').hidden = namePosition !== 'below';
+  byId('main-product').textContent = `${name} · 중앙 이미지 자리`;
+  byId('left-product').textContent = products[(currentProduct + 2) % 3];
+  byId('right-product').textContent = products[(currentProduct + 1) % 3];
+  byId('showcase').style.setProperty('--product-height', ['190px', '155px', '220px'][currentProduct]);
+  byId('showcase').style.setProperty('--product-offset', ['12px', '25px', '4px'][currentProduct]);
+  byId('product-status').textContent = previousProduct === null
+    ? `전환 전 · ${name}`
+    : `전환 전 ${products[previousProduct]} → 전환 후 ${name}`;
+}
+for (const button of byId('products').querySelectorAll('button')) {
+  button.addEventListener('click', () => {
+    const selected = Number(button.dataset.product);
+    if (selected === currentProduct) return;
+    previousProduct = currentProduct;
+    currentProduct = selected;
+    press(byId('products'), button);
+    renderProduct();
+  });
+}
+for (const button of byId('product-names').querySelectorAll('button')) {
+  button.addEventListener('click', () => {
+    namePosition = button.dataset.namePosition;
+    press(byId('product-names'), button);
+    renderProduct();
+  });
+}
+renderProduct();
+
+const gallery = byId('goods-gallery');
+for (const [id, direction] of [['gallery-back', -1], ['gallery-forward', 1]]) {
+  byId(id).addEventListener('click', () => {
+    const step = gallery.firstElementChild.getBoundingClientRect().width
+      + parseFloat(getComputedStyle(gallery).columnGap);
+    gallery.scrollBy({ left: direction * step });
+  });
+}
+const hotspots = byId('goods-D');
+for (const button of hotspots.querySelectorAll('button')) {
+  button.addEventListener('click', () => {
+    press(hotspots, button);
+    byId('hotspot-status').textContent = `${button.dataset.hotspot} · 소품 정보 자리`;
+  });
+}
+</script>
+</body>
+</html>

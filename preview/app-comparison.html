@@ -1,0 +1,119 @@
+<!doctype html>
+<html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="icon" href="data:,"><title>갈피 · 앱 서비스 비교</title>
+<link rel="stylesheet" href="design-system.css">
+<link rel="stylesheet" href="pretendard-gov.css">
+<style>
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.001ms!important;transition-duration:.001ms!important;scroll-behavior:auto!important}}
+
+.app-stage{min-height:510px;--frame-w:190px;display:grid;place-items:center;isolation:isolate}
+.device{width:var(--frame-w);aspect-ratio:1312 / 2656;position:relative;z-index:3;transition:transform .55s cubic-bezier(.2,.7,.3,1);transform:translateX(var(--dx,0)) rotate(var(--rotation,0deg)) scale(var(--size,1))}
+.frame{width:100%;display:block}
+.screen-window{position:absolute;inset:4.7% 5.3%;overflow:hidden;border-radius:9% / 5%}
+.screen-window img.screen{width:100%;height:100%;object-fit:contain;display:block;background:#faf8f3;animation:slide-in .46s ease-out both}
+@keyframes slide-in{from{transform:translateX(var(--entry,13%));opacity:.25}to{transform:translateX(0);opacity:1}}
+.app-title{position:absolute;top:13%;left:4%;right:4%;text-align:center;z-index:1;color:var(--ink);font:var(--headline);letter-spacing:-.09em;transition:transform .5s}
+.app-stage[data-layout=B] .app-title{top:6%;font:var(--section-title)}
+.layer{display:none;position:absolute;left:50%;z-index:2;width:calc(var(--frame-w)*.76);height:auto;border-radius:var(--control-radius);box-shadow:0 16px 30px #3b2a222e;transform:translateX(calc(-50% + var(--side))) rotate(var(--angle));animation:unfold .48s ease-out both}
+.layer.prev{--side:-175px;--angle:-13deg}.layer.next{--side:175px;--angle:13deg}
+.app-stage[data-layout=B] .layer:not([hidden]){display:block}
+@keyframes unfold{from{transform:translateX(-50%) rotate(0);opacity:.3}}
+.app-stage[data-layout=C] .app-title{top:auto;bottom:11%;text-align:var(--label-align,left);transform:translateX(var(--label-shift,0));font:var(--section-title)}
+.reward{position:absolute;width:87%;top:32%;left:6.5%;box-shadow:0 8px 22px #33261e55;animation:reward-in .45s ease-out both}
+@keyframes reward-in{from{transform:translateY(9px) scale(.97);opacity:.2}to{transform:none;opacity:1}}
+.steps{display:flex;gap:.4rem 1.6rem;flex-wrap:wrap;padding-left:1.25rem;font:var(--caption)}.steps [aria-current=step]{font-weight:bold;text-decoration:underline;text-underline-offset:.2em}
+.playback{justify-content:space-between}
+@media(max-width:640px){.app-stage{min-height:440px;--frame-w:145px}.layer.prev{--side:-76px}.layer.next{--side:76px}.device{--offset-mobile:.4}.app-stage[data-layout=C] .device{transform:translateX(calc(var(--dx,0)*.34)) rotate(var(--rotation,0deg)) scale(var(--size,1))}.app-stage[data-layout=C] .app-title{bottom:4%;transform:none;text-align:center}}
+
+</style></head>
+<body class="comparison"><header><div class="wrap"><a href="mood-draft.html" aria-label="갈피 무드 시안"><img data-media="../assets/logo/Asset 96@2x.png" alt="갈피"></a><a href="mood-draft.html">전체 무드 시안</a></div></header>
+<main>
+<h1>앱 서비스 비교</h1>
+<p class="intro">한 장면씩 넘겨 기기와 화면이 움직이는 방식을 비교하세요.</p>
+<div class="control" id="variants" aria-label="앱 후보">
+ <button type="button" data-layout="A" aria-pressed="true">A · 중앙 기기</button>
+ <button type="button" data-layout="B" aria-pressed="false">B · 화면 레이어</button>
+ <button type="button" data-layout="C" aria-pressed="false">C · 챕터</button>
+</div>
+<ol class="steps" id="steps"><li aria-current="step">장소 탐색</li><li>나의 이야기 보관함</li><li>감정 선택</li><li>완독</li><li>리워드 팝업</li></ol>
+<div class="browser-stage app-stage" id="stage" data-layout="A">
+ <h2 class="app-title" id="label">장소 탐색</h2>
+ <img class="layer prev" id="prior-image" alt="" hidden>
+ <img class="layer next" id="next-image" alt="" hidden>
+ <figure class="device" id="device">
+  <img class="frame" data-media="../assets/app/스마트폰 프레임.png" alt="">
+  <div class="screen-window" id="window"><img class="screen" data-media="../assets/app/장소 탐색.png" alt="장소 탐색"></div>
+  <img class="reward" id="reward" data-media="../assets/app/팝업.png" alt="완독 뒤 표시되는 리워드 팝업" hidden>
+ </figure>
+</div>
+<div class="control playback">
+ <button id="previous" type="button" disabled>이전 화면</button>
+ <p id="status" role="status">1 / 5 · 장소 탐색</p>
+ <button id="next" type="button" class="primary">다음 화면</button>
+</div>
+<p class="note" id="note">프레임을 중앙에 고정하고, 화면과 배경 타이포를 함께 바꿉니다.</p>
+<small class="note">갈피 포트폴리오와 원본 앱 에셋 사용 · A·B·C 비교 후보</small>
+</main><script>
+const media = path => window.galpiMedia?.(path) ?? encodeURI(path);
+for (const element of document.querySelectorAll('[data-media]')) {
+ element.src = media(element.dataset.media);
+}
+
+const screens=['장소 탐색','나의 이야기 보관함','감정 선택','완독'];
+const preload = screens.map(name => { const image = new Image(); image.src = media('../assets/app/'+name+'.png'); return image; });
+const layouts={
+ A:'프레임을 중앙에 고정하고, 화면과 배경 타이포를 함께 바꿉니다.',
+ B:'현재 기기 양옆으로 이전과 다음 화면이 펼쳐집니다.',
+ C:'장면마다 기기 위치, 각도, 크기와 타이포 정렬을 바꿉니다.'
+};
+const positions=[['-125px','-7deg',.93,'right'],['125px','7deg',1,'left'],['-85px','-4deg',.89,'right'],['0px','0deg',1.03,'left']];
+const id=name=>document.getElementById(name);
+const stage=id('stage'),device=id('device');
+let step=0,layout='A';
+function render(direction, updateScreen=true){
+ const index=Math.min(step,3);
+ const name=screens[index];
+ const [dx, rotation, size, align]=positions[index];
+ stage.dataset.layout=layout;
+ id('label').textContent=name;
+ for(const [key,value] of Object.entries({
+  dx:layout==='C'?dx:'0px', rotation:layout==='C'?rotation:'0deg',
+  size:layout==='C'?size:1,'label-align':align,'label-shift':index===3?'1rem':'0px'
+ })) stage.style.setProperty('--'+key,value);
+ if(updateScreen){
+  const img=document.createElement('img');
+  img.className='screen';
+  img.src=media('../assets/app/'+name+'.png');
+  img.alt=name;
+  img.style.setProperty('--entry',direction>0?'16%':'-16%');
+  id('window').replaceChildren(img);
+ }
+ for(const [key,offset] of [['prior-image',-1],['next-image',1]]){
+  const img=id(key), adjacent=screens[index+offset];
+  img.hidden=!adjacent;
+  if(adjacent)img.src=media('../assets/app/'+adjacent+'.png');
+ }
+ id('reward').hidden=step!==4;
+ id('previous').disabled=step===0;
+ id('next').disabled=step===4;
+ id('next').textContent=step>=3?'리워드 팝업 보기':'다음 화면';
+ id('status').textContent=(step+1)+' / 5 · '+(step===4?'리워드 팝업':name);
+ [...id('steps').children].forEach((item,i)=>i===step?item.setAttribute('aria-current','step'):item.removeAttribute('aria-current'));
+ id('note').textContent=layouts[layout];
+}
+for(const button of id('variants').querySelectorAll('button')){
+ button.addEventListener('click',()=>{
+  layout=button.dataset.layout;
+  for(const option of id('variants').querySelectorAll('button'))option.setAttribute('aria-pressed',String(option===button));
+  render(1,false);
+ });
+}
+for(const [key,delta] of [['previous',-1],['next',1]]){
+ id(key).addEventListener('click',()=>{
+  const index=Math.min(step,3);
+  step+=delta;
+  render(delta,Math.min(step,3)!==index);
+ });
+}
+render(1,false);
+</script></body></html>

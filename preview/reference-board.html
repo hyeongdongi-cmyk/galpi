@@ -1,0 +1,742 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="icon" href="data:,">
+<title>갈피 레퍼런스 보드</title>
+<style>
+:root{color-scheme:light;--paper:#faf8f3;--ink:#261f1c;--quiet:#655c56;--line:#d9cfc4;--accent:#863929;--panel:#fffdf8}
+*{box-sizing:border-box}
+body{margin:0;background:var(--paper);color:var(--ink);font:1rem/1.65 system-ui,sans-serif}
+a{color:var(--accent);text-underline-offset:.2em}
+button,select{font:inherit;color:inherit;min-height:44px;padding:.45rem .7rem;border:1px solid #ab9e92;background:var(--panel);border-radius:4px}
+button{cursor:pointer}
+button.primary{background:var(--ink);color:#fff;border-color:var(--ink)}
+button:focus-visible,select:focus-visible,a:focus-visible,summary:focus-visible{outline:3px solid var(--accent);outline-offset:3px}
+.wrap{width:min(1160px,calc(100% - 2rem));margin:auto}
+.top{padding:clamp(2rem,7vw,5rem) 0 1.5rem;border-bottom:1px solid var(--line)}
+h1,h2,h3,p{margin:0}
+h1{font:700 clamp(2rem,6vw,4.2rem)/1.18 system-ui,sans-serif;letter-spacing:-.055em}
+h2{font-size:clamp(1.25rem,3vw,1.65rem)}
+h3{font-size:1.12rem;line-height:1.4}
+.top p,.muted{color:var(--quiet)}
+.top p{margin-top:.75rem;max-width:62ch}
+.tools{display:flex;justify-content:space-between;align-items:end;flex-wrap:wrap;gap:1rem;padding:1.25rem 0;border-bottom:1px solid var(--line)}
+.line{display:flex;flex-wrap:wrap;gap:.65rem;align-items:center}
+.filter{display:grid;gap:.15rem;font-size:.9rem}
+.filter select{font-size:1rem;max-width:100%}
+#status{min-height:1.7rem;margin:.6rem 0;color:var(--quiet)}
+.group{margin:1.9rem 0 2.8rem}
+.group h2{border-bottom:1px solid var(--line);padding-bottom:.4rem;margin-bottom:.85rem}
+.cards{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:.9rem}
+.card{background:var(--panel);border:1px solid var(--line);padding:clamp(.8rem,2vw,1.35rem);min-width:0}
+.card>*+*{margin-top:.65rem}
+.card .links{font-size:.95rem}
+.card dl{margin:0;display:grid;gap:.55rem;font-size:.92rem}
+.card dt{font-weight:700}
+.card dd{margin:0;color:var(--quiet)}
+.card summary{cursor:pointer;color:var(--accent);width:fit-content;min-height:36px}
+.card figure{margin:.5rem 0}
+.card img{width:100%;height:auto;border:1px solid var(--line);display:block}
+.effects{display:grid;gap:.3rem;border-top:1px solid var(--line);padding-top:.5rem}
+.effect{display:flex;align-items:center;justify-content:space-between;gap:.5rem;font-size:.95rem}
+.effect select{min-width:6rem}
+textarea{width:100%;min-height:9rem;font:inherit}
+footer{border-top:1px solid var(--line);padding:1.25rem 0 2rem;color:var(--quiet)}
+[hidden]{display:none!important}
+@media(max-width:680px){.cards{grid-template-columns:1fr}.tools{align-items:start}.effect{align-items:start}.filter{flex:1 1 120px}}
+</style>
+</head>
+<body>
+<header class="top"><div class="wrap">
+<h1>갈피 레퍼런스 보드</h1>
+<p>원본 페이지에서 효과를 살펴보고 채택·보류·제외를 효과별로 선택하세요. 선택은 이 브라우저에 임시 저장됩니다. 프로젝트에 반영하려면 결과를 복사하거나 JSON으로 내보내 전달해 주세요.</p>
+</div></header>
+<main class="wrap">
+<div class="tools">
+<div class="line">
+<label class="filter">섹션<select id="section"><option value="">전체 섹션</option></select></label>
+<label class="filter">선택 상태<select id="filter"><option value="">전체 상태</option><option>미선택</option><option>채택</option><option>보류</option><option>제외</option></select></label>
+</div>
+<div class="line"><button id="copy" type="button">선택 결과 복사</button><button id="export" class="primary" type="button">JSON 내보내기</button></div>
+</div>
+<p id="status" role="status"></p>
+<textarea id="fallback" aria-label="복사용 선택 결과" readonly hidden></textarea>
+<div id="board"></div>
+</main>
+<footer><div class="wrap line"><a href="../docs/03-interaction-references.md">레퍼런스 조사</a><a href="../docs/03-design-direction.md">디자인 방향 비교</a></div></footer>
+<script type="application/json" id="reference-data">[
+  {
+    "id": "R01",
+    "section": "HERO 1",
+    "name": "Emotion Wheel",
+    "type": "라이브 선택 도구",
+    "observed": "첫 화면 질문 아래 원형 감정 선택과 단계별·전체 보기 토글을 배치한다. 큰 질문과 작은 설명의 위계, 색이 다른 선택 구역이 행동을 이끈다.",
+    "apply": "첫 질문 아래 6개 기존 아이콘을 놓고 클릭·키보드 선택 시 테두리와 체크를 표시한 다음 하단 추천을 연다. 모바일은 2열 버튼을 유지한다.",
+    "exclude": "감정 진단 문구, 방사형 세부 분류, 팔레트 복제.",
+    "difficulty": "낮음",
+    "assets": "기존 아이콘 6개",
+    "url": "https://emotionwheel.health/en/",
+    "demo": "https://emotionwheel.health/en/",
+    "verification": "동작 확인 · 첫 화면의 Happy를 클릭해 Content·Joyful 등 하위 선택지가 열린 것을 확인했다.",
+    "effects": [
+      {
+        "id": "R01-E01",
+        "name": "감정에서 다음 선택 열기"
+      },
+      {
+        "id": "R01-E02",
+        "name": "단계가 열려도 선택 위치 유지"
+      }
+    ],
+    "image": "../logs/screenshots/TASK-0004/R01.png"
+  },
+  {
+    "id": "R02",
+    "section": "HERO 1",
+    "name": "Open Emotion Wheel",
+    "type": "라이브 선택 도구",
+    "observed": "중앙 감정 시각화와 짧은 안내가 선택을 먼저 유도한다. 기존에 확인한 Emotion Wheel과 달리 복수 감정 선택을 지원한다고 공개 설명한다.",
+    "apply": "갈피에는 첫 질문과 동등한 6개 선택지만 중앙에 남긴다. 선택 전 버튼의 명도 변화와 포커스를 분명히 하고 터치에서는 탭으로 대체한다.",
+    "exclude": "복수 선택 및 감정 정의, 심리 평가처럼 보이는 구성.",
+    "difficulty": "낮음",
+    "assets": "기존 아이콘",
+    "url": "https://openemotionwheel.com/",
+    "demo": "https://openemotionwheel.com/",
+    "verification": "정적 화면·공개 설명 확인 · 대화형 화면은 열렸으나 개별 감정 선택의 변화는 확인하지 않았다.",
+    "effects": [
+      {
+        "id": "R02-E01",
+        "name": "최초 선택에 집중하는 중앙 구성"
+      }
+    ]
+  },
+  {
+    "id": "R03",
+    "section": "HERO 2",
+    "name": "MDN light-dark()",
+    "type": "기술 문서·예제",
+    "observed": "같은 콘텐츠에서 배경과 전경 색을 별도 지정하는 예제가 있다. 밝음·어두움의 색 역할을 설명한다.",
+    "apply": "6개 키워드를 루트 테마 상태로 매핑한다. 헤더부터 푸터까지 섹션별 배경·텍스트·선·버튼을 함께 전환하고 영상·이미지 픽셀은 유지한다. 시작은 중립, 종료는 선택 테마의 검증된 대비다. 모바일과 모션 감소 환경은 즉시 변경한다.",
+    "exclude": "운영체제의 밝음·어두움만으로 감정 테마를 선택하는 동작.",
+    "difficulty": "중간",
+    "assets": "팔레트 대비 검증",
+    "url": "https://developer.mozilla.org/en-US/docs/Web/CSS/Reference/Values/color_value/light-dark",
+    "demo": "https://developer.mozilla.org/en-US/docs/Web/CSS/Reference/Values/color_value/light-dark",
+    "verification": "기술 문서 확인 · Examples 구역의 색 역할 및 예제 설명을 읽었다. 감정 선택 기반 사이트는 아니다.",
+    "effects": [
+      {
+        "id": "R03-E01",
+        "name": "페이지 전체 컬러 역할 분리"
+      }
+    ]
+  },
+  {
+    "id": "R04",
+    "section": "HERO 2",
+    "name": "Codrops Animated Books",
+    "type": "라이브 데모",
+    "observed": "표지/책등을 분리해 세운 책처럼 배치한 CSS 데모다. 배경 여백에 표지 형태가 두드러진다.",
+    "apply": "B 상태에서 기존 표지 4권을 중심으로 펼치고, 호버·포커스 시 짧은 전진과 얕은 각도 변화만 적용한다. 5권은 폭이 좁아지는 비교안, 모바일은 회전 없이 선택 강조만 제공한다.",
+    "exclude": "책이 완전히 열리는 연출과 큰 원근, 데모 표지 복제.",
+    "difficulty": "중간",
+    "assets": "기존 표지와 신규 표지 후보",
+    "url": "https://tympanus.net/Development/AnimatedBooks/",
+    "demo": "https://tympanus.net/Development/AnimatedBooks/",
+    "verification": "동작 확인 · Demo 1의 첫 표지에 호버해 표지의 3D 회전 행렬이 바뀌는 것을 확인했다.",
+    "effects": [
+      {
+        "id": "R04-E01",
+        "name": "책 표지의 얕은 입체감"
+      }
+    ],
+    "image": "../logs/screenshots/TASK-0004/R04.png"
+  },
+  {
+    "id": "R05",
+    "section": "HERO 2",
+    "name": "Codrops Grid Item Reveal on Hover",
+    "type": "라이브 데모",
+    "observed": "짧은 이름과 독립된 그리드를 두고 호버에서 시각 요소를 드러내는 실험이다.",
+    "apply": "B 상태에서 책마다 같은 직사각 비율을 유지하고 선택 가능한 표지만 조금 들어 올린다. 키워드 교체 시 이전 표지 목록을 제거하고 새 표지를 짧게 등장시킨다. 터치에서는 첫 탭이 곧 선택이다.",
+    "exclude": "포인터를 따라다니는 이미지, 전체 화면 반전 및 과한 배율.",
+    "difficulty": "낮음",
+    "assets": "기존 표지와 신규 표지 후보",
+    "url": "https://tympanus.net/Development/HoverGrid/",
+    "demo": "https://tympanus.net/Development/HoverGrid/",
+    "verification": "정적 화면·저자 설명 확인 · 첫 작품 제목 목록과 배치는 확인했다. 호버의 구체적 변화는 검증하지 못했다.",
+    "effects": [
+      {
+        "id": "R05-E01",
+        "name": "평면 표지의 선택 강조"
+      }
+    ]
+  },
+  {
+    "id": "R24",
+    "section": "HERO 2",
+    "name": "Modern CSS Layouts · Theme Switch",
+    "type": "라이브 CSS 데모",
+    "observed": "밝음과 어두움 토글이 페이지의 여러 색 역할을 함께 바꾸는 예제다.",
+    "apply": "키워드 선택 시 테마 역할을 한 상태에서 갱신해 헤더·히어로·아래 섹션이 함께 바뀌도록 한다. 새 표지는 색 변경과 겹치지 않게 낮은 강도로 등장한다. 좁은 화면과 모션 감소 설정은 즉시 전환한다.",
+    "exclude": "테마를 이진 상태로 제한하거나 확인에 필요한 상태를 색에만 의존시키기.",
+    "difficulty": "중간",
+    "assets": "6개 테마 대비 및 선택 상태 점검",
+    "url": "https://modern-css-layouts.com/css-only-micro-interactions-animations/color-and-theme-transitions/smooth-theme-switching-transitions/",
+    "demo": "https://modern-css-layouts.com/css-only-micro-interactions-animations/color-and-theme-transitions/smooth-theme-switching-transitions/",
+    "verification": "정적 화면·설명 확인 · Light 조작부는 열렸지만 클릭 후 표시 상태 변화를 확인하지 못했다.",
+    "effects": [
+      {
+        "id": "R24-E01",
+        "name": "한 선택으로 배경·전경을 함께 바꾸기"
+      }
+    ]
+  },
+  {
+    "id": "R06",
+    "section": "HERO 3",
+    "name": "Codrops Expanding Grid Item",
+    "type": "라이브 데모",
+    "observed": "제품 격자에서 선택 항목의 배경과 이미지가 커지고 세부 정보가 열린다. 가까운 곳에 닫기가 있다.",
+    "apply": "클릭한 표지의 화면 좌표에서 상세 왼쪽 슬롯으로 이동·확대하고 오른쪽 제목과 미리보기를 뒤이어 보인다. 복귀 시 동일 카드에 초점을 돌린다. 모바일은 표지 위 정보를 즉시 펼친다.",
+    "exclude": "장바구니, 전체 화면 상점 문법, 과한 화면 잠금.",
+    "difficulty": "중간",
+    "assets": "동일한 표지 원본",
+    "url": "https://tympanus.net/Development/ExpandingGridItemAnimation/",
+    "demo": "https://tympanus.net/Development/ExpandingGridItemAnimation/",
+    "verification": "동작 확인 · 첫 그리드 항목을 클릭해 상세가 열리고 닫기 버튼으로 목록 상태가 복원되는 것을 확인했다. 전환 타이밍은 계측하지 않았다.",
+    "effects": [
+      {
+        "id": "R06-E01",
+        "name": "선택 표지 확대와 목록 복귀"
+      },
+      {
+        "id": "R06-E02",
+        "name": "상세 닫기와 원래 표지 복귀"
+      }
+    ],
+    "image": "../logs/screenshots/TASK-0004/R06.png"
+  },
+  {
+    "id": "R07",
+    "section": "HERO 3",
+    "name": "Codrops Palmer Draggable Grid",
+    "type": "라이브 데모·기술 사례",
+    "observed": "사례의 Product’s detail view transition 절은 이미지 노드를 상세 썸네일 영역으로 옮기고 위치와 크기를 보간하는 원리를 설명한다.",
+    "apply": "C 상태에서 표지 한 요소의 위치만 연결하고 B로 돌아갈 때 직전 목록과 권수·포커스를 복원한다. 모션 감소·모바일에서는 보간 없는 상태 변경을 제공한다.",
+    "exclude": "무한 드래그, 필터 탐색, 장식적 프리로더.",
+    "difficulty": "높음",
+    "assets": "기존 표지",
+    "url": "https://tympanus.net/codrops/2025/09/01/recreating-palmers-draggable-product-grid-with-gsap/",
+    "demo": "https://tympanus.net/Tutorials/PalmerDraggableGrid/",
+    "verification": "동작·제작 설명 확인 · 데모의 화면 안 제품을 클릭해 상세 제목·썸네일·텍스트 영역이 나타난 것을 확인했다. 움직임의 상세 경로와 복귀는 제작 설명을 근거로 삼았다.",
+    "effects": [
+      {
+        "id": "R07-E01",
+        "name": "공유 요소 전환과 원위치 복귀"
+      }
+    ]
+  },
+  {
+    "id": "R08",
+    "section": "VISUAL FILM",
+    "name": "Apple AirPods Pro 3",
+    "type": "브랜드 제품 페이지",
+    "observed": "상단과 Get the highlights에 큰 미디어, 짧은 제목과 재생 조작이 서열을 나눈다. 페이지에 영상 요소가 존재한다.",
+    "apply": "헤드라인 아래 16:9 MP4를 넓게 두고 재생·일시정지·음소거 조작을 인접 배치한다. 작은 화면은 전체 폭과 기본 컨트롤을 사용한다.",
+    "exclude": "제품 영상 다중 탑재, 강한 흑백 대비, 제품 문구 및 에셋 복제.",
+    "difficulty": "낮음",
+    "assets": "기존 MP4",
+    "url": "https://www.apple.com/airpods-pro/",
+    "demo": "https://www.apple.com/airpods-pro/",
+    "verification": "정적 화면·DOM 확인 · 상단과 Get the highlights에 미디어가 존재함을 확인했다. 영상 소리·재생 조작은 검증하지 않았다.",
+    "effects": [
+      {
+        "id": "R08-E01",
+        "name": "넓은 제품 미디어와 조작 위치"
+      },
+      {
+        "id": "R08-E02",
+        "name": "플레이어 아래 재생 조작의 위치"
+      }
+    ]
+  },
+  {
+    "id": "R09",
+    "section": "VISUAL FILM",
+    "name": "Codrops Telescope Zoom",
+    "type": "라이브 데모",
+    "observed": "첫 화면의 프레임과 다음 장면 사이를 스크롤과 크기 변화로 연결하는 망원경 연출이다.",
+    "apply": "영상이 뷰포트에 접근할 때 짧게 폭을 확장한 뒤 안정된 16:9로 재생한다. 영상 자체를 스크롤 프레임으로 분해하지 않고 컨테이너만 변경한다. 모바일·모션 감소는 정적 플레이어.",
+    "exclude": "원형 조준경, 긴 고정 스크롤과 큰 확대.",
+    "difficulty": "중간",
+    "assets": "기존 MP4, 필요 시 내부 프레임 포스터",
+    "url": "https://tympanus.net/Tutorials/TelescopeZoom/",
+    "demo": "https://tympanus.net/Tutorials/TelescopeZoom/",
+    "verification": "동작 확인 · 첫 화면에서 세로 스크롤한 뒤 SVG 위치와 확대 배치의 변화를 확인했다. 실제 영상 데모는 아니다.",
+    "effects": [
+      {
+        "id": "R09-E01",
+        "name": "스크롤에 따른 시야 확장"
+      }
+    ],
+    "image": "../logs/screenshots/TASK-0004/R09.png"
+  },
+  {
+    "id": "R10",
+    "section": "APP A",
+    "name": "Apple Journal 발표",
+    "type": "브랜드 기사·정적 이미지",
+    "observed": "큰 기기 이미지와 짧은 단락을 사용해 화면에 맥락을 준다. 화면 대비 글의 크기와 간격을 보기 좋다.",
+    "apply": "앱 A에서 프레임 위치를 고정하고 화면 전환 직후 뒤쪽 기능명을 바꾼다. 각 챕터의 모바일 대체는 그림 아래 한 줄과 순차 버튼이다.",
+    "exclude": "기사 단락량, 애플 기기 프레임 및 홍보 카피.",
+    "difficulty": "중간",
+    "assets": "갈피 프레임·화면 4개",
+    "url": "https://www.apple.com/newsroom/2023/12/apple-launches-journal-app-a-new-app-for-reflecting-on-everyday-moments/",
+    "demo": "https://www.apple.com/newsroom/2023/12/apple-launches-journal-app-a-new-app-for-reflecting-on-everyday-moments/",
+    "verification": "정적 기사 확인 · Capturing Life’s Moments 및 Personalized Suggestions. 스크롤 고정이나 기기 전환을 시연하는 페이지는 아니다.",
+    "effects": [
+      {
+        "id": "R10-E01",
+        "name": "중심 기기와 기능별 설명 위계"
+      }
+    ]
+  },
+  {
+    "id": "R11",
+    "section": "APP B",
+    "name": "Linear Mobile Redesign",
+    "type": "제품 변경 소개·미디어",
+    "observed": "제목을 간단히 두고 모바일 재설계에 초점을 둔 영상과 글을 사용한다. 페이지에서 확인한 것은 미디어와 소개 위계다.",
+    "apply": "앱 B에서 가운데 스마트폰 위로 기존 UI의 한 부분만 옆으로 낮게 펼친다. 정지 상태에는 현재 화면이 가장 선명하다. 모바일은 본체와 부가 레이어를 세로로 배치한다.",
+    "exclude": "레퍼런스 영상의 임의 동작 재현, 유리 질감과 알림 UI 신설.",
+    "difficulty": "높음",
+    "assets": "기존 화면, 필요할 때 원본 크롭",
+    "url": "https://linear.app/changelog/2025-10-16-mobile-app-redesign",
+    "demo": "https://linear.app/changelog/2025-10-16-mobile-app-redesign",
+    "verification": "정적 화면·DOM 확인 · Mobile app redesign 제목과 영상 요소를 확인했다. 영상 속 앱 레이어 모션은 검증하지 않았다.",
+    "effects": [
+      {
+        "id": "R11-E01",
+        "name": "기기와 UI를 독립 레이어로 보여주기"
+      }
+    ]
+  },
+  {
+    "id": "R12",
+    "section": "APP C",
+    "name": "Codrops Scroll-Based Layout Animations",
+    "type": "라이브 데모·기술 사례",
+    "observed": "스크롤 앞뒤의 격자 배치가 달라지는 전환 사례다. 요소가 이동하면서도 오브제 정체성이 유지된다.",
+    "apply": "앱 C에서 화면 순서를 고정하고 각 장 시작에 프레임과 기능명을 다른 위치로 옮긴다. 완독은 중앙 정지로 끝낸다. 모바일에서는 좌우 이동을 없애고 순서대로 쌓는다.",
+    "exclude": "전 구간 스크롤 잠금, 무거운 요소 재배치, 과한 회전.",
+    "difficulty": "높음",
+    "assets": "기존 프레임·화면",
+    "url": "https://tympanus.net/codrops/2023/07/20/scroll-based-layout-animations/",
+    "demo": "https://tympanus.net/Development/ScrollBasedLayoutAnimations/",
+    "verification": "브라우저 화면·제작 설명 확인 · 데모를 스크롤해 프로젝트 구간을 살폈다. 전환 경로·타이밍은 제작자 설명 근거다.",
+    "effects": [
+      {
+        "id": "R12-E01",
+        "name": "챕터마다 오브제 위치 바꾸기"
+      }
+    ]
+  },
+  {
+    "id": "R13",
+    "section": "APP 리워드",
+    "name": "MDN HTML dialog",
+    "type": "기술 문서·예제",
+    "observed": "Creating a modal dialog에서 열기·닫기, 상위 레이어와 포커스 동작을 설명한다.",
+    "apply": "완독 화면이 정지한 뒤 기존 팝업이 기기 안쪽에서 작은 확대와 위쪽 이동으로 안정된다. 닫으면 완독 상태에 초점을 돌린다. 안내 성격이면 인라인 레이어, 작동을 차단해야 한다면 대화상자 패턴을 비교한다. 모바일은 즉시 표시할 수 있다.",
+    "exclude": "단순 시연 팝업을 강제 사이트 전체 모달로 취급하는 방식, 허위 배송 CTA.",
+    "difficulty": "중간",
+    "assets": "기존 팝업 PNG",
+    "url": "https://developer.mozilla.org/en-US/docs/Web/HTML/Reference/Elements/dialog",
+    "demo": "https://developer.mozilla.org/en-US/docs/Web/HTML/Reference/Elements/dialog#creating_a_modal_dialog",
+    "verification": "기술 문서 확인 · Creating a modal dialog와 Accessibility를 읽었다. 예제의 열기·닫기를 직접 검증하지 않았다.",
+    "effects": [
+      {
+        "id": "R13-E01",
+        "name": "완독 위 팝업과 닫기·초점"
+      }
+    ]
+  },
+  {
+    "id": "R14",
+    "section": "GOODS A",
+    "name": "IKEA Shop by Color",
+    "type": "브랜드 카테고리 페이지",
+    "observed": "색 계열을 제목과 이미지 장면으로 보여주는 카테고리다. 간결한 상위 제목이 여러 물건을 한 그룹으로 읽게 한다.",
+    "apply": "전체 목업 한 장을 큰 기준면으로 놓고 필요 시 일부 소품을 크게 크롭해 비대칭으로 배치한다. 타이포는 빈 공간 한 곳에만 둔다. 모바일은 중심 오브제를 먼저 둔다.",
+    "exclude": "쇼핑 링크와 컬러별 상품 분류. 누락된 시리얼 원본의 대체 확인으로 취급하지 않는다.",
+    "difficulty": "낮음~중간",
+    "assets": "기존 목업, 필요 시 크롭",
+    "url": "https://www.ikea.com/us/en/campaigns/shop-marketplace-colors-pub8a0f7c40/",
+    "demo": "https://www.ikea.com/us/en/campaigns/shop-marketplace-colors-pub8a0f7c40/",
+    "verification": "정적 화면 확인 · Shop by color schemes의 이미지 중심 카테고리 구성을 확인했다.",
+    "effects": [
+      {
+        "id": "R14-E01",
+        "name": "색 그룹과 제품 장면의 에디토리얼 배열"
+      }
+    ]
+  },
+  {
+    "id": "R15",
+    "section": "GOODS B",
+    "name": "Apple iPhone 16 구성",
+    "type": "브랜드 구성 화면",
+    "observed": "Finish 구역에 색 선택 조작과 제품 시각화가 있다. 선택과 제품 정보를 분리해 읽기 쉽다.",
+    "apply": "책갈피·머그·독서대 버튼을 고르고 중앙 슬롯·이름을 한 번에 바꾼다. 전 상태는 중앙에 크고 옆은 부분 노출, 다음 상태는 이전 제품이 측면으로 이동한다. 모바일은 중앙과 하단 이름, 좌우 제품은 생략 가능하다.",
+    "exclude": "구매·옵션 서식, 가격, 공식 제품명으로 오인할 표현.",
+    "difficulty": "중간",
+    "assets": "목업에서 분리 가능한 제품 컷",
+    "url": "https://www.apple.com/shop/buy-iphone/iphone-16?storage=128gb",
+    "demo": "https://www.apple.com/shop/buy-iphone/iphone-16?storage=128gb",
+    "verification": "정적 화면·조작 위치 확인 · Finish와 색상 선택 영역을 확인했다. 제품 렌더링의 전환 모션은 검증하지 않았다.",
+    "effects": [
+      {
+        "id": "R15-E01",
+        "name": "세 버튼으로 중심 오브제와 이름 전환"
+      },
+      {
+        "id": "R15-E02",
+        "name": "제품 아래 이름 배치"
+      }
+    ]
+  },
+  {
+    "id": "R16",
+    "section": "GOODS B",
+    "name": "Codrops On-Scroll 3D Carousel",
+    "type": "라이브 데모",
+    "observed": "작품 이미지를 원근을 갖는 캐러셀에 배치한다. 주변에 다음 오브제의 존재가 남는다.",
+    "apply": "스크롤 대신 제품 버튼을 트리거로 좌우·중앙을 교대한다. 중심 크기와 얕은 각도, 배경 이름을 동기화하되 이름 하단안과도 비교한다. 모바일은 수평 이동 폭을 줄인다.",
+    "exclude": "3D 원통 구현과 강한 회전, 바운스, 무한 이동.",
+    "difficulty": "높음",
+    "assets": "3개 제품 분리 컷 또는 대체 목업",
+    "url": "https://tympanus.net/Development/3DCarousel/",
+    "demo": "https://tympanus.net/Development/3DCarousel/",
+    "verification": "동작 확인 · 첫 장면에서 세로 스크롤 후 캐러셀의 3D 변환 값과 위치 변화를 확인했다.",
+    "effects": [
+      {
+        "id": "R16-E01",
+        "name": "중앙·주변 오브제의 깊이 차이"
+      },
+      {
+        "id": "R16-E02",
+        "name": "중앙과 좌우 오브제의 크기 대비"
+      }
+    ],
+    "image": "../logs/screenshots/TASK-0004/R16.png"
+  },
+  {
+    "id": "R17",
+    "section": "GOODS C",
+    "name": "Codrops Horizontal Smooth Scroll Layout",
+    "type": "라이브 데모",
+    "observed": "이어지는 이미지와 제목이 가로 방향으로 배치되고 데모별 정렬이 다르다.",
+    "apply": "굿즈 섹션 안에서만 다음 소품 일부가 보이게 둔다. 제품과 짧은 문장을 교차 배치하고 이전·다음 버튼과 자연 스와이프를 제공한다. 모바일은 네이티브 스크롤 또는 세로 스택을 비교한다.",
+    "exclude": "페이지 전체 세로 스크롤 가로 변환, 가속, 긴 트랙.",
+    "difficulty": "중간",
+    "assets": "목업 일부 크롭",
+    "url": "https://tympanus.net/Development/HorizontalSmoothScrollLayout/",
+    "demo": "https://tympanus.net/Development/HorizontalSmoothScrollLayout/",
+    "verification": "정적 화면·구성 확인 · Demo 1의 가로 오브제·제목 배열을 확인했다. 이동 모션과 감속 곡선은 검증하지 않았다.",
+    "effects": [
+      {
+        "id": "R17-E01",
+        "name": "가로 에디토리얼 갤러리"
+      }
+    ]
+  },
+  {
+    "id": "R18",
+    "section": "GOODS D",
+    "name": "Codrops Interactive Points",
+    "type": "라이브 데모",
+    "observed": "장면 위 위치마다 명칭과 콘텐츠가 연결되는 포인트 구성이다.",
+    "apply": "전체 굿즈 목업 위에 2~3개 번호 버튼을 두고 선택 시 하단 설명이 한 번에 바뀌게 한다. 작은 화면은 같은 번호의 텍스트 목록을 함께 제공한다.",
+    "exclude": "투명도 연출의 강한 시야 방해, 호버만으로 정보 열기.",
+    "difficulty": "낮음~중간",
+    "assets": "기존 목업만으로 가능",
+    "url": "https://tympanus.net/Development/InteractivePoints/",
+    "demo": "https://tympanus.net/Development/InteractivePoints/",
+    "verification": "동작 확인 · 첫 포인트에 호버하자 확대와 다른 포인트의 비표시가 확인됐고, 클릭 시 상세 레이어 상태가 바뀌었다.",
+    "effects": [
+      {
+        "id": "R18-E01",
+        "name": "한 장면 위 핫스팟과 설명"
+      },
+      {
+        "id": "R18-E02",
+        "name": "핫스팟 아래에 텍스트 대체 목록"
+      }
+    ],
+    "image": "../logs/screenshots/TASK-0004/R18.png"
+  },
+  {
+    "id": "R19",
+    "section": "TYPOGRAPHY",
+    "name": "Codrops Text Clip Scroll",
+    "type": "라이브 데모·기술 사례",
+    "observed": "대형 텍스트에 SVG 클립을 적용하는 여러 스크롤 예제를 제공한다.",
+    "apply": "굿즈 뒤 넓은 여백에서 슬로건 한 줄이 짧게 아래에서 드러난 뒤 고정된다. 보조문장은 나중에 읽히게 하고, 모바일·모션 감소에서는 전 문장을 바로 표시한다.",
+    "exclude": "반복 클립, 글자마다 다른 애니메이션, 복잡한 SVG 사본.",
+    "difficulty": "중간",
+    "assets": "별도 이미지 없음",
+    "url": "https://tympanus.net/codrops/2024/01/10/experimental-on-scroll-text-animations-with-svg-clip-path/",
+    "demo": "https://tympanus.net/Development/TextClipScroll/",
+    "verification": "정적 화면·기술 문서 확인 · 데모에서 텍스트 영역과 SVG 클립 구조를 확인했다. 개별 클립의 시간 변화는 검증하지 않았다.",
+    "effects": [
+      {
+        "id": "R19-E01",
+        "name": "문장 단위 마스크 리빌"
+      }
+    ]
+  },
+  {
+    "id": "R20",
+    "section": "TYPOGRAPHY",
+    "name": "Codrops Blurry Text Reveal",
+    "type": "라이브 데모·기술 사례",
+    "observed": "짧은 문단과 큰 텍스트의 계층을 두고 스크롤 시 흐림이 풀리는 예제다.",
+    "apply": "흐림 대신 읽을 수 있는 대비를 항상 확보하고 스크롤 진입 시 보조 문장이나 한 어구의 명도만 차분히 강화한다. 정적 색 대비로 대체 가능하다.",
+    "exclude": "본문 흐림, 문장 읽기를 스크롤 진행률에 종속시키기.",
+    "difficulty": "낮음",
+    "assets": "별도 이미지 없음",
+    "url": "https://tympanus.net/codrops/2024/04/23/blurry-text-reveal-on-scroll/",
+    "demo": "https://tympanus.net/Development/ScrollBlurTypography/",
+    "verification": "동작 확인 · 본문까지 스크롤한 뒤 실제 글자 필터가 blur(10px)에서 blur(0px)로 바뀌는 것을 확인했다.",
+    "effects": [
+      {
+        "id": "R20-E01",
+        "name": "문장 속 명도 강조"
+      }
+    ],
+    "image": "../logs/screenshots/TASK-0004/R20.png"
+  },
+  {
+    "id": "R21",
+    "section": "FOOTER·공통",
+    "name": "The Guardian Books",
+    "type": "편집 웹사이트",
+    "observed": "Books 페이지 하단의 Back to top은 사용자에게 복귀 목적지를 텍스트로 제시한다.",
+    "apply": "푸터의 로고 및 이름 옆에 명시적 ‘맨 위로’를 놓고 헤더 앵커로 연결한다. 좁은 화면은 이름 아래에 둔다. 모션 감소는 즉시 이동으로 처리한다.",
+    "exclude": "뉴스 사이트의 다단 링크와 구독 유도, 확인되지 않은 외부 링크.",
+    "difficulty": "낮음",
+    "assets": "기존 로고",
+    "url": "https://www.theguardian.com/books",
+    "demo": "https://www.theguardian.com/books",
+    "verification": "동작 확인 · 페이지 끝의 Back to top을 클릭해 스크롤 위치가 약 6103px에서 0으로 바뀐 것을 확인했다.",
+    "effects": [
+      {
+        "id": "R21-E01",
+        "name": "맨 위로 이동과 명시적 링크"
+      }
+    ],
+    "image": "../logs/screenshots/TASK-0004/R21.png"
+  },
+  {
+    "id": "R22",
+    "section": "FOOTER·공통",
+    "name": "MERSI Architecture",
+    "type": "브랜드 사이트·제작 사례",
+    "observed": "제작 사례에서 기존 로고, 여백과 분할 지면을 출발점으로 인쇄물과 디지털의 연결을 설명한다.",
+    "apply": "갈피 로고 주변 여백과 페이지 번호·책갈피의 작은 신호를 헤더·푸터에 제한적으로 둔다. 푸터는 브랜드 표기와 복귀만 우선하고, 작은 화면에서 보조 모티프는 뺄 수 있다.",
+    "exclude": "건축 프로젝트 레이아웃과 로고 복제, 종이 셰이더나 큰 페이지 넘김 강제.",
+    "difficulty": "낮음",
+    "assets": "로고, 별도 질감 필수 아님",
+    "url": "https://tympanus.net/codrops/2026/07/27/between-print-and-digital-the-making-of-mersis-website/",
+    "demo": "https://www.mersi-architecture.com/",
+    "verification": "라이브 사이트·제작 설명 확인 · 사이트 콘텐츠와 제작기의 Between Print and Digital을 확인했다. 푸터의 별도 이동 효과는 검증하지 않았다.",
+    "effects": [
+      {
+        "id": "R22-E01",
+        "name": "로고에서 출발하는 인쇄물 감각"
+      },
+      {
+        "id": "R22-E02",
+        "name": "종이와 페이지 모티프를 제한적으로 사용"
+      }
+    ]
+  },
+  {
+    "id": "R23",
+    "section": "FOOTER·공통",
+    "name": "Codrops Image Tiles Menu",
+    "type": "라이브 데모·기술 사례",
+    "observed": "메뉴 선택 전후에 이미지 타일이 전환되는 탐색 실험이다.",
+    "apply": "헤더에 현재 섹션을 얇은 책갈피 밑줄 또는 텍스트 표시로 구분한다. 선택 시 이동한 섹션에 도달했음을 알려 주고 터치에서는 클릭만 지원한다.",
+    "exclude": "타일로 화면을 가리는 효과, 커스텀 커서 강제, 메뉴 진입 지연.",
+    "difficulty": "낮음",
+    "assets": "별도 이미지 없음",
+    "url": "https://tympanus.net/codrops/2023/04/26/image-tiles-menu-animation/",
+    "demo": "https://tympanus.net/Development/ImageTilesMenu/",
+    "verification": "정적 화면·제작 설명 확인 · 데모의 메뉴 항목과 사례 설명을 확인했다. 메뉴 타일 모션은 검증하지 않았다.",
+    "effects": [
+      {
+        "id": "R23-E01",
+        "name": "섹션 탐색에 대한 짧은 피드백"
+      }
+    ]
+  }
+]</script>
+<script>
+const refs = JSON.parse(document.querySelector('#reference-data').textContent);
+const labels = ['미선택','채택','보류','제외'];
+const key = 'galpi-reference-board-v1';
+const section = document.querySelector('#section');
+const filter = document.querySelector('#filter');
+const status = document.querySelector('#status');
+const board = document.querySelector('#board');
+const fallback = document.querySelector('#fallback');
+let selection = {};
+let storageAvailable = true;
+try {
+  const stored = JSON.parse(localStorage.getItem(key) || '{}');
+  if (stored && typeof stored === 'object' && !Array.isArray(stored)) selection = stored;
+} catch {
+  storageAvailable = false;
+}
+
+function element(tag, text, className) {
+  const node = document.createElement(tag);
+  if (text) node.textContent = text;
+  if (className) node.className = className;
+  return node;
+}
+
+const groups = [...new Set(refs.map(ref => ref.section))];
+for (const group of groups) section.append(new Option(group, group));
+const groupsByName = new Map();
+const cards = [];
+
+function link(text, href) {
+  const anchor = element('a', text);
+  anchor.href = href;
+  anchor.target = '_blank';
+  anchor.rel = 'noopener noreferrer';
+  return anchor;
+}
+
+function definition(list, term, content) {
+  const row = element('div');
+  row.append(element('dt', term), element('dd', content));
+  list.append(row);
+}
+
+for (const group of groups) {
+  const container = element('section', '', 'group');
+  const items = element('div', '', 'cards');
+  container.append(element('h2', group), items);
+  board.append(container);
+  groupsByName.set(group, container);
+  for (const ref of refs.filter(entry => entry.section === group)) {
+    const card = element('article', '', 'card');
+    const links = element('div', '', 'line links');
+    links.append(link(ref.demo === ref.url ? '사례 열기' : '원본 / 설명',ref.url));
+    if (ref.demo !== ref.url) links.append(link('상세 / 데모 열기', ref.demo));
+    const details = element('dl');
+    definition(details, '확인', ref.verification);
+    definition(details, '관찰', ref.observed);
+    definition(details, '갈피 적용 후보', ref.apply);
+    definition(details, '난이도 · 에셋', ref.difficulty + ' · ' + ref.assets);
+    const exclude = element('details');
+    exclude.append(element('summary','제외할 요소'),element('p',ref.exclude,'muted'));
+    card.append(element('h3',ref.name),element('p',ref.type,'muted'),links,details,exclude);
+    if (ref.image) {
+      const disclosure = element('details');
+      const figure = element('figure');
+      const image = element('img');
+      image.src = ref.image;
+      image.loading = 'lazy';
+      image.alt = ref.name + '의 브라우저 확인 화면';
+      figure.append(image);
+      disclosure.append(element('summary','브라우저 확인 화면'),figure);
+      card.append(disclosure);
+    }
+    const effects = element('div','','effects');
+    for (const effect of ref.effects) {
+      const label = element('label','','effect');
+      const control = element('select');
+      control.dataset.effect = effect.id;
+      control.setAttribute('aria-label',effect.name);
+      for (const value of labels) control.add(new Option(value,value));
+      control.value = labels.includes(selection[effect.id]) ? selection[effect.id] : labels[0];
+      control.addEventListener('change', () => {
+        if (control.value === labels[0]) delete selection[effect.id];
+        else selection[effect.id] = control.value;
+        try { localStorage.setItem(key, JSON.stringify(selection)); }
+        catch { storageAvailable = false; }
+        update();
+      });
+      label.append(element('span',effect.name),control);
+      effects.append(label);
+    }
+    card.append(effects);
+    items.append(card);
+    cards.push({ref, card});
+  }
+}
+
+function selectedEntries() {
+  return refs.flatMap(ref => ref.effects.filter(effect => labels.slice(1).includes(selection[effect.id]))
+    .map(effect => ({
+      referenceId: ref.id, section: ref.section, site: ref.name, url: ref.url, demo: ref.demo,
+      effectId: effect.id, effect: effect.name, decision: selection[effect.id]
+    })));
+}
+
+function update(message = '') {
+  const visibleGroups = new Set();
+  let count = 0;
+  for (const {ref, card} of cards) {
+    const matchesSection = !section.value || ref.section === section.value;
+    const matchesStatus = !filter.value || ref.effects.some(effect => (selection[effect.id] || labels[0]) === filter.value);
+    card.hidden = !(matchesSection && matchesStatus);
+    if (!card.hidden) {
+      count += 1;
+      visibleGroups.add(ref.section);
+    }
+  }
+  for (const [name, group] of groupsByName) group.hidden = !visibleGroups.has(name);
+  status.textContent = [message, `표시 ${count}개 · 선택한 효과 ${selectedEntries().length}개`, storageAvailable ? '' : '이 브라우저에서 임시 저장을 사용할 수 없습니다.'].filter(Boolean).join(' / ');
+}
+section.addEventListener('change', () => update());
+filter.addEventListener('change', () => update());
+
+function payload() {
+  return JSON.stringify({project:'GALPI_LANDING', schemaVersion:1, selections:selectedEntries()},null,2);
+}
+
+document.querySelector('#copy').addEventListener('click', async () => {
+  const text = payload();
+  try {
+    await navigator.clipboard.writeText(text);
+    fallback.hidden = true;
+    update('선택 결과를 복사했습니다.');
+  } catch {
+    fallback.hidden = false;
+    fallback.value = text;
+    fallback.select();
+    update('선택된 텍스트를 복사하세요.');
+  }
+});
+document.querySelector('#export').addEventListener('click', () => {
+  const url = URL.createObjectURL(new Blob([payload()], {type:'application/json'}));
+  const download = element('a');
+  download.href = url;
+  download.download = 'galpi-reference-selections.json';
+  document.body.append(download);
+  download.click();
+  download.remove();
+  setTimeout(() => URL.revokeObjectURL(url), 1000);
+  update('JSON 파일을 내보냈습니다.');
+});
+update();
+</script>
+</body>
+</html>

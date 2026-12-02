@@ -1,0 +1,551 @@
+<!doctype html>
+<html lang="ko" class="hero-locked">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="icon" href="data:,">
+<title>갈피 · 무드 시안</title>
+<link rel="stylesheet" href="design-system.css">
+<link rel="stylesheet" href="pretendard-gov.css">
+<style>
+@font-face {
+ font-family: "HS Hwalgong Gulim";
+ src: url("../assets/fonts/HSHwalgongGulim-Bold.otf") format("opentype");
+ font-style: normal;
+ font-weight: 700;
+ font-display: swap;
+}
+a{text-underline-offset:.32em}
+header{border-bottom:1px solid var(--line);background:var(--paper)}
+header .wrap,footer .wrap{display:flex;align-items:center;justify-content:space-between;gap:1rem;min-height:72px}
+.brand{display:inline-flex;align-items:center;gap:.8rem;text-decoration:none}
+.brand img{width:77px;height:auto;display:block}
+nav{font-weight:500;display:flex;flex-wrap:wrap;gap:clamp(.7rem,3vw,2.2rem);font-size:.87rem}
+nav a{display:inline-flex;align-items:center;min-height:44px;text-decoration:none}
+nav a:hover{text-decoration:underline}
+.hero{background:var(--paper);overflow:hidden;position:relative}
+.stage{height:100svh;height:100dvh;position:relative;isolation:isolate;overflow:hidden}
+.opening{position:absolute;inset:clamp(3.2rem,10vh,6.5rem) 1.25rem auto;text-align:center;z-index:2;pointer-events:none}
+.opening p{margin-top:12px;font-weight:500}
+h1,.closing h2{font:var(--headline);letter-spacing:-.055em}
+#question{font-family:"HS Hwalgong Gulim",var(--serif);font-weight:700;letter-spacing:-.035em}
+.sea{position:absolute;inset:37% 0 -9%;background:linear-gradient(180deg,#faf7ee 0%,#e6e9e2 14%,#c5d2cc 26%,#9fb7b2 56%,#6e9796 100%);overflow:hidden;z-index:0}
+.sea::before,.sea::after{content:"";position:absolute;inset:18% -30% -20%;transform:perspective(440px) rotateX(36deg);transform-origin:50% 0;pointer-events:none}
+.sea::before{background:repeating-radial-gradient(ellipse 37% 19px at 56% 48%,transparent 0 44%,#f7f5e341 47%,transparent 51% 56%,#345e612e 59%,transparent 64%);mask-image:linear-gradient(transparent,black 39%,black)}
+.sea::after{inset:14% -25% -12%;background:repeating-radial-gradient(ellipse 29% 15px at 47% 50%,transparent 0 46%,#f9f5dc6b 49%,transparent 53%);opacity:.48;transform:perspective(460px) rotateX(43deg) rotate(-2deg);mask-image:linear-gradient(transparent,black 30%,black)}
+.waterline{position:absolute;left:0;right:0;top:23%;height:1px;background:linear-gradient(90deg,transparent,#718a824f,transparent)}
+.choice-field{position:absolute;inset:0;z-index:3}
+.float-paper,.caught{display:flex;align-items:center;justify-content:center;gap:.55rem;min-height:48px;padding:.5rem .95rem;white-space:nowrap;border:1px solid var(--ink);border-radius:var(--control-radius);background:var(--paper);color:var(--ink);box-shadow:0 8px 20px #294d4a2e;font:var(--button)}
+.float{position:absolute;left:var(--x);top:var(--y);translate:-50% -50%;background:transparent;border:0;padding:0}
+.float-paper{animation:drift 5.6s ease-in-out infinite alternate;animation-delay:var(--delay)}
+.float:focus-visible .float-paper{background:var(--surface);box-shadow:0 9px 22px #284e4b55;animation-play-state:paused}
+@media(hover:hover) and (pointer:fine){
+ .float:hover .float-paper{background:var(--surface);box-shadow:0 9px 22px #284e4b55;animation-play-state:paused}
+}
+@media(prefers-reduced-motion:no-preference){
+ .float-paper{scale:1;transition:scale 180ms ease-out}
+ .float:focus-visible .float-paper{scale:1.12}
+}
+@media(hover:hover) and (pointer:fine) and (prefers-reduced-motion:no-preference){
+ .float:hover .float-paper{scale:1.12}
+}
+.float img,.caught img{width:19px;height:19px;object-fit:contain}
+@keyframes drift{from{transform:translateY(3px) rotate(var(--tilt))}to{transform:translateY(-7px) rotate(0)}}
+.caught{position:absolute;z-index:6;margin:0;pointer-events:none;background:var(--accent);color:var(--on-accent);border-color:var(--accent)}
+.caught img{background:var(--paper);border-radius:2px}
+.caught::before{content:"";position:absolute;bottom:calc(100% + 5px);left:50%;width:1px;height:100vh;background:#4a5e5a77}
+.caught::after{content:"";position:absolute;top:-10px;left:calc(50% - 5px);width:9px;height:12px;border:1px solid #52615b;border-top:0;border-left:0;border-radius:0 0 7px 7px}
+.caught.released::before,.caught.released::after{display:none}
+.bloom{position:absolute;inset:0;z-index:1;pointer-events:none;clip-path:circle(0 at 50% 48%);transition:none}
+.shelf{position:absolute;inset:0;z-index:4;pointer-events:none}
+.cover{position:absolute;left:50%;top:48%;width:clamp(104px,14vw,175px);aspect-ratio:2/3;display:block;border:0;border-radius:var(--control-radius);object-fit:cover;background:var(--quiet);box-shadow:0 16px 32px #342b2429;transform:translate(-50%,-50%);visibility:hidden}
+.cover.center{width:clamp(115px,16vw,206px);z-index:2}
+.ending{position:absolute;z-index:5;left:1rem;right:1rem;bottom:clamp(1.1rem,5vh,3rem);text-align:center}
+.ending p{margin:8px auto 12px}
+.actions{display:flex;justify-content:center;gap:.65rem 1rem;flex-wrap:wrap}
+.status{position:absolute;width:1px;height:1px;padding:0;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+section.follow{padding:clamp(40px,6vw,80px) 0;background:var(--paper)}
+section.follow.app{background:var(--surface)}
+section.follow.film,section.follow.closing,footer{
+ background:var(--quiet);color:var(--paper);--focus:var(--paper)
+}
+footer .brand img{background:#F8F6F0;border-radius:var(--control-radius)}
+.film .wrap{width:min(960px,calc(100% - 2 * var(--gutter)));text-align:center}
+.film video{display:block;width:100%;aspect-ratio:16/9;background:#252626;margin-top:clamp(16px,3vw,28px);border-radius:var(--control-radius)}
+.app .wrap{text-align:center}
+.goods img{display:block;width:100%;height:auto;margin-top:24px;border-radius:var(--control-radius)}
+.closing{display:grid;place-items:center;text-align:center}
+section.follow.closing{padding-block:clamp(64px,10vw,128px) clamp(48px,7vw,96px)}
+.closing p{margin-top:.7rem}
+@media(max-width:620px){
+ header .wrap{min-height:62px}.brand img{width:61px}nav{gap:.32rem .62rem;font-size:.77rem}
+ .opening{inset:3rem 1rem auto}
+ .sea{inset:34% 0 -9%}
+ .float{left:var(--mx);top:var(--my)}
+ .float-paper{padding:.45rem .6rem}
+ .float img,.caught img{width:16px;height:16px}
+}
+@media(prefers-reduced-motion:reduce){.float-paper{animation:none}}
+
+.cover{pointer-events:none;padding:0;overflow:hidden}
+.cover img{display:block;width:100%;height:100%;object-fit:cover}
+.stage[data-phase="collection"] .cover{pointer-events:auto}
+.stage[data-phase="collection"] .cover:hover{outline:1px solid var(--ink);outline-offset:3px}
+.ending{bottom:clamp(.65rem,2.5vh,2rem)}
+.book-detail{position:absolute;inset:0;z-index:5;display:grid;place-items:center;padding:2rem 1rem;background:var(--paper)}
+.book-detail figure{display:grid;grid-template-columns:minmax(100px,175px) minmax(0,310px);gap:clamp(24px,5vw,32px);align-items:center;padding:16px;border:1px solid var(--line);border-radius:var(--card-radius);background:var(--surface)}
+.book-detail img{display:block;width:100%;border-radius:4px;box-shadow:0 12px 22px #38241526}
+.book-detail h2{font:var(--card-title);letter-spacing:normal}
+.book-detail p,.book-detail button{margin-top:12px}.book-detail p{max-width:40em}
+.follow .action{margin-top:.8rem}
+@media(max-width:620px){
+ .cover{top:42%}.ending p{margin:.2rem auto}
+ .ending .actions{gap:.36rem}
+ .book-detail figure{grid-template-columns:1fr;text-align:left;justify-items:start;max-width:350px}
+ .book-detail img{width:min(34vw,135px)}
+}
+ 
+.book-detail .action{border-radius:var(--control-radius)}
+.app-demo{max-width:760px;margin:clamp(20px,3vw,32px) auto 0}
+.app-stage{display:grid;justify-items:center;gap:12px}
+.app-scene-title{font:var(--card-title);text-align:center}
+.app-device{position:relative;z-index:1;width:clamp(142px,24vw,180px);aspect-ratio:1312 / 2656}
+.app-frame{width:100%;height:auto;display:block}
+.app-window{position:absolute;inset:4.7% 5.3%;overflow:hidden;border-radius:9% / 5%}
+.app-window img{display:block;width:100%;height:100%;object-fit:contain;background:#faf8f3;animation:scene-in .36s ease-out both}
+@keyframes scene-in{from{transform:translateX(var(--entry));opacity:.35}}
+.app-reward{position:absolute;width:87%;top:32%;left:6.5%;box-shadow:0 8px 22px #33261e55}
+.app-controls{position:relative;display:flex;justify-content:center;align-items:center;flex-wrap:wrap;gap:8px;margin-top:20px}
+.goods-mockup{margin-top:clamp(16px,3vw,28px)}
+.goods-scene{position:relative}
+.goods-scene img{display:block;width:100%;height:auto;margin:0;border-radius:var(--control-radius)}
+.goods-pin{position:absolute;left:var(--x);top:var(--y);translate:-50% -50%;padding:0;width:44px;background:var(--paper)}
+.goods-pin:hover:not([aria-pressed="true"]){background:var(--surface)}
+.goods-mockup figcaption:not(:empty){margin-top:12px}
+@media(prefers-reduced-motion:reduce){.app-window img{animation:none}}
+
+html.hero-locked{overflow:hidden;overscroll-behavior:none}
+#top{position:relative}
+#top > .follow{min-height:100svh;min-height:100dvh;display:grid;align-items:center}
+.scroll-checkpoints{position:absolute;inset:0;pointer-events:none}
+.scroll-checkpoint{position:absolute;left:0;width:1px;height:1px}
+@media(prefers-reduced-motion:no-preference){
+ html:not(.hero-locked){scroll-snap-type:y proximity}
+ #top > section{position:sticky;top:var(--panel-top,0px);z-index:1}
+ #top > section .wrap,#top > .hero .stage{opacity:var(--panel-content,1)}
+ #top > .follow{opacity:var(--panel-enter,1)}
+ .scroll-checkpoint{scroll-snap-align:start;scroll-snap-stop:always}
+ footer{scroll-snap-align:end}
+ #top{scroll-snap-align:start}
+}
+@media(max-height:580px){
+ .opening{inset-block-start:20px}
+ .opening h1{font-size:clamp(28px,5vw,46px)}
+ .cover{width:clamp(72px,22vh,130px);top:42%}
+ .cover.center{width:clamp(84px,26vh,147px)}
+ .ending h2{font-size:clamp(18px,4vw,24px)}
+ .book-detail img{max-height:30dvh;width:auto}
+}
+</style>
+</head>
+<body>
+<header hidden>
+ <div class="wrap">
+  <a href="#hero" class="brand" aria-label="갈피 처음"><img data-media="../assets/logo/Asset 96@2x.png" alt="갈피"></a>
+  <nav aria-label="페이지 탐색"><a href="#film">브랜드 영상</a><a href="#app">갈피 앱</a><a href="#goods">굿즈</a></nav>
+ </div>
+</header>
+<main id="top">
+<section id="hero" class="hero" aria-labelledby="question">
+ <div class="stage" id="stage" data-phase="idle">
+  <div class="sea" id="sea" aria-hidden="true"><div class="waterline"></div></div>
+  <div class="bloom" id="bloom" aria-hidden="true"></div>
+  <div class="opening" id="opening">
+   <h1 id="question">오늘, 어떤 이야기가<br>필요한가요?</h1>
+   <p>지금 마음에 닿는 이야기를 골라보세요.</p>
+  </div>
+  <div class="choice-field" id="choices" aria-label="감정과 상황"></div>
+  <div class="shelf" id="shelf" aria-label="추천 책 표지" inert></div>
+  <div class="ending" id="ending" hidden>
+   <h2 id="result" tabindex="-1"></h2>
+   <p id="story-line"></p>
+   <div class="actions">
+    <button class="action" type="button" id="reset">다른 마음 고르기</button>
+    <a class="action primary" href="#film">브랜드 영상 보기</a>
+   </div>
+  </div>
+  <div class="book-detail" id="book-detail" hidden>
+   <figure>
+    <img id="detail-cover" alt="">
+    <figcaption>
+     <h2 id="detail-title" tabindex="-1"></h2>
+     <p id="detail-copy"></p>
+     <button class="action primary" id="detail-back" type="button">추천 표지로 돌아가기</button>
+    </figcaption>
+   </figure>
+  </div>
+  <p class="status" id="status" role="status"></p>
+ </div>
+</section>
+<section class="follow film" id="film"><div class="wrap">
+ <h2>갈피, 짧아도 끝까지</h2>
+ <video controls playsinline preload="metadata" id="film-player" data-media="../assets/video/갈피광고.mp4" aria-label="갈피 브랜드 광고"></video>
+</div></section>
+<section class="follow app" id="app"><div class="wrap">
+ <h2>이야기가 일상으로 이어지는 곳</h2>
+ <div class="app-demo">
+  <div class="app-stage">
+   <p class="app-scene-title" id="app-scene-title" aria-hidden="true">장소 탐색</p>
+   <figure class="app-device">
+    <img class="app-frame" data-media="../assets/app/스마트폰 프레임.png" alt="">
+    <div class="app-window" id="app-window"><img data-media="../assets/app/장소 탐색.png" alt="장소 탐색 화면"></div>
+    <img class="app-reward" id="app-reward" data-media="../assets/app/팝업.png" alt="완독 뒤 표시되는 리워드 팝업" hidden>
+   </figure>
+  </div>
+  <div class="app-controls">
+   <button type="button" class="action" id="app-prev" disabled>이전 화면</button>
+   <p class="status" id="app-status" role="status"></p>
+   <button type="button" class="action primary" id="app-next">다음 화면</button>
+  </div>
+ </div>
+</div></section>
+<section class="follow goods" id="goods"><div class="wrap">
+ <h2>읽는 시간을 곁에 두는 물건들</h2>
+ <figure class="goods-mockup">
+  <div class="goods-scene">
+   <img loading="lazy" data-media="../assets/goods/Asset 97@2x.png" alt="책, 독서대, 책갈피, 파우치, 머그가 놓인 갈피 굿즈 목업">
+   <button type="button" class="action goods-pin" data-hotspot="0" style="--x:70%;--y:32%" aria-label="책갈피" aria-pressed="false">1</button>
+   <button type="button" class="action goods-pin" data-hotspot="1" style="--x:74%;--y:69%" aria-label="머그" aria-pressed="false">2</button>
+   <button type="button" class="action goods-pin" data-hotspot="2" style="--x:32%;--y:67%" aria-label="독서대" aria-pressed="false">3</button>
+  </div>
+  <figcaption id="goods-status" role="status"></figcaption>
+ </figure>
+</div></section>
+<section class="follow closing" id="typography"><div class="wrap">
+ <h2>짧아도, 끝까지.</h2>
+ <p id="closing-line">오늘의 마음이, 다음 페이지로 이어집니다.</p>
+</div></section>
+ <div class="scroll-checkpoints" aria-hidden="true"></div>
+</main>
+<footer><div class="wrap"><a class="brand" href="#top" aria-label="갈피 처음"><img data-media="../assets/logo/Asset 96@2x.png" alt="갈피"></a><a href="#top">맨 위로</a></div></footer>
+<script>
+const media = path => window.galpiMedia?.(path) ?? encodeURI(path);
+for (const element of document.querySelectorAll('[data-media]')) {
+ element.src = media(element.dataset.media);
+}
+
+const themes = [
+ {name:'일·공부',icon:'lucide_briefcase-business.png',colors:["#F2F4F6", "#AABBCB", "#557492", "#263C50", "#1D2934"],onAccent:'#FFFFFF',line:'바쁜 하루에도, 마음이 머무를 한 페이지.',cover:41},
+ {name:'관계',icon:'withicons_users-round.png',colors:["#FAF3F0", "#CCA49D", "#A15D52", "#603A3A", "#342524"],onAccent:'#FFFFFF',line:'마음과 마음 사이에 놓인 이야기.',cover:38},
+ {name:'나 자신',icon:'hugeicons_user-round.png',colors:["#F5F2F8", "#B8ACC9", "#827096", "#493D5D", "#2D2638"],onAccent:'#000000',line:'가장 가까운 나를, 다시 만나는 시간.',cover:39},
+ {name:'쉼',icon:'bi_leaf.png',colors:["#F3F5ED", "#A4B69A", "#6B8762", "#354B3B", "#252F26"],onAccent:'#000000',line:'잠시 멈추어도 좋은 순간.',cover:40},
+ {name:'새로운 시작',icon:'lucide_flower-2.png',colors:["#FAF3E8", "#DDB687", "#BE8243", "#704727", "#39291C"],onAccent:'#000000',line:'아직 쓰이지 않은 다음 페이지.',cover:38},
+ {name:'좋은 하루',icon:'akar-icons_sun.png',colors:["#FCF9EB", "#E4CD7D", "#C2A044", "#62532B", "#36301F"],onAccent:'#000000',line:'평범한 오늘이 특별해지는 순간.',cover:37}
+];
+const positions = [[17,61,28,49,-4],[33,76,72,52,3],[48,56,26,64,-3],[61,71,74,66,4],[76,59,29,80,-3],[87,78,71,82,3]];
+const tokens = ['--paper','--surface','--accent','--quiet','--ink'];
+const neutralLine = '오늘의 마음이, 다음 페이지로 이어집니다.';
+const reduced = matchMedia('(prefers-reduced-motion: reduce)');
+const get = id => document.getElementById(id);
+const stage = get('stage');
+const panels = [...document.querySelectorAll('#top > section')];
+const checkpoints = document.querySelector('.scroll-checkpoints');
+const gatedSections = [...panels.slice(1), document.querySelector('footer')];
+let sectionStarts = [];
+let framePending = false;
+
+function setHeroLocked(locked) {
+ document.documentElement.classList.toggle('hero-locked',locked);
+ for (const section of gatedSections) section.inert=locked;
+ if (locked) window.scrollTo({top:0,behavior:'instant'});
+}
+
+function syncScrollPanels() {
+ framePending=false;
+ if (reduced.matches) return;
+ const position=window.scrollY;
+ const height=window.innerHeight;
+ const ease=value=>{
+  const progress=Math.max(0,Math.min(1,value));
+  return progress*progress*(3-2*progress);
+ };
+ panels.forEach((section,index)=>{
+  const entering=index===0 ? 1 : ease((position-sectionStarts[index]+height)/height);
+  const next=sectionStarts[index+1];
+  const leaving=next===undefined ? 0 : ease((position-next+height)/height);
+  section.style.setProperty('--panel-enter',String(.6+.4*entering));
+  section.style.setProperty('--panel-content',String(1-.45*leaving));
+ });
+}
+
+function measureScrollPanels() {
+ const height=window.innerHeight;
+ let start=0;
+ const stops=[];
+ sectionStarts=panels.map((section,index)=>{
+  const top=start;
+  const panelHeight=section.offsetHeight;
+  start+=panelHeight;
+  section.style.setProperty('--panel-top',Math.min(0,height-panelHeight)+'px');
+  if(index>0){
+   for(const offset of [height/2,0]){
+    const stop=document.createElement('span');
+    stop.className='scroll-checkpoint';
+    stop.style.top=(top-offset)+'px';
+    stops.push(stop);
+   }
+  }
+  return top;
+ });
+ checkpoints.replaceChildren(...stops);
+ syncScrollPanels();
+}
+
+setHeroLocked(true);
+const panelObserver=new ResizeObserver(measureScrollPanels);
+for(const section of panels) panelObserver.observe(section);
+addEventListener('resize',measureScrollPanels);
+reduced.addEventListener('change',measureScrollPanels);
+addEventListener('scroll',()=>{
+ if(framePending) return;
+ framePending=true;
+ requestAnimationFrame(syncScrollPanels);
+},{passive:true});
+measureScrollPanels();
+const sea = get('sea');
+const opening = get('opening');
+const choices = get('choices');
+const bloom = get('bloom');
+const shelf = get('shelf');
+const ending = get('ending');
+const status = get('status');
+let picked = null;
+let activeTheme = null;
+const recommendationCount = 4;
+let activeCover = null;
+const titles = {
+ 37:'표지 01', 38:'봄이 지나간 자리', 39:'달이 머문 골목',
+ 40:'아무도 모르는 오후', 41:'작은 틈의 빛'
+};
+const descriptions = {
+ 37:'맑은 하늘과 흰 꽃을 담은 표지.',
+ 38:'봄꽃의 색과 계절이 지나가는 여운을 담은 표지.',
+ 39:'달빛이 내려앉은 골목을 담은 표지.',
+ 40:'조용한 창가에 내려앉은 오후의 빛을 담은 표지.',
+ 41:'작은 꽃과 넓은 여백을 살린 표지.'
+};
+const detail = get('book-detail');
+const ease = 'cubic-bezier(.16, 1, .3, 1)';
+
+function applyTheme(theme) {
+ for (const [index, token] of tokens.entries()) {
+  if (theme) document.documentElement.style.setProperty(token, theme.colors[index]);
+  else document.documentElement.style.removeProperty(token);
+ }
+ if (theme) document.documentElement.style.setProperty('--on-accent', theme.onAccent);
+ else document.documentElement.style.removeProperty('--on-accent');
+ get('closing-line').textContent = theme?.line ?? neutralLine;
+}
+
+function motion(node, frames, duration, easing = ease) {
+ if (reduced.matches) return Promise.resolve();
+ return node.animate(frames, {duration, easing, fill:'both'}).finished;
+}
+
+function makeCover(number, center) {
+ const cover = document.createElement('button');
+ cover.type = 'button';
+ cover.className = center ? 'cover center' : 'cover';
+ cover.setAttribute('aria-label', titles[number] + ' 정보 보기');
+ const img = document.createElement('img');
+ img.src = media('../assets/books/image ' + number + '.png');
+ img.alt = '';
+ cover.append(img);
+ cover.addEventListener('click',() => {
+  if(stage.dataset.phase !== 'collection') return;
+  activeCover = cover;
+  get('detail-cover').src = img.src;
+  get('detail-cover').alt = titles[number] + ' 책 표지';
+  get('detail-title').textContent = titles[number];
+  get('detail-copy').textContent = descriptions[number];
+  stage.dataset.phase = 'detail';
+  shelf.inert = true;
+  ending.hidden = true;
+  detail.hidden = false;
+  get('detail-title').focus({preventScroll:true});
+ });
+ shelf.append(cover);
+ return cover;
+}
+
+function finalCoverTransform(index) {
+ const offsets = [-1.18,-.57,1.07];
+ const offset=offsets[index];
+ const small=matchMedia('(max-width: 620px)').matches;
+ const spread=small ? Math.min(64, innerWidth*.2) : 126;
+ return 'translate(calc(-50% + '+ Math.round(offset*spread) +'px), calc(-50% + '+ (Math.abs(offset)>.9?18:5) +'px)) rotate('+Math.round(offset*9)+'deg)';
+}
+
+function renderSideCovers() {
+ shelf.querySelectorAll('.cover:not(.center)').forEach(cover=>cover.remove());
+ return [37,38,39,40,41].filter(number=>number!==activeTheme.cover).slice(0,recommendationCount-1).map(number=>{
+  const cover=makeCover(number,false);
+  cover.style.visibility='visible';
+  return cover;
+ });
+}
+
+function placeCover(cover,index) {
+ const transform=finalCoverTransform(index);
+ cover.style.transform=transform;
+ cover.style.zIndex=String(index===1 ? 1 : 0);
+ return transform;
+}
+
+function alignCovers() {
+ if (stage.dataset.phase !== 'collection') return;
+ const sides = [...shelf.querySelectorAll('.cover:not(.center)')];
+ sides.forEach((cover,i) => placeCover(cover,i));
+}
+
+async function selectTheme(theme, button) {
+ if (stage.dataset.phase !== 'idle') return;
+ picked = button;
+ activeTheme = theme;
+ const paper = button.firstElementChild;
+ const start = paper.getBoundingClientRect();
+ const bounds = stage.getBoundingClientRect();
+ const x = bounds.width / 2 - start.width / 2;
+ const y = bounds.height * .48 - start.height / 2;
+ const caught = document.createElement('div');
+ caught.className = 'caught';
+ caught.setAttribute('aria-hidden','true');
+ caught.append(...[...paper.childNodes].map(node => node.cloneNode(true)));
+ Object.assign(caught.style,{left:x+'px',top:y+'px',width:start.width+'px',height:start.height+'px'});
+ stage.append(caught);
+ choices.hidden = true;
+ stage.dataset.phase = 'lift';
+ stage.setAttribute('aria-busy','true');
+ status.textContent = theme.name + '에서 이야기를 찾고 있습니다.';
+ await Promise.all([
+  motion(caught,[{transform:'translate('+(start.left-bounds.left-x)+'px,'+(start.top-bounds.top-y)+'px) rotate(-7deg)'},{transform:'translate(0,0) rotate(0)'}],950),
+  motion(sea,[{transform:'translateY(0)'},{transform:'translateY(110%)'}],950),
+  motion(opening,[{opacity:1},{opacity:0}],400)
+ ]);
+ opening.style.opacity = '0';
+ sea.style.visibility = 'hidden';
+ stage.dataset.phase = 'theme';
+ bloom.style.background = theme.colors[0];
+ const radius = Math.hypot(bounds.width/2,bounds.height*.52)+30;
+ await motion(bloom,[{clipPath:'circle(0px at 50% 48%)'},{clipPath:'circle('+radius+'px at 50% 48%)'}],620);
+ applyTheme(theme);
+ bloom.getAnimations().forEach(animation => animation.cancel());
+ stage.dataset.phase = 'book';
+ caught.classList.add('released');
+ const book = makeCover(theme.cover,true);
+ book.style.visibility = 'visible';
+ await Promise.all([
+  motion(book,[{clipPath:'inset(0 0 92% 0)',transform:'translate(-50%,-23%) scale(.5)'},{clipPath:'inset(0)',transform:'translate(-50%,-50%) scale(1)'}],620),
+  motion(caught,[{transform:'translateY(0)',opacity:1,offset:0},{transform:'translateY(0)',opacity:1,offset:.2},{transform:'translateY(180px) rotate(9deg)',opacity:0,offset:1}],620)
+ ]);
+ caught.remove();
+ stage.dataset.phase = 'spread';
+ const sides = renderSideCovers();
+ await Promise.all(sides.map((cover,i) => {
+  cover.style.visibility = 'visible';
+  const transform = placeCover(cover,i);
+  return motion(cover,[{transform:'translate(-50%,-50%) scale(.88)',opacity:.2},{transform,opacity:1}],720);
+ }));
+ for (const cover of sides) cover.getAnimations().forEach(animation => animation.cancel());
+ stage.dataset.phase = 'collection';
+ setHeroLocked(false);
+ shelf.inert = false;
+ stage.removeAttribute('aria-busy');
+ get('result').textContent = theme.name + '에 어울리는 이야기';
+ get('story-line').textContent = theme.line;
+ ending.hidden = false;
+ get('result').focus({preventScroll:true});
+ status.textContent = '추천 표지 ' + (sides.length+1) + '권이 펼쳐졌습니다.';
+}
+
+themes.forEach((theme,i) => {
+ const button = document.createElement('button');
+ button.type = 'button';
+ button.className = 'float';
+ const [x,y,mx,my,tilt] = positions[i];
+ for (const [name,value] of Object.entries({x:x+'%',y:y+'%',mx:mx+'%',my:my+'%',tilt:tilt+'deg',delay:(-.7*i)+'s'})) {
+  button.style.setProperty('--'+name,value);
+ }
+ const img = document.createElement('img');
+ img.src = media('../assets/emotion/'+theme.icon);
+ img.alt = '';
+ const paper = document.createElement('span');
+ paper.className = 'float-paper';
+ paper.append(img,theme.name);
+ button.append(paper);
+ button.addEventListener('click',() => selectTheme(theme,button));
+ choices.append(button);
+});
+get('detail-back').addEventListener('click',()=>{
+ detail.hidden = true;
+ ending.hidden = false;
+ stage.dataset.phase = 'collection';
+ shelf.inert = false;
+ alignCovers();
+ activeCover?.focus({preventScroll:true});
+});
+get('reset').addEventListener('click',() => {
+ ending.hidden = true;
+ shelf.inert = true;
+ shelf.replaceChildren();
+ for (const node of [sea,opening,bloom]) node.getAnimations().forEach(animation => animation.cancel());
+ sea.style.visibility = '';
+ opening.style.opacity = '';
+ choices.hidden = false;
+ applyTheme(null);
+ stage.dataset.phase = 'idle';
+ setHeroLocked(true);
+ status.textContent = '다른 감정이나 상황을 고를 수 있습니다.';
+ picked?.focus({preventScroll:true});
+});
+addEventListener('resize',alignCovers);
+
+const appScreens = ['장소 탐색','나의 이야기 보관함','감정 선택','완독'];
+const lastAppStep = appScreens.length;
+const appPrevious = get('app-prev');
+const appNext = get('app-next');
+let appStep = 0;
+function moveAppStep(change) {
+ const previousScreen = Math.min(appStep,lastAppStep-1);
+ appStep += change;
+ const screenIndex = Math.min(appStep,lastAppStep-1);
+ const name = appScreens[screenIndex];
+ const rewardVisible = appStep === lastAppStep;
+ if (screenIndex !== previousScreen) {
+  const image = new Image();
+  image.src = media('../assets/app/'+name+'.png');
+  image.alt = name+' 화면';
+  image.style.setProperty('--entry',change>0?'16%':'-16%');
+  get('app-window').replaceChildren(image);
+ }
+ get('app-scene-title').textContent = name;
+ get('app-reward').hidden = !rewardVisible;
+ appPrevious.disabled = appStep === 0;
+ appNext.disabled = rewardVisible;
+ appNext.textContent = screenIndex === lastAppStep-1 ? '리워드 팝업 보기' : '다음 화면';
+ get('app-status').textContent = rewardVisible?'완독 리워드':name;
+ if (change > 0 && rewardVisible) appPrevious.focus({preventScroll:true});
+ if (change < 0 && appStep === 0) appNext.focus({preventScroll:true});
+}
+appPrevious.addEventListener('click',()=>moveAppStep(-1));
+appNext.addEventListener('click',()=>moveAppStep(1));
+
+const goodsNotes = ['읽던 페이지에 두는 작은 표시.','잠시 머무는 독서 시간 곁의 컵.','펼친 책을 가까이에 두는 받침.'];
+const goodsPins = [...document.querySelectorAll('.goods-pin')];
+for (const pin of goodsPins) pin.addEventListener('click',()=>{
+ for (const candidate of goodsPins) candidate.setAttribute('aria-pressed',String(pin===candidate));
+ get('goods-status').textContent = pin.getAttribute('aria-label')+' · '+goodsNotes[Number(pin.dataset.hotspot)];
+});
+</script>
+</body>
+</html>

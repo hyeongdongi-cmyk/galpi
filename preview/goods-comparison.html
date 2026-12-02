@@ -1,0 +1,162 @@
+<!doctype html>
+<html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="icon" href="data:,"><title>갈피 · 굿즈 비교</title>
+<link rel="stylesheet" href="design-system.css">
+<link rel="stylesheet" href="pretendard-gov.css">
+<style>
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.001ms!important;transition-duration:.001ms!important;scroll-behavior:auto!important}}
+
+.editorial{display:grid;grid-template-columns:1.7fr .8fr;gap:clamp(24px,4vw,32px);align-items:center;padding:16px}
+.editorial img,.hotspot img{display:block;width:100%;height:auto;border-radius:var(--control-radius)}
+.editorial img{box-shadow:0 12px 24px #30282122}
+.showcase{height:clamp(276px,48vw,480px);display:grid;place-items:center;isolation:isolate}
+.product{position:absolute;width:min(34%,275px);aspect-ratio:1.25;border:0;border-radius:4px;display:flex;align-items:center;justify-content:center;background:#a7b9c1;overflow:hidden;transition:transform .65s cubic-bezier(.25,.7,.25,1),box-shadow .65s;transform:translateX(var(--shift)) translateY(var(--y)) rotate(var(--angle)) scale(var(--zoom));box-shadow:var(--shadow)}
+.product[data-slot="0"]{--shift:0;--y:12%;--angle:0deg;--zoom:1;--shadow:0 18px 28px #3d2d2940;z-index:3}
+.product[data-slot="1"]{--shift:104%;--y:3%;--angle:9deg;--zoom:.72;--shadow:0 7px 14px #3d2d2928;z-index:2}
+.product[data-slot="2"]{--shift:-104%;--y:3%;--angle:-9deg;--zoom:.72;--shadow:0 7px 14px #3d2d2928;z-index:1}
+.crop{width:100%;height:100%;overflow:hidden;display:block;position:relative;background:#a7b9c1;container-type:inline-size}
+.crop img{position:absolute;max-width:none;width:var(--img-w);height:auto;left:var(--img-x);top:var(--img-y);pointer-events:none}
+[data-item="0"]{--img-w:343%;--img-x:-169%;--img-y:-13cqw}
+[data-item="1"]{--img-w:680%;--img-x:-455%;--img-y:-214cqw}
+[data-item="2"]{--img-w:362%;--img-x:-64%;--img-y:-96cqw}
+.name-behind{position:absolute;inset:8% 0 auto;text-align:center;font:var(--headline);color:var(--ink);animation:name-in .48s ease both}
+@keyframes name-in{from{opacity:.2;transform:translateY(12px)}to{opacity:1;transform:none}}
+#name-below{text-align:center;font:var(--card-title);margin-top:12px}
+.comparison .gallery{display:flex;gap:1rem;overflow-x:auto;scroll-snap-type:x proximity;padding:1.2rem}
+.gallery figure{min-width:min(390px,79%);scroll-snap-align:start;padding:16px;border:1px solid var(--line);border-radius:var(--card-radius);background:var(--paper)}
+.gallery figure:nth-child(2){margin-top:2rem}
+.gallery .crop{aspect-ratio:1.25;border-radius:var(--control-radius)}
+.gallery figcaption{padding-top:12px;font:var(--card-title)}
+.hotspot{position:relative;background:#a7b9c1}
+.hotspot button{position:absolute;top:var(--y);left:var(--x);transform:translate(-50%,-50%);border:1px solid var(--ink);background:var(--paper);aspect-ratio:1;padding:0;border-radius:var(--control-radius);width:44px}
+.hotspot button[aria-pressed=true]{background:var(--accent);color:var(--on-accent)}
+.product-controls{justify-content:center}
+@media(max-width:620px){.editorial{grid-template-columns:1fr}.editorial h2{margin-bottom:.55rem}.comparison .gallery{padding:.7rem}.product[data-slot="1"]{--shift:96%}.product[data-slot="2"]{--shift:-96%}}
+
+</style></head>
+<body class="comparison"><header><div class="wrap"><a href="mood-draft.html" aria-label="갈피 무드 시안"><img data-media="../assets/logo/Asset 96@2x.png" alt="갈피"></a><a href="mood-draft.html">전체 무드 시안</a></div></header>
+<main>
+<h1>굿즈 비교</h1>
+<p class="intro">한 장의 갈피 목업으로 전체 배치와 소품에 집중하는 방식을 비교합니다.</p>
+<div class="control" id="variants" aria-label="굿즈 후보">
+ <button type="button" data-variant="A" aria-pressed="true">A · 에디토리얼</button>
+ <button type="button" data-variant="B" aria-pressed="false">B · 중앙 전환</button>
+ <button type="button" data-variant="C" aria-pressed="false">C · 가로 갤러리</button>
+ <button type="button" data-variant="D" aria-pressed="false">D · 목업 핫스팟</button>
+</div>
+<section id="goods-A" class="browser-stage editorial">
+ <img data-media="../assets/goods/Asset 97@2x.png" alt="갈피 굿즈 원본 목업"><div class="caption"><h2>책을 펼치는 물건들</h2><p class="note">큰 장면에 짧은 캡션을 곁들입니다.</p></div>
+</section>
+<section id="goods-B" hidden>
+ <div class="browser-stage showcase" id="showcase">
+  <h2 class="name-behind" id="name-behind">책갈피</h2>
+ </div>
+ <h2 id="name-below" hidden>책갈피</h2>
+ <div class="control product-controls" id="products" aria-label="중앙에 둘 소품">
+  <button type="button" data-product="0" aria-pressed="true">책갈피</button>
+  <button type="button" data-product="1" aria-pressed="false">머그</button>
+  <button type="button" data-product="2" aria-pressed="false">독서대</button>
+ </div>
+ <div class="control product-controls" id="names" aria-label="제품명 위치">
+  <button type="button" data-name="behind" aria-pressed="true">제품 뒤 타이포</button>
+  <button type="button" data-name="below" aria-pressed="false">제품 아래 이름</button>
+ </div>
+ <p class="note" id="status" role="status">책갈피가 중앙에 있습니다.</p>
+</section>
+<section id="goods-C" hidden>
+ <div class="browser-stage gallery" id="gallery" tabindex="0" aria-label="굿즈 가로 갤러리"></div>
+ <div class="control"><button id="prev" type="button">이전 소품</button><button id="next" type="button" class="primary">다음 소품</button></div>
+</section>
+<section id="goods-D" hidden>
+ <div class="browser-stage hotspot">
+  <img data-media="../assets/goods/Asset 97@2x.png" alt="포인트 3개가 있는 갈피 전체 굿즈 목업">
+  <button type="button" data-hotspot="0" style="--x:70%;--y:32%" aria-label="책갈피" aria-pressed="false">1</button>
+  <button type="button" data-hotspot="1" style="--x:74%;--y:69%" aria-label="머그" aria-pressed="false">2</button>
+  <button type="button" data-hotspot="2" style="--x:32%;--y:67%" aria-label="독서대" aria-pressed="false">3</button>
+ </div>
+ <p class="note" id="hotspot-status" role="status">번호를 누르면 소품 이름이 표시됩니다.</p>
+</section>
+<p class="note">B·C의 확대 이미지는 목업을 사각형으로 자른 검토용 컷입니다. 배경이 제거된 개별 상품 사진은 제공되지 않았습니다.</p>
+<small class="note">갈피 포트폴리오 9쪽 및 원본 굿즈 목업 · A·B·C·D 비교 후보</small>
+</main><script>
+const media = path => window.galpiMedia?.(path) ?? encodeURI(path);
+for (const element of document.querySelectorAll('[data-media]')) {
+ element.src = media(element.dataset.media);
+}
+
+const names=['책갈피','머그','독서대'];
+const notes=['읽던 페이지에 두는 작은 표시.','잠시 머무는 독서 시간 곁의 컵.','펼친 책을 가까이에 두는 받침.'];
+const id=name=>document.getElementById(name);
+const toggle=(group,chosen)=>{
+ for(const button of id(group).querySelectorAll('button'))button.setAttribute('aria-pressed',String(button===chosen));
+};
+const variants=[...id('variants').querySelectorAll('button')];
+for(const button of variants)button.addEventListener('click',()=>{
+ toggle('variants',button);
+ for(const option of variants)id('goods-'+option.dataset.variant).hidden=option!==button;
+});
+function crop(index){
+ const box=document.createElement('span');
+ box.className='crop';
+ box.dataset.item=index;
+ const img=document.createElement('img');
+ img.src=media('../assets/goods/Asset 97@2x.png');
+ img.alt=names[index]+' · 전체 목업에서 자른 검토용 이미지';
+ box.append(img);
+ return box;
+}
+const products=names.map((name,index)=>{
+ const node=document.createElement('figure');
+ node.className='product';
+ node.dataset.slot=index;
+ node.append(crop(index));
+ id('showcase').append(node);
+ const slide=document.createElement('figure');
+ const label=document.createElement('figcaption');
+ label.textContent=name;
+ const note=document.createElement('p');
+ note.className='note';
+ note.textContent=notes[index];
+ slide.append(crop(index),label,note);
+ id('gallery').append(slide);
+ return node;
+});
+let current=0;
+id('products').addEventListener('click',event=>{
+ const button=event.target.closest('[data-product]');
+ if(!button)return;
+ const selected=Number(button.dataset.product);
+ if(selected===current)return;
+ const prev=current;
+ current=selected;
+ for(const [index,node] of products.entries())node.dataset.slot=(index-current+3)%3;
+ toggle('products',button);
+ const title=id('name-behind');
+ title.textContent=names[current];
+ if(!matchMedia('(prefers-reduced-motion: reduce)').matches)title.animate(
+   [{opacity:.35,transform:'translateY(8px)'},{opacity:1,transform:'none'}],
+   {duration:420,easing:'ease-out'}
+ );
+ id('name-below').textContent=names[current];
+ id('status').textContent=names[prev]+' → '+names[current]+'. 이전 소품은 옆으로 이동했습니다.';
+});
+id('names').addEventListener('click',event=>{
+ const button=event.target.closest('[data-name]');
+ if(!button)return;
+ toggle('names',button);
+ id('name-behind').hidden=button.dataset.name!=='behind';
+ id('name-below').hidden=button.dataset.name!=='below';
+});
+for(const [key,delta] of [['prev',-1],['next',1]]){
+ id(key).addEventListener('click',()=>{
+  const gallery=id('gallery');
+  gallery.scrollBy({left:delta*(gallery.firstElementChild.offsetWidth+16),behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'instant':'smooth'});
+ });
+}
+const hotspots=[...id('goods-D').querySelectorAll('button')];
+for(const button of hotspots)button.addEventListener('click',()=>{
+ for(const option of hotspots)option.setAttribute('aria-pressed',String(option===button));
+ const index=Number(button.dataset.hotspot);
+ id('hotspot-status').textContent=names[index]+' · '+notes[index];
+});
+</script></body></html>

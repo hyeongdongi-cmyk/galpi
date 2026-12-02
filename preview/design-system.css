@@ -1,0 +1,101 @@
+:root {
+  --paper: #F8F6F0;
+  --surface: #C9BEAA;
+  --quiet: #272522;
+  --ink: #272522;
+  --accent: #683F36;
+  --on-accent: #FFFFFF;
+  --line: color-mix(in srgb, var(--ink) 26%, transparent);
+  --serif: "Noto Serif KR", "Noto Serif CJK KR", Batang, serif;
+  --sans: var(--preview-text);
+  --headline: 700 clamp(32px, 6.4vw, 72px) / 1.15 var(--sans);
+  --section-title: 600 clamp(24px, 3.5vw, 40px) / 1.3 var(--sans);
+  --card-title: 600 18px / 1.4 var(--sans);
+  --body: 400 16px / 1.65 var(--sans);
+  --button: 600 14px / 1.4 var(--sans);
+  --caption: 400 13px / 1.5 var(--sans);
+  --content-width: 1120px;
+  --gutter: 40px;
+  --section-gap: 96px;
+  --control-radius: 4px;
+  --button-radius: 999px;
+  --card-radius: 8px;
+  color-scheme: light;
+}
+@media (max-width: 680px) {
+  :root { --gutter: 20px; --section-gap: 48px; }
+}
+
+* { box-sizing: border-box; }
+[hidden] { display: none !important; }
+body { margin: 0; background: var(--paper); color: var(--ink); font: var(--body); }
+a, button { color: inherit; }
+button { cursor: pointer; }
+h1, h2, h3, p, figure { margin: 0; }
+h1 { font: var(--headline); letter-spacing: -.055em; }
+h2 { font: var(--section-title); letter-spacing: -.035em; }
+h3 { font: var(--card-title); }
+:focus-visible { outline: 2px solid var(--focus, var(--ink)); outline-offset: 3px; }
+
+.wrap, .comparison main {
+  width: min(var(--content-width), calc(100% - 2 * var(--gutter)));
+  margin-inline: auto;
+}
+.action, .comparison button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 44px;
+  padding: 8px 12px;
+  border: 1px solid var(--ink);
+  border-radius: var(--button-radius);
+  background: transparent;
+  font: var(--button);
+  text-decoration: none;
+}
+.action.primary, .comparison button.primary,
+.action[aria-pressed="true"], .comparison button[aria-pressed="true"] {
+  color: var(--on-accent);
+  background: var(--accent);
+  border-color: var(--accent);
+}
+.action[aria-pressed]::after, .comparison button[aria-pressed]::after {
+  content: "";
+  width: 6px;
+  height: 3px;
+  margin-inline-start: 6px;
+  border: solid currentColor;
+  border-width: 0 0 2px 2px;
+  transform: translateY(-1px) rotate(-45deg);
+  visibility: hidden;
+}
+.action[aria-pressed="true"]::after, .comparison button[aria-pressed="true"]::after {
+  visibility: visible;
+}
+.action:hover:not(.primary):not([aria-pressed="true"]),
+.comparison button:hover:not(.primary):not([aria-pressed="true"]):not(:disabled) {
+  background: var(--surface);
+}
+button:disabled { opacity: .55; cursor: default; }
+
+.comparison header { border-bottom: 1px solid var(--line); }
+.comparison header .wrap {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 24px;
+  padding-block: 16px;
+}
+.comparison header img { display: block; width: 70px; height: auto; }
+.comparison header a { text-underline-offset: .24em; font-weight: 500; }
+.comparison main { padding-block: var(--section-gap); }
+.comparison .intro { max-width: 40em; margin-top: 8px; }
+.comparison .note { margin-block: 8px; font: var(--caption); }
+.comparison .control { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-block: 24px; }
+.comparison .browser-stage {
+  position: relative;
+  overflow: hidden;
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: var(--card-radius);
+}
