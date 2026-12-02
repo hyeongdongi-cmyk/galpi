@@ -11,7 +11,7 @@ import tempfile
 ROOT = Path(__file__).resolve().parent.parent
 PAGES = ("mood-draft", "style-board")
 GROUPS = {
-    "mood-draft": {"logo", "app", "books", "emotion", "goods", "video", "fonts"},
+    "mood-draft": {"logo", "app", "books", "bottles", "emotion", "goods", "sea", "video", "fonts"},
     "style-board": set(),
 }
 

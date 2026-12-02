@@ -16,46 +16,119 @@
  font-display: swap;
 }
 a{text-underline-offset:.32em}
-header{border-bottom:1px solid var(--line);background:var(--paper)}
-header .wrap,footer .wrap{display:flex;align-items:center;justify-content:space-between;gap:1rem;min-height:72px}
-.brand{display:inline-flex;align-items:center;gap:.8rem;text-decoration:none}
-.brand img{width:77px;height:auto;display:block}
-nav{font-weight:500;display:flex;flex-wrap:wrap;gap:clamp(.7rem,3vw,2.2rem);font-size:.87rem}
-nav a{display:inline-flex;align-items:center;min-height:44px;text-decoration:none}
-nav a:hover{text-decoration:underline}
+.site-header{position:fixed;inset:0 0 auto;z-index:20;color:var(--ink);pointer-events:none;transition:color 350ms ease}
+.site-header::before{content:"";position:absolute;inset:0;background:#000;opacity:0;transition:opacity 350ms ease}
+.site-header.is-solid{color:#f8f6f0}
+.site-header.is-solid::before{opacity:1}
+.site-header .wrap,footer .wrap{display:flex;align-items:center;justify-content:space-between;gap:1rem;min-height:72px}
+.site-header .wrap{position:relative}
+.site-header .brand{pointer-events:auto}
+.site-header:not(.logo-ready) .brand{opacity:0;pointer-events:none}
+.stage[data-intro-complete] .opening{visibility:hidden;opacity:0}
+.site-header .brand:focus-visible{outline-color:currentColor}
+.site-header nav{display:none}
+.brand{display:inline-flex;align-items:center;text-decoration:none}
+.brand-mark{display:block;width:77px;aspect-ratio:1459/525;background:currentColor;mask:var(--galpi-logo) center/contain no-repeat}
+@media(prefers-reduced-motion:reduce){.site-header,.site-header::before{transition:none}}
 .hero{background:var(--paper);overflow:hidden;position:relative}
 .stage{height:100svh;height:100dvh;position:relative;isolation:isolate;overflow:hidden}
 .opening{position:absolute;inset:clamp(3.2rem,10vh,6.5rem) 1.25rem auto;text-align:center;z-index:2;pointer-events:none}
 .opening p{margin-top:12px;font-weight:500}
+@media(prefers-reduced-motion:no-preference){
+ .stage[data-intro="typing"] .opening,.stage[data-intro="subtitle"] .opening{translate:0 var(--intro-offset,35dvh)}
+ .stage[data-intro="typing"] #question,.stage[data-intro="typing"] .opening p{visibility:hidden}
+ .stage[data-intro="typing"] #question .typed-letter{visibility:visible}
+ .stage[data-intro="typing"] .hero-water,.stage[data-intro="subtitle"] .hero-water{visibility:hidden}
+ .stage[data-intro="settle"] .hero-water,.stage[data-intro="reveal"] .hero-water{opacity:0}
+ .stage[data-intro] .float{pointer-events:none}
+}
+.hero-water{position:absolute;inset:0}
+.typing-cursor{position:absolute;left:var(--cursor-x);top:var(--cursor-y);width:1px;height:.78em;background:var(--accent);font:var(--headline);pointer-events:none;animation:typing-blink 760ms step-end infinite}
+@keyframes typing-blink{50%{opacity:0}}
+@media(prefers-reduced-motion:reduce){.typing-cursor{display:none}}
 h1,.closing h2{font:var(--headline);letter-spacing:-.055em}
-#question{font-family:"HS Hwalgong Gulim",var(--serif);font-weight:700;letter-spacing:-.035em}
-.sea{position:absolute;inset:37% 0 -9%;background:linear-gradient(180deg,#faf7ee 0%,#e6e9e2 14%,#c5d2cc 26%,#9fb7b2 56%,#6e9796 100%);overflow:hidden;z-index:0}
-.sea::before,.sea::after{content:"";position:absolute;inset:18% -30% -20%;transform:perspective(440px) rotateX(36deg);transform-origin:50% 0;pointer-events:none}
-.sea::before{background:repeating-radial-gradient(ellipse 37% 19px at 56% 48%,transparent 0 44%,#f7f5e341 47%,transparent 51% 56%,#345e612e 59%,transparent 64%);mask-image:linear-gradient(transparent,black 39%,black)}
-.sea::after{inset:14% -25% -12%;background:repeating-radial-gradient(ellipse 29% 15px at 47% 50%,transparent 0 46%,#f9f5dc6b 49%,transparent 53%);opacity:.48;transform:perspective(460px) rotateX(43deg) rotate(-2deg);mask-image:linear-gradient(transparent,black 30%,black)}
-.waterline{position:absolute;left:0;right:0;top:23%;height:1px;background:linear-gradient(90deg,transparent,#718a824f,transparent)}
+#question{font-family:"HS Hwalgong Gulim",var(--serif);font-weight:700;letter-spacing:-.035em;line-height:1.38}
+.sea{position:absolute;inset:34% 0 0;z-index:0;pointer-events:none}
+.sea img{display:block;width:calc(100% + 2px);height:calc(100% + 12px);margin-left:-1px;max-width:none;object-fit:cover;mask-image:linear-gradient(transparent,#000 21%)}
 .choice-field{position:absolute;inset:0;z-index:3}
-.float-paper,.caught{display:flex;align-items:center;justify-content:center;gap:.55rem;min-height:48px;padding:.5rem .95rem;white-space:nowrap;border:1px solid var(--ink);border-radius:var(--control-radius);background:var(--paper);color:var(--ink);box-shadow:0 8px 20px #294d4a2e;font:var(--button)}
-.float{position:absolute;left:var(--x);top:var(--y);translate:-50% -50%;background:transparent;border:0;padding:0}
-.float-paper{animation:drift 5.6s ease-in-out infinite alternate;animation-delay:var(--delay)}
-.float:focus-visible .float-paper{background:var(--surface);box-shadow:0 9px 22px #284e4b55;animation-play-state:paused}
+.wave{position:absolute;top:var(--surface-top);left:-36px;width:calc(100% + 72px);height:21%;object-fit:fill;max-width:none;pointer-events:none;user-select:none;mask-image:linear-gradient(#000 0 66%,transparent 100%);animation:wave-drift var(--period) ease-in-out infinite;animation-delay:var(--phase)}
+.wave-back{--surface-top:56%;z-index:2;--dx:15px;--dy:3px;--period:9s;--phase:-2s}
+.wave-middle{--surface-top:68.5%;z-index:4;--dx:22px;--dy:5px;--period:7s;--phase:-4.6s}
+.wave-front{--surface-top:79%;height:25%;z-index:6;--dx:30px;--dy:7px;--period:6s;--phase:-1.2s}
+@keyframes wave-drift{
+ 0%,100%{transform:translate(calc(-1 * var(--dx)),0) skewY(var(--slope,0deg))}
+ 25%{transform:translate(0,var(--dy)) skewY(var(--slope,0deg))}
+ 50%{transform:translate(var(--dx),0) skewY(var(--slope,0deg))}
+ 75%{transform:translate(0,calc(-1 * var(--dy))) skewY(var(--slope,0deg))}
+}
+.float{z-index:var(--depth)}
+.stage:not([data-phase="idle"]) .float{visibility:hidden}
+.stage:not([data-phase="idle"]):not([data-phase="lift"]) .wave{visibility:hidden}
+@media(max-width:620px){
+ .float{z-index:var(--mobile-depth)}
+ .wave-back{--surface-top:47%;--slope:1deg}
+ .wave-middle{--surface-top:62%;--slope:1.6deg}
+ .wave-front{--surface-top:78%;height:27%;--slope:1.8deg}
+}
+@media(prefers-reduced-motion:reduce){.wave{animation:none}}
+.choice-field{container-type:size}
+.float{position:absolute;left:var(--x);top:var(--waterline,var(--y));translate:-50% -50%;background:transparent;border:0;padding:0}
+.bottle{display:block;position:relative;width:var(--bottle-width);aspect-ratio:5/12;container-type:inline-size}
+.bottle img{position:absolute;max-width:none;pointer-events:none;user-select:none}
+.bottle-sealed{left:-75%;top:-2.5%;width:256%;height:auto}
+.bottle-label{position:absolute;inset:57.2% 0 auto 3%;height:18%;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1.5cqw;color:#4e3627;font-size:16cqw;font-weight:700;line-height:1;letter-spacing:-.045em;pointer-events:none}
+.bottle-label .bottle-icon{position:static;width:18cqw;height:18cqw;object-fit:contain;opacity:.84;filter:brightness(0) saturate(100%) invert(22%) sepia(26%) saturate(819%) hue-rotate(342deg) brightness(91%)}
+.bottle-word{display:block;width:100%;height:22cqw;overflow:visible;fill:currentColor;font-size:16px;letter-spacing:-.55px}
+.bottle-interior{position:absolute;inset:0;clip-path:polygon(33% 10%,67% 10%,67% 26%,77% 32%,90% 46%,94% 55%,94% 92%,87% 96%,13% 96%,6% 92%,6% 55%,10% 46%,23% 32%,33% 26%)}
+.bottle-interior .bottle-roll{top:0;left:0;width:100%;height:100%}
+.bottle-interior .bottle-roll img{left:-6.1%;top:26.4%;width:113%;height:72.3%}
+.bottle-band-face{position:absolute;inset:0;clip-path:polygon(-1% 52%,4% 53.1%,10% 54%,20% 54.7%,35% 55.35%,50% 55.65%,65% 55.35%,80% 54.7%,90% 54%,96% 53.1%,101% 52%,101% 76%,96% 77.1%,90% 77.8%,80% 78.4%,65% 78.85%,50% 79.05%,35% 78.85%,20% 78.4%,10% 77.8%,4% 77.1%,-1% 76%)}
+.parchment{will-change:opacity}
+.float-paper{--bottle-width:clamp(35px,min(5.25cqw,12cqh),67px);width:calc(var(--bottle-width)*var(--size));animation:drift var(--period) ease-in-out infinite;animation-delay:var(--delay);filter:drop-shadow(0 6px 6px #294d4a32)}
+button.float:focus-visible .float-paper{filter:drop-shadow(0 7px 9px #284e4b66);animation-play-state:paused}
 @media(hover:hover) and (pointer:fine){
- .float:hover .float-paper{background:var(--surface);box-shadow:0 9px 22px #284e4b55;animation-play-state:paused}
+ button.float:hover .float-paper{filter:drop-shadow(0 7px 9px #284e4b66);animation-play-state:paused}
 }
 @media(prefers-reduced-motion:no-preference){
  .float-paper{scale:1;transition:scale 180ms ease-out}
- .float:focus-visible .float-paper{scale:1.12}
+ button.float:focus-visible .float-paper{scale:1.12}
 }
 @media(hover:hover) and (pointer:fine) and (prefers-reduced-motion:no-preference){
- .float:hover .float-paper{scale:1.12}
+ button.float:hover .float-paper{scale:1.12}
 }
-.float img,.caught img{width:19px;height:19px;object-fit:contain}
-@keyframes drift{from{transform:translateY(3px) rotate(var(--tilt))}to{transform:translateY(-7px) rotate(0)}}
-.caught{position:absolute;z-index:6;margin:0;pointer-events:none;background:var(--accent);color:var(--on-accent);border-color:var(--accent)}
-.caught img{background:var(--paper);border-radius:2px}
-.caught::before{content:"";position:absolute;bottom:calc(100% + 5px);left:50%;width:1px;height:100vh;background:#4a5e5a77}
+@keyframes drift{
+ 0%,100%{transform:translate(calc(-1 * var(--sway)),0) rotate(var(--tilt))}
+ 25%{transform:translate(0,calc(-1 * var(--bob))) rotate(calc(var(--tilt) + var(--roll)))}
+ 50%{transform:translate(var(--sway),0) rotate(var(--tilt))}
+ 75%{transform:translate(0,var(--bob)) rotate(calc(var(--tilt) - var(--roll)))}
+}
+.caught{--bottle-width:clamp(65px,min(17dvh,30vw),135px);position:absolute;left:50%;top:48%;translate:-50% -50%;z-index:6;pointer-events:none}
+.caught-hit{position:absolute;inset:0;z-index:5;border:0;padding:0;background:transparent;border-radius:18%}
+.caught-hit:not(:disabled){pointer-events:auto;cursor:pointer}
+.caught-hit:focus-visible{outline-offset:5px}
+.catch-hint{position:absolute;top:calc(100% + 12px);left:50%;translate:-50% 0;margin:0;white-space:nowrap;color:var(--ink);font:var(--button)}
+.caught::before{content:"";position:absolute;bottom:100%;left:50%;width:1px;height:100vh;background:#4a5e5a77}
 .caught::after{content:"";position:absolute;top:-10px;left:calc(50% - 5px);width:9px;height:12px;border:1px solid #52615b;border-top:0;border-left:0;border-radius:0 0 7px 7px}
-.caught.released::before,.caught.released::after{display:none}
+.caught.released::before,.caught.released::after,.caught.svg-hook::before,.caught.svg-hook::after{display:none}
+.hook-attachment{position:absolute;left:50%;top:0;pointer-events:none}
+.fishing-pointer{position:absolute;inset:0;width:100%;height:100%;z-index:8;pointer-events:none;user-select:none}
+.fishing-pointer[hidden]{display:none}
+.fishing-line{stroke:#4a5e5a;stroke-opacity:.58;stroke-width:1}
+.fishing-hook{fill:none;stroke:#52615b;stroke-width:1.25;stroke-linecap:round;stroke-linejoin:round}
+@media(any-hover:hover) and (any-pointer:fine){
+ .stage.has-fishing-pointer,.stage.has-fishing-pointer .float{cursor:none}
+}
+.bottle-body,.bottle-mask,.bottle-glass{position:absolute;inset:0;pointer-events:none}
+.bottle-empty{left:-64%;top:4.33%;width:233%;height:100.27%}
+.bottle-glass{clip-path:polygon(31% 9%,69% 9%,70% 25%,95% 47%,98% 56%,99% 96%,1% 96%,1% 52%,30% 25%);opacity:.26}
+.bottle-cork{left:11.5%;top:-6.1%;width:78.5%;height:28.8%;z-index:3}
+.bottle-roll{position:absolute;width:100%;height:69%;left:0;top:28%;transform-origin:50% 50%}
+.bottle-roll img{width:169%;height:auto;left:-31%;top:-2%}
+.bottle-mask{z-index:2}
+.bottle-body{z-index:1}
+.parchment{position:absolute;left:50%;top:50%;width:min(238%,88vw);height:61%;translate:-50% -50%;filter:drop-shadow(0 7px 10px #51351c32)}
+.parchment-sheet{position:absolute;inset:0;border-radius:3% 4% 4% 3%;background:radial-gradient(ellipse at 44% 42%,#f9e8c9,#dfbe92);box-shadow:inset 0 0 14px #9a6a3b38;clip-path:inset(0 50%)}
+.parchment-curl{position:absolute;inset:-1% auto -1% 0;width:13%;border-radius:48%;background:linear-gradient(90deg,#ad7e4d,#ebd0a7 35%,#f5dfba 55%,#8e6038 95%);transform-origin:left}
 .bloom{position:absolute;inset:0;z-index:1;pointer-events:none;clip-path:circle(0 at 50% 48%);transition:none}
 .shelf{position:absolute;inset:0;z-index:4;pointer-events:none}
 .cover{position:absolute;left:50%;top:48%;width:clamp(104px,14vw,175px);aspect-ratio:2/3;display:block;border:0;border-radius:var(--control-radius);object-fit:cover;background:var(--quiet);box-shadow:0 16px 32px #342b2429;transform:translate(-50%,-50%);visibility:hidden}
@@ -69,7 +142,7 @@ section.follow.app{background:var(--surface)}
 section.follow.film,section.follow.closing,footer{
  background:var(--quiet);color:var(--paper);--focus:var(--paper)
 }
-footer .brand img{background:#F8F6F0;border-radius:var(--control-radius)}
+footer .wrap{justify-content:flex-end}
 .film .wrap{width:min(960px,calc(100% - 2 * var(--gutter)));text-align:center}
 .film video{display:block;width:100%;aspect-ratio:16/9;background:#252626;margin-top:clamp(16px,3vw,28px);border-radius:var(--control-radius)}
 .app .wrap{text-align:center}
@@ -78,14 +151,12 @@ footer .brand img{background:#F8F6F0;border-radius:var(--control-radius)}
 section.follow.closing{padding-block:clamp(64px,10vw,128px) clamp(48px,7vw,96px)}
 .closing p{margin-top:.7rem}
 @media(max-width:620px){
- header .wrap{min-height:62px}.brand img{width:61px}nav{gap:.32rem .62rem;font-size:.77rem}
+ .site-header .wrap{min-height:62px}.brand-mark{width:61px}
  .opening{inset:3rem 1rem auto}
- .sea{inset:34% 0 -9%}
- .float{left:var(--mx);top:var(--my)}
- .float-paper{padding:.45rem .6rem}
- .float img,.caught img{width:16px;height:16px}
+ .float{left:var(--mx);top:var(--waterline,var(--my))}
+ .float-paper{--bottle-width:clamp(27px,min(11cqw,5.8cqh),50px)}
 }
-@media(prefers-reduced-motion:reduce){.float-paper{animation:none}}
+@media(prefers-reduced-motion:reduce){.float-paper{animation:none;transform:rotate(var(--tilt))}}
 
 .cover{pointer-events:none;padding:0;overflow:hidden}
 .cover img{display:block;width:100%;height:100%;object-fit:cover}
@@ -149,22 +220,24 @@ html.hero-locked{overflow:hidden;overscroll-behavior:none}
 </style>
 </head>
 <body>
-<header hidden>
+<header class="site-header" id="site-header" inert>
  <div class="wrap">
-  <a href="#hero" class="brand" aria-label="갈피 처음"><img data-media="../assets/logo/Asset 96@2x.png" alt="갈피"></a>
+  <a href="#hero" class="brand" aria-label="갈피 처음"><span class="brand-mark" aria-hidden="true"></span></a>
   <nav aria-label="페이지 탐색"><a href="#film">브랜드 영상</a><a href="#app">갈피 앱</a><a href="#goods">굿즈</a></nav>
  </div>
 </header>
 <main id="top">
 <section id="hero" class="hero" aria-labelledby="question">
- <div class="stage" id="stage" data-phase="idle">
-  <div class="sea" id="sea" aria-hidden="true"><div class="waterline"></div></div>
+ <div class="stage" id="stage" data-phase="idle" data-intro="typing">
+  <div class="hero-water" id="hero-water">
+   <div class="sea" id="sea" aria-hidden="true"></div>
+   <div class="choice-field" id="choices" aria-label="감정과 상황"></div>
+  </div>
   <div class="bloom" id="bloom" aria-hidden="true"></div>
   <div class="opening" id="opening">
    <h1 id="question">오늘, 어떤 이야기가<br>필요한가요?</h1>
    <p>지금 마음에 닿는 이야기를 골라보세요.</p>
   </div>
-  <div class="choice-field" id="choices" aria-label="감정과 상황"></div>
   <div class="shelf" id="shelf" aria-label="추천 책 표지" inert></div>
   <div class="ending" id="ending" hidden>
    <h2 id="result" tabindex="-1"></h2>
@@ -227,9 +300,10 @@ html.hero-locked{overflow:hidden;overscroll-behavior:none}
 </div></section>
  <div class="scroll-checkpoints" aria-hidden="true"></div>
 </main>
-<footer><div class="wrap"><a class="brand" href="#top" aria-label="갈피 처음"><img data-media="../assets/logo/Asset 96@2x.png" alt="갈피"></a><a href="#top">맨 위로</a></div></footer>
+<footer><div class="wrap"><a href="#top">맨 위로</a></div></footer>
 <script>
 const media = path => window.galpiMedia?.(path) ?? encodeURI(path);
+document.documentElement.style.setProperty('--galpi-logo','url("'+media('../assets/logo/Asset 96@2x.png')+'")');
 for (const element of document.querySelectorAll('[data-media]')) {
  element.src = media(element.dataset.media);
 }
@@ -242,7 +316,14 @@ const themes = [
  {name:'새로운 시작',icon:'lucide_flower-2.png',colors:["#FAF3E8", "#DDB687", "#BE8243", "#704727", "#39291C"],onAccent:'#000000',line:'아직 쓰이지 않은 다음 페이지.',cover:38},
  {name:'좋은 하루',icon:'akar-icons_sun.png',colors:["#FCF9EB", "#E4CD7D", "#C2A044", "#62532B", "#36301F"],onAccent:'#000000',line:'평범한 오늘이 특별해지는 순간.',cover:37}
 ];
-const positions = [[17,61,28,49,-4],[33,76,72,52,3],[48,56,26,64,-3],[61,71,74,66,4],[76,59,29,80,-3],[87,78,71,82,3]];
+const positions = [
+ {x:17,y:59.5,mx:28,my:48,tilt:-12,sway:3,bob:3,roll:2,period:7.3,delay:-1.1},
+ {x:33,y:75,mx:73,my:51,tilt:14,sway:4,bob:2,roll:2.5,period:8.5,delay:-3.8},
+ {x:48,y:55.5,mx:26,my:63.5,tilt:5,sway:2,bob:3.5,roll:1.5,period:6.4,delay:-2.5},
+ {x:61,y:70.5,mx:74,my:65,tilt:-9,sway:3.5,bob:2.5,roll:2.2,period:7.9,delay:-5.3},
+ {x:76,y:58.5,mx:29,my:79,tilt:16,sway:4.5,bob:3,roll:2,period:9.2,delay:-6.7},
+ {x:87,y:77,mx:71,my:81.5,tilt:-15,sway:2.5,bob:4,roll:2.7,period:7,delay:-4.4}
+];
 const tokens = ['--paper','--surface','--accent','--quiet','--ink'];
 const neutralLine = '오늘의 마음이, 다음 페이지로 이어집니다.';
 const reduced = matchMedia('(prefers-reduced-motion: reduce)');
@@ -260,10 +341,12 @@ function setHeroLocked(locked) {
  if (locked) window.scrollTo({top:0,behavior:'instant'});
 }
 
+const siteHeader = get('site-header');
 function syncScrollPanels() {
  framePending=false;
- if (reduced.matches) return;
  const position=window.scrollY;
+ siteHeader.classList.toggle('is-solid',position >= sectionStarts[1]);
+ if (reduced.matches) return;
  const height=window.innerHeight;
  const ease=value=>{
   const progress=Math.max(0,Math.min(1,value));
@@ -312,9 +395,21 @@ addEventListener('scroll',()=>{
  requestAnimationFrame(syncScrollPanels);
 },{passive:true});
 measureScrollPanels();
+const heroWater = get('hero-water');
 const sea = get('sea');
 const opening = get('opening');
 const choices = get('choices');
+function waterImage(name,className) {
+ const image = new Image();
+ image.src = media('../assets/sea/' + name + '.png');
+ image.alt = '';
+ image.className = className;
+ image.draggable = false;
+ return image;
+}
+sea.append(waterImage('ocean','sea-background'));
+const waves = ['back','middle','front'].map(name => waterImage(name,'wave wave-' + name));
+choices.append(...waves);
 const bloom = get('bloom');
 const shelf = get('shelf');
 const ending = get('ending');
@@ -408,47 +503,260 @@ function alignCovers() {
  sides.forEach((cover,i) => placeCover(cover,i));
 }
 
-async function selectTheme(theme, button) {
- if (stage.dataset.phase !== 'idle') return;
+const bottleImages = Object.fromEntries(['sealed','empty','cork','roll'].map(name => {
+ const image = new Image();
+ image.src = media('../assets/bottles/' + name + '.png');
+ image.alt = '';
+ return [name,image];
+}));
+
+function bottleImage(name) {
+ const image = bottleImages[name].cloneNode();
+ image.className = 'bottle-' + name;
+ return image;
+}
+
+let bottleLabelCount = 0;
+const svgNamespace = 'http://www.w3.org/2000/svg';
+
+function bottleLabel(theme) {
+ const icon = new Image();
+ icon.className = 'bottle-icon';
+ icon.src = media('../assets/emotion/' + theme.icon);
+ icon.alt = '';
+ const word = document.createElementNS(svgNamespace,'svg');
+ word.setAttribute('class','bottle-word');
+ word.setAttribute('viewBox','0 0 100 22');
+ const curve = document.createElementNS(svgNamespace,'path');
+ curve.id = 'bottle-type-curve-' + ++bottleLabelCount;
+ curve.setAttribute('d','M 2 16 Q 50 20 98 16');
+ curve.setAttribute('fill','none');
+ const text = document.createElementNS(svgNamespace,'text');
+ const curvedText = document.createElementNS(svgNamespace,'textPath');
+ curvedText.setAttribute('href','#' + curve.id);
+ curvedText.setAttribute('startOffset','50%');
+ curvedText.setAttribute('text-anchor','middle');
+ curvedText.textContent = theme.name;
+ text.append(curvedText);
+ word.append(curve,text);
+ const label = bottleLayer('bottle-label',icon,word);
+ label.setAttribute('aria-hidden','true');
+ return label;
+}
+
+function bottleLayer(className, ...children) {
+ const layer = document.createElement('span');
+ layer.className = className;
+ layer.append(...children);
+ return layer;
+}
+
+async function openBottle(caught, sealed, theme) {
+ const body = bottleLayer('bottle-body', bottleImage('empty'));
+ const inside = bottleLayer('bottle-roll', bottleImage('roll'));
+ const glass = bottleLayer('bottle-glass', bottleImage('empty'));
+ const band = bottleLayer('bottle-body',bottleLayer('bottle-band-face',bottleImage('empty')),bottleLabel(theme));
+ body.append(bottleLayer('bottle-interior',inside),glass,band);
+ const cork = bottleImage('cork');
+ const roll = bottleLayer('bottle-roll', bottleImage('roll'));
+ const openingMask = bottleLayer('bottle-mask', roll);
+ const parts = bottleLayer('bottle-body', body, cork, openingMask);
+ parts.setAttribute('aria-hidden','true');
+ caught.prepend(parts);
+ const neck = 'inset(-120% 31% 89% 31% round 0 0 12% 12%)';
+ openingMask.style.clipPath = neck;
+ roll.style.transform = 'translateY(-19%) rotate(-17deg) scale(.62)';
+ await Promise.all([
+  motion(parts,[{opacity:0},{opacity:1}],220),
+  motion(sealed,[{opacity:1},{opacity:0}],220)
+ ]);
+ sealed.remove();
+ if (!reduced.matches) {
+  await motion(cork,[{transform:'translateY(0)',opacity:1},{transform:'translateY(-160%) rotate(-13deg)',opacity:0}],630);
+  const rise = motion(roll,[
+   {transform:'translateY(-19%) rotate(-17deg) scale(.62)'},
+   {transform:'translateY(-111%) rotate(-17deg) scale(.62)'}
+  ],760);
+  const slip = motion(inside,[
+   {transform:'translateY(0)',opacity:1},
+   {transform:'translateY(-29%) rotate(-9deg) scale(.76)',opacity:0}
+  ],540);
+  await slip;
+  await Promise.all([rise,
+   motion(body,[{transform:'translateY(0)',opacity:1},{transform:'translateY(123%) rotate(11deg)',opacity:0}],680),
+   motion(openingMask,[{clipPath:neck},{clipPath:'inset(-120% -30% -40% -30%)'}],460)
+  ]);
+ }
+ cork.remove();
+ body.remove();
+ await motion(roll,[
+  {transform:'translateY(-111%) rotate(-17deg) scale(.62)'},
+  {transform:'translateY(-24%) rotate(-17deg) scale(.9)'}
+ ],540);
+ const sheet = bottleLayer('parchment-sheet');
+ const leftCurl = bottleLayer('parchment-curl');
+ const rightCurl = bottleLayer('parchment-curl');
+ const parchment = bottleLayer('parchment',sheet,leftCurl,rightCurl);
+ caught.prepend(parchment);
+ await Promise.all([
+  motion(roll,[{opacity:1},{opacity:0}],240),
+  motion(sheet,[{clipPath:'inset(0 48.5%)'},{clipPath:'inset(0)'}],910),
+  ...[leftCurl,rightCurl].map((curl,index)=>motion(curl,[
+   {left:'49%',transform:'translateX(-50%) scaleX(1)',opacity:0},
+   {left:index?'57%':'43%',transform:'translateX(-50%) scaleX(1)',opacity:index?1:.72,offset:.19},
+   {left:index?'91.5%':'8.5%',transform:'translateX(-50%) scaleX(.19)',opacity:index?1:.72,offset:.82},
+   {left:index?'99%':'1%',transform:'translateX(-50%) scaleX(0)',opacity:0}
+  ],910))
+ ]);
+ sheet.style.clipPath = 'none';
+ leftCurl.remove();
+ rightCurl.remove();
+ parts.remove();
+ return parchment;
+}
+
+
+const fishingMedium = matchMedia('(any-hover: hover) and (any-pointer: fine)');
+let fishPoint = null;
+let activeFishingLift = false;
+const fishingPointer = document.createElementNS(svgNamespace,'svg');
+fishingPointer.setAttribute('class','fishing-pointer');
+fishingPointer.setAttribute('aria-hidden','true');
+fishingPointer.setAttribute('hidden','');
+const fishingLine = document.createElementNS(svgNamespace,'line');
+fishingLine.setAttribute('class','fishing-line');
+const fishingHook = document.createElementNS(svgNamespace,'path');
+fishingHook.setAttribute('class','fishing-hook');
+fishingHook.setAttribute('d','M 0 -10 a 1.6 1.6 0 1 0 0 .01 M 0 -8 v 9 a 4.5 4.5 0 0 1 -9 0 v -3 l 1.8 1.8');
+fishingPointer.append(fishingLine,fishingHook);
+stage.append(fishingPointer);
+
+function drawFishingPointer(point,box) {
+ fishingLine.setAttribute('x1',box.width/2);
+ fishingLine.setAttribute('y1',-12);
+ fishingLine.setAttribute('x2',point.x);
+ fishingLine.setAttribute('y2',point.y-10);
+ fishingHook.setAttribute('transform','translate('+point.x+' '+point.y+')');
+ fishingPointer.removeAttribute('hidden');
+}
+function clearFishingPointer() {
+ activeFishingLift = false;
+ fishPoint = null;
+ stage.classList.remove('has-fishing-pointer');
+ fishingPointer.setAttribute('hidden','');
+}
+function trackFishingPointer(event) {
+ if (event.pointerType !== 'mouse' || !fishingMedium.matches ||
+     stage.dataset.phase !== 'idle' || stage.hasAttribute('data-intro')) return;
+ const box = stage.getBoundingClientRect();
+ fishPoint = {x:event.clientX-box.left,y:event.clientY-box.top};
+ stage.classList.add('has-fishing-pointer');
+ drawFishingPointer(fishPoint,box);
+}
+stage.addEventListener('pointermove',trackFishingPointer);
+stage.addEventListener('pointerleave',()=>{
+ if (!activeFishingLift) clearFishingPointer();
+});
+addEventListener('blur',()=>{
+ if (!activeFishingLift) clearFishingPointer();
+});
+
+function connectFishingLift(caught,event) {
+ if (!fishPoint || event.pointerType !== 'mouse') {
+  clearFishingPointer();
+  return;
+ }
+ const origin = fishPoint;
+ const attachment = bottleLayer('hook-attachment');
+ caught.append(attachment);
+ caught.classList.add('svg-hook');
+ stage.classList.remove('has-fishing-pointer');
+ activeFishingLift = true;
+ const start = performance.now();
+ function follow(now) {
+  if (!activeFishingLift) return;
+  const box = stage.getBoundingClientRect();
+  const target = attachment.getBoundingClientRect();
+  const progress = Math.min(1,(now-start)/140);
+  drawFishingPointer({
+   x:origin.x+(target.left-box.left-origin.x)*progress,
+   y:origin.y+(target.top-box.top-origin.y)*progress
+  },box);
+  requestAnimationFrame(follow);
+ }
+ requestAnimationFrame(follow);
+}
+
+async function selectTheme(theme, button, event) {
+ if (stage.dataset.phase !== 'idle' || stage.hasAttribute('data-intro')) return;
  picked = button;
  activeTheme = theme;
  const paper = button.firstElementChild;
+ const floatStyle = getComputedStyle(paper);
+ const angle = Math.atan2(new DOMMatrixReadOnly(floatStyle.transform).b,new DOMMatrixReadOnly(floatStyle.transform).a);
  const start = paper.getBoundingClientRect();
- const bounds = stage.getBoundingClientRect();
- const x = bounds.width / 2 - start.width / 2;
- const y = bounds.height * .48 - start.height / 2;
- const caught = document.createElement('div');
- caught.className = 'caught';
- caught.setAttribute('aria-hidden','true');
- caught.append(...[...paper.childNodes].map(node => node.cloneNode(true)));
- Object.assign(caught.style,{left:x+'px',top:y+'px',width:start.width+'px',height:start.height+'px'});
- stage.append(caught);
- choices.hidden = true;
+ const caught = bottleLayer('bottle caught');
+ const sealed = bottleLayer('bottle-body', bottleImage('sealed'), bottleLabel(theme));
+ sealed.setAttribute('aria-hidden','true');
+ const hit = document.createElement('button');
+ hit.type = 'button';
+ hit.className = 'caught-hit';
+ hit.disabled = true;
+ hit.setAttribute('aria-label', theme.name + ' 유리병 열기');
+ const hint = bottleLayer('catch-hint','유리병 열기');
+ hint.hidden = true;
+ caught.append(sealed,hit,hint);
+ caught.style.zIndex = getComputedStyle(button).zIndex;
+ choices.append(caught);
+ const end = caught.getBoundingClientRect();
+ const scale = paper.offsetWidth * (parseFloat(floatStyle.scale) || 1) / end.width;
+ const dx = start.left + start.width / 2 - end.left - end.width / 2;
+ const dy = start.top + start.height / 2 - end.top - end.height / 2;
  stage.dataset.phase = 'lift';
+ connectFishingLift(caught,event);
  stage.setAttribute('aria-busy','true');
- status.textContent = theme.name + '에서 이야기를 찾고 있습니다.';
+ status.textContent = theme.name + ' 유리병을 건져 올리고 있습니다.';
  await Promise.all([
-  motion(caught,[{transform:'translate('+(start.left-bounds.left-x)+'px,'+(start.top-bounds.top-y)+'px) rotate(-7deg)'},{transform:'translate(0,0) rotate(0)'}],950),
+  motion(caught,[{transform:'translate('+dx+'px,'+dy+'px) rotate('+angle+'rad) scale('+scale+')'},{transform:'none'}],950),
   motion(sea,[{transform:'translateY(0)'},{transform:'translateY(110%)'}],950),
+  ...waves.map(wave => motion(wave,[{translate:'0 0'},{translate:'0 '+stage.clientHeight+'px'}],950)),
   motion(opening,[{opacity:1},{opacity:0}],400)
  ]);
+ caught.getAnimations().forEach(animation => animation.cancel());
  opening.style.opacity = '0';
  sea.style.visibility = 'hidden';
+ caught.style.zIndex = '7';
+ stage.append(caught);
+ stage.dataset.phase = 'sealed';
+ stage.removeAttribute('aria-busy');
+ clearFishingPointer();
+ caught.classList.add('released');
+ hit.disabled = false;
+ hint.hidden = false;
+ status.textContent = theme.name + ' 유리병이 도착했습니다. 유리병을 열어 보세요.';
+ const opened = new Promise(resolve => hit.addEventListener('click',resolve,{once:true}));
+ hit.focus({preventScroll:true});
+ await opened;
+ hit.remove();
+ hint.remove();
+ stage.dataset.phase = 'opening';
+ stage.setAttribute('aria-busy','true');
+ status.textContent = theme.name + ' 유리병을 열고 있습니다.';
+ const parchment = await openBottle(caught,sealed,theme);
+ const bounds = stage.getBoundingClientRect();
  stage.dataset.phase = 'theme';
  bloom.style.background = theme.colors[0];
  const radius = Math.hypot(bounds.width/2,bounds.height*.52)+30;
- await motion(bloom,[{clipPath:'circle(0px at 50% 48%)'},{clipPath:'circle('+radius+'px at 50% 48%)'}],620);
+ await Promise.all([
+  motion(bloom,[{clipPath:'circle(0px at 50% 48%)'},{clipPath:'circle('+radius+'px at 50% 48%)'}],620),
+  motion(parchment,[{opacity:1},{opacity:0}],460,'ease-in-out').then(() => caught.remove())
+ ]);
  applyTheme(theme);
  bloom.getAnimations().forEach(animation => animation.cancel());
  stage.dataset.phase = 'book';
- caught.classList.add('released');
  const book = makeCover(theme.cover,true);
  book.style.visibility = 'visible';
- await Promise.all([
-  motion(book,[{clipPath:'inset(0 0 92% 0)',transform:'translate(-50%,-23%) scale(.5)'},{clipPath:'inset(0)',transform:'translate(-50%,-50%) scale(1)'}],620),
-  motion(caught,[{transform:'translateY(0)',opacity:1,offset:0},{transform:'translateY(0)',opacity:1,offset:.2},{transform:'translateY(180px) rotate(9deg)',opacity:0,offset:1}],620)
- ]);
- caught.remove();
+ await motion(book,[{clipPath:'inset(0 0 92% 0)',transform:'translate(-50%,-23%) scale(.5)'},{clipPath:'inset(0)',transform:'translate(-50%,-50%) scale(1)'}],620);
  stage.dataset.phase = 'spread';
  const sides = renderSideCovers();
  await Promise.all(sides.map((cover,i) => {
@@ -468,24 +776,220 @@ async function selectTheme(theme, button) {
  status.textContent = '추천 표지 ' + (sides.length+1) + '권이 펼쳐졌습니다.';
 }
 
+const floatingBottles = [];
+
 themes.forEach((theme,i) => {
  const button = document.createElement('button');
  button.type = 'button';
  button.className = 'float';
- const [x,y,mx,my,tilt] = positions[i];
- for (const [name,value] of Object.entries({x:x+'%',y:y+'%',mx:mx+'%',my:my+'%',tilt:tilt+'deg',delay:(-.7*i)+'s'})) {
+ button.setAttribute('aria-label',theme.name);
+ const {x,y,mx,my,tilt,sway,bob,roll,period,delay} = positions[i];
+ const properties = {
+  x:x+'%',y:y+'%',mx:mx+'%',my:my+'%',tilt:tilt+'deg',
+  sway:sway+'px',bob:bob+'px',roll:roll+'deg',period:period+'s',delay:delay+'s',
+  depth:[3,5,1,3,1,5][i],'mobile-depth':[1,1,3,3,5,5][i]
+ };
+ for (const [name,value] of Object.entries(properties)) {
   button.style.setProperty('--'+name,value);
  }
- const img = document.createElement('img');
- img.src = media('../assets/emotion/'+theme.icon);
- img.alt = '';
- const paper = document.createElement('span');
- paper.className = 'float-paper';
- paper.append(img,theme.name);
+ const size = [.95,.84,1,.75,1.14,1.08][i];
+ const paper = bottleLayer('bottle float-paper', bottleImage('sealed'), bottleLabel(theme));
+ paper.style.setProperty('--size',size);
  button.append(paper);
- button.addEventListener('click',() => selectTheme(theme,button));
+ button.addEventListener('click',event => selectTheme(theme,button,event));
  choices.append(button);
+ floatingBottles.push({button,paper});
 });
+
+/* Opaque crest position sampled left to right from each PNG, in thousandths of its height. */
+const waveProfiles = [[0,213,213,206,206,199,191,184,169,162,154,147,132,118,110,103,88,81,74,66,59,51,51,44,44,44,44,51,51,59,59,66,74,81,88,96,103,118,125,132,147,154,162,176,184,191,206,213,221,228,235,243,250,257,265,272,279,279,287,287,287,294,294,287,287,287,279,272,272,265,257,250,243,235,228,221,213,206,199,191,184,184,176,162,154,147,140,132,118,110,103,96,88,81,81,74,74,81,88,88,96,103,110,118,125,140,147,162,169,184,191,206,221,228,243,250,265,272,279,287,294,301,309,316,316,324,331,331,331,331,331,331,331,331,324,324,316,316,309,301,301,294,287,279,272,257,250,235,228,221,206,191,184,169,162,147,140,132,125,118,110,103,96,88,88,81,74,66,66,59,59,51,51,44,44,44,44,44,51,51,51,59,66,74,81,81,88,96,103,110,118,125,125],[0,289,283,277,270,258,252,245,239,233,226,214,208,201,195,189,182,170,164,157,151,145,138,138,132,126,126,119,119,113,119,119,119,126,132,138,145,151,157,164,176,182,195,201,214,220,226,239,245,252,258,264,270,277,283,289,289,296,302,308,314,314,321,327,333,340,340,346,346,346,346,346,346,346,340,340,340,340,333,333,333,327,321,314,314,314,314,321,321,314,314,308,302,289,283,277,270,264,252,245,239,233,226,214,208,201,195,182,176,170,164,157,151,145,138,138,132,132,126,126,126,126,126,126,126,132,132,138,145,145,151,157,164,170,182,189,195,201,208,214,214,220,226,233,239,245,245,252,258,264,277,283,289,296,308,308,314,321,327,333,340,340,346,346,346,352,352,352,352,352,352,346,346,340,340,333,333,327,321,314,308,302,296,289,283,277,270,264,258,252,245,239,239],[0,207,200,193,180,173,160,153,147,140,127,120,113,107,100,93,87,87,80,73,67,67,60,53,53,47,47,47,47,53,53,60,67,67,80,87,93,100,113,120,127,133,147,153,160,173,180,187,200,207,213,227,233,240,247,253,253,267,273,273,280,287,293,293,300,300,307,307,307,307,307,307,307,307,300,300,293,293,287,280,280,273,267,260,253,253,247,240,233,227,220,213,207,200,187,180,173,173,167,160,160,153,153,147,147,147,140,140,133,133,133,127,127,127,127,120,120,120,120,120,120,120,120,120,120,120,120,113,113,113,113,113,113,113,113,120,120,127,133,133,140,147,153,160,173,180,187,200,207,213,227,233,247,253,267,280,287,300,307,313,320,327,333,340,340,340,340,340,333,333,327,320,313,307,300,293,287,273,267,253,247,240,233,227,220,213,207,200,200,200,193,187,187]];
+function followWater() {
+ if (stage.dataset.phase === 'idle') {
+  const waterTop = heroWater.getBoundingClientRect().top;
+  const surfaces = waves.map(wave => ({
+   box:wave.getBoundingClientRect(),
+   height:wave.offsetHeight,
+   slope:new DOMMatrixReadOnly(getComputedStyle(wave).transform).b
+  }));
+  const positions = floatingBottles.map(({button,paper}) => {
+   const depth = (Number(getComputedStyle(button).zIndex) - 1) / 2;
+   const {box,height,slope} = surfaces[depth];
+   const profile = waveProfiles[depth];
+   const style = getComputedStyle(paper);
+   const pose = new DOMMatrixReadOnly(style.transform);
+   const scale = parseFloat(style.scale) || 1;
+   // Match the line near the base, while leaving the smaller independent bob intact.
+   const waterline = paper.offsetHeight * .30 * scale;
+   const buttonBox = button.getBoundingClientRect();
+   const center = buttonBox.left + buttonBox.width / 2 + pose.e;
+   const contactX = center + pose.c * waterline;
+   const fraction = Math.max(0,Math.min(1,(contactX - box.left) / box.width));
+   const sample = fraction * (profile.length - 1);
+   const index = Math.floor(sample);
+   const crest = profile[index] + ((profile[index+1] ?? profile[index])-profile[index])*(sample-index);
+   const skew = slope * box.width * (slope < 0 ? fraction-1 : fraction);
+   const y = box.top - waterTop + skew + height * crest / 1000 - pose.d * waterline;
+   return [button,y];
+  });
+  for (const [button,y] of positions) button.style.setProperty('--waterline',y.toFixed(2)+'px');
+ }
+ requestAnimationFrame(followWater);
+}
+requestAnimationFrame(followWater);
+
+// Change the default here or compare with ?revealMode=slide-up.
+const defaultSeaRevealMode = 'fade-in';
+const requestedRevealMode = new URL(document.baseURI).searchParams.get('revealMode');
+const revealMode = ['fade-in','slide-up'].includes(requestedRevealMode) ? requestedRevealMode : defaultSeaRevealMode;
+
+function revealHeroSea(duration, delay) {
+ const frames = revealMode === 'slide-up'
+  ? [{translate:'0 100%',opacity:1},{translate:'0 0',opacity:1}]
+  : [{opacity:0},{opacity:1}];
+ return heroWater.animate(frames,{duration,delay,easing:revealMode === 'slide-up'?'ease-in-out':'ease-out',fill:'both'}).finished;
+}
+
+const charSpeed = 120;
+const wordPause = 350;
+const commaPause = 480;
+
+async function playHeroIntro() {
+ const headerLogo = siteHeader.querySelector('.brand');
+ function completeEntrance() {
+  stage.setAttribute('data-intro-complete','');
+  delete stage.dataset.intro;
+  siteHeader.classList.add('logo-ready');
+  siteHeader.inert = false;
+  choices.inert = false;
+ }
+ if (reduced.matches) {
+  completeEntrance();
+  return;
+ }
+ choices.inert = true;
+ const question = get('question');
+ const subtitle = opening.querySelector('p');
+ const cursor = document.createElement('span');
+ cursor.className = 'typing-cursor';
+ cursor.setAttribute('aria-hidden','true');
+ cursor.hidden = true;
+ opening.append(cursor);
+
+ // Keep each glyph in the layout even before it becomes visible.
+ const words = [...question.childNodes].filter(node=>node.nodeType === Node.TEXT_NODE).flatMap(node=>{
+  const parts = node.textContent.split(/(\s+)/);
+  const runs = parts.map(part=>{
+   if (!part.trim()) return {separator:document.createTextNode(part)};
+   const letters = [...part].map(char=>{
+    const span = document.createElement('span');
+    span.textContent = char;
+    return span;
+   });
+   return {text:part,letters};
+  });
+  node.replaceWith(...runs.flatMap(run=>run.letters ?? [run.separator]));
+  return runs.filter(run=>run.letters);
+ });
+ const steps = [];
+ let time = 0;
+ for (const {text,letters} of words) {
+  for (const letter of letters) {
+   steps.push({letter,time});
+   time += charSpeed;
+  }
+  time += (text.endsWith(',') ? commaPause : wordPause) - charSpeed;
+ }
+ function centerOffset() {
+  return stage.clientHeight/2-opening.offsetTop-question.offsetTop-question.offsetHeight/2;
+ }
+ const centered = () => opening.style.setProperty('--intro-offset',centerOffset()+'px');
+ centered();
+ const centerObserver = new ResizeObserver(centered);
+ centerObserver.observe(stage);
+ centerObserver.observe(question);
+
+ let elapsed = 0;
+ let revealed = 0;
+ await new Promise(resolve=>{
+  let frame = 0;
+  let previousFrame;
+  let intersects = false;
+  const viewportObserver = new IntersectionObserver(([entry])=>{
+   intersects = entry.isIntersecting;
+   syncPlayback();
+  });
+  function finishTyping() {
+   viewportObserver.disconnect();
+   document.removeEventListener('visibilitychange',syncPlayback);
+   reduced.removeEventListener('change',syncPlayback);
+   resolve();
+  }
+  function write(now) {
+   frame = 0;
+   elapsed += previousFrame === undefined ? 0 : now-previousFrame;
+   previousFrame = now;
+   while (revealed < steps.length && steps[revealed].time <= elapsed) {
+    steps[revealed++].letter.classList.add('typed-letter');
+   }
+   const current = steps[Math.max(0,revealed-1)].letter.getBoundingClientRect();
+   const wrapper = opening.getBoundingClientRect();
+   cursor.style.setProperty('--cursor-x',(revealed ? current.right : current.left)-wrapper.left+'px');
+   cursor.style.setProperty('--cursor-y',current.top-wrapper.top+current.height*.13+'px');
+   cursor.hidden = false;
+   if (revealed < steps.length) frame = requestAnimationFrame(write);
+   else finishTyping();
+  }
+  function syncPlayback() {
+   if (frame) cancelAnimationFrame(frame);
+   frame = 0;
+   previousFrame = undefined;
+   if (reduced.matches) {
+    finishTyping();
+    return;
+   }
+   const visible = !document.hidden && intersects;
+   cursor.style.animationPlayState = visible ? '' : 'paused';
+   if (visible) frame = requestAnimationFrame(write);
+  }
+  document.addEventListener('visibilitychange',syncPlayback);
+  reduced.addEventListener('change',syncPlayback);
+  viewportObserver.observe(stage);
+ });
+
+ stage.dataset.intro = 'subtitle';
+ if (!reduced.matches) {
+  cursor.animate([{opacity:1},{opacity:0}],{duration:180,fill:'forwards'});
+  await motion(subtitle,[{opacity:0,transform:'translateY(10px)'},{opacity:1,transform:'translateY(0)'}],800,'ease-out');
+ }
+ cursor.remove();
+ subtitle.getAnimations().forEach(animation=>animation.cancel());
+ const offset = centerOffset();
+ centerObserver.disconnect();
+ stage.dataset.intro = 'settle';
+ const settleDuration = 1200;
+ const revealDuration = revealMode === 'slide-up' ? settleDuration : 450;
+ const revealDelay = settleDuration - revealDuration;
+ if (!reduced.matches) {
+  siteHeader.classList.add('logo-ready');
+  const textFade = opening.animate([
+   {opacity:1},{opacity:1,offset:revealDelay/settleDuration,easing:'ease-out'},{opacity:0}
+  ],{duration:settleDuration,fill:'both'});
+  const logoFade = headerLogo.animate([{opacity:0},{opacity:1}],{
+   duration:revealDuration,delay:revealDelay,easing:'ease-out',fill:'both'
+  });
+  await Promise.all([
+   motion(opening,[{translate:'0 '+offset+'px'},{translate:'0 0'}],settleDuration,'ease-in-out'),
+   textFade.finished,logoFade.finished,revealHeroSea(revealDuration,revealDelay)
+  ]);
+ }
+ completeEntrance();
+ opening.getAnimations().forEach(animation=>animation.cancel());
+ heroWater.getAnimations().forEach(animation=>animation.cancel());
+ headerLogo.getAnimations().forEach(animation=>animation.cancel());
+ opening.style.removeProperty('--intro-offset');
+}
+playHeroIntro();
+
 get('detail-back').addEventListener('click',()=>{
  detail.hidden = true;
  ending.hidden = false;
@@ -501,7 +1005,7 @@ get('reset').addEventListener('click',() => {
  for (const node of [sea,opening,bloom]) node.getAnimations().forEach(animation => animation.cancel());
  sea.style.visibility = '';
  opening.style.opacity = '';
- choices.hidden = false;
+ for (const wave of waves) wave.getAnimations().filter(animation => !(animation instanceof CSSAnimation)).forEach(animation => animation.cancel());
  applyTheme(null);
  stage.dataset.phase = 'idle';
  setHeroLocked(true);
