@@ -16,12 +16,13 @@
  font-display: swap;
 }
 a{text-underline-offset:.32em}
+:root{--site-header-height:72px;--object-hover-scale:1.12;--object-hover-transition:180ms ease-out;--object-hover-shadow:drop-shadow(0 7px 9px #284e4b66)}
 .site-header{position:fixed;inset:0 0 auto;z-index:20;color:var(--ink);pointer-events:none;transition:color 350ms ease}
 .site-header::before{content:"";position:absolute;inset:0;background:#000;opacity:0;transition:opacity 350ms ease}
 .site-header.is-solid{color:#f8f6f0}
 .site-header.is-solid::before{opacity:1}
 .site-header .wrap,footer .wrap{display:flex;align-items:center;justify-content:space-between;gap:1rem;min-height:72px}
-.site-header .wrap{position:relative}
+.site-header .wrap{position:relative;min-height:var(--site-header-height)}
 .site-header .brand{pointer-events:auto}
 .site-header:not(.logo-ready) .brand{opacity:0;pointer-events:none}
 .stage[data-intro-complete] .opening{visibility:hidden;opacity:0}
@@ -29,7 +30,92 @@ a{text-underline-offset:.32em}
 .site-header nav{display:none}
 .brand{display:inline-flex;align-items:center;text-decoration:none}
 .brand-mark{display:block;width:77px;aspect-ratio:1459/525;background:currentColor;mask:var(--galpi-logo) center/contain no-repeat}
+.app-download{position:relative;flex:none;margin-inline-start:auto;pointer-events:auto}
+.site-header:not(.logo-ready) .app-download{visibility:hidden}
+.download-toggle{display:flex;align-items:center;gap:8px;height:38px;padding:0 18px;border:1px solid currentColor;border-radius:var(--button-radius);background:transparent;font:var(--button);white-space:nowrap}
+.download-toggle:focus-visible,.download-option:focus-visible{outline-color:currentColor}
+.download-toggle svg{width:12px;height:12px;transition:transform 200ms ease-out}
+.download-toggle[aria-expanded="true"] svg{transform:rotate(180deg)}
+.download-panel{position:absolute;z-index:1;top:calc(100% + 8px);right:0;width:210px;max-width:calc(100vw - 2 * var(--gutter));display:grid;gap:2px;padding:6px;border:1px solid color-mix(in srgb,currentColor 28%,transparent);border-radius:12px;background:var(--paper);box-shadow:0 8px 24px #0002;opacity:0;transform:translateY(-6px);visibility:hidden;pointer-events:none;transition:opacity 200ms ease-out,transform 200ms ease-out,visibility 0s linear 200ms}
+.site-header.is-solid .download-panel{background:#171717}
+.download-panel.is-open{opacity:1;transform:translateY(0);visibility:visible;pointer-events:auto;transition-delay:0s}
+.download-option{display:grid;grid-template-columns:18px 1fr 14px;align-items:center;gap:10px;min-height:42px;padding:0 9px;border-radius:6px;font:var(--button);text-decoration:none}
+.download-option[aria-disabled="true"]{cursor:default}
+.download-option svg{width:100%;height:auto}
+.download-option[href]:hover{background:color-mix(in srgb,currentColor 9%,transparent)}
+body:has(.app-download:hover) .fishing-pointer{visibility:hidden}
+@media(prefers-reduced-motion:reduce){.download-toggle svg,.download-panel{transition:none}}
 @media(prefers-reduced-motion:reduce){.site-header,.site-header::before{transition:none}}
+.section-index{
+ --folder-height:58px;--index-top:calc(var(--site-header-height) + 36px);
+ --folder-width:clamp(90px,13vw,104px);--index-gutter:clamp(24px,4vw,40px);
+ --index-border:color-mix(in srgb,var(--ink) 30%,transparent);
+ --front-open:rotateX(-19deg);
+ --paper-overlap:19px;
+ position:fixed;z-index:19;inset:0 0 0 auto;
+ width:calc(var(--folder-width) + var(--index-gutter) + 16px);overflow:clip;
+ color:var(--ink);pointer-events:none;transition:visibility 0s linear 200ms;
+}
+body:has(.download-panel.is-open) .section-index{visibility:hidden;transition-delay:0s}
+.index-tray{position:absolute;top:var(--index-top);right:var(--index-gutter);width:var(--folder-width);height:var(--folder-height);translate:calc(70% + var(--index-gutter)) 0}
+.index-tray.is-pulled{translate:0 0}
+.index-toggle{
+ position:relative;z-index:4;display:block;width:30%;height:100%;
+ padding:0;border:0;background:transparent;pointer-events:auto;
+}
+.index-tray.is-pulled .index-toggle{width:100%}
+.index-shell{position:absolute;inset:0;transform-origin:left center}
+.section-index[data-state="stowed"] .index-shell{transition:scale var(--object-hover-transition)}
+.index-back{
+ position:absolute;inset:0;
+ background:color-mix(in srgb,var(--surface) 84%,var(--ink));
+ clip-path:polygon(0 4%,3% 0,34% 0,39% 5%,46% 19%,98% 19%,100% 23%,100% 100%,0 100%);
+}
+.index-front{
+ position:absolute;z-index:2;inset:21% 0 0;
+ background:color-mix(in srgb,var(--surface) 88%,var(--paper));
+ clip-path:polygon(0 6%,2% 2%,97% 0,100% 5%,100% 96%,98% 100%,2% 100%,0 96%);
+ transform-origin:50% 100%;
+}
+.index-front.is-ajar{transform:var(--front-open)}
+.section-index[data-state="stowed"] .index-tray:has(.index-toggle:focus-visible) .index-shell{filter:var(--object-hover-shadow)}
+@media(hover:hover) and (pointer:fine){
+ .section-index[data-state="stowed"] .index-tray:has(.index-toggle:hover) .index-shell{filter:var(--object-hover-shadow)}
+}
+@media(prefers-reduced-motion:no-preference){
+ .section-index[data-state="stowed"] .index-tray:has(.index-toggle:focus-visible) .index-shell{scale:var(--object-hover-scale)}
+}
+@media(hover:hover) and (pointer:fine) and (prefers-reduced-motion:no-preference){
+ .section-index[data-state="stowed"] .index-tray:has(.index-toggle:hover) .index-shell{scale:var(--object-hover-scale)}
+}
+.index-sleeve{
+ position:absolute;z-index:1;inset:calc(var(--folder-height) - var(--paper-overlap)) -8px auto;
+ overflow:hidden;padding:0 8px 12px;
+}
+.index-paper{
+ width:calc(100% - 14px);margin-inline:auto;overflow:hidden;padding-block-start:calc(var(--paper-overlap) - .5px);
+ border-radius:0 0 2px 2px;background:var(--paper);box-shadow:0 5px 5px -5px #0003;
+ translate:0 calc(-100% - 12px);
+}
+.index-paper.is-emerged{translate:0 0}
+.section-index[data-state="open"] .index-paper{pointer-events:auto}
+.index-fold{display:grid;grid-template-rows:0fr;perspective:180px;--fold-angle:78deg}
+.index-fold:nth-child(even){--fold-angle:-78deg}
+.index-fold.is-flat{grid-template-rows:1fr}
+.index-crease{min-height:0;overflow:hidden;transform-origin:top;transform:rotateX(var(--fold-angle))}
+.index-fold.is-flat .index-crease{transform:none}
+.index-fold + .index-fold .index-item{border-block-start:1px dashed var(--index-border);background-image:linear-gradient(color-mix(in srgb,var(--ink) 7%,transparent),transparent 7px)}
+.index-item{
+ display:grid;place-content:center;gap:2px;width:100%;height:clamp(24px,calc((100dvh - var(--index-top) - var(--folder-height) - 20px)/4),58px);
+ padding:0 4px;border:0;background:transparent;font:var(--button);letter-spacing:.07em;text-align:center;
+ color:transparent;transition:background-color 180ms ease-out;
+}
+.section-index[data-state="open"] .index-item{color:var(--ink);transition:background-color 180ms ease-out,color 140ms ease-out}
+.index-item span{font-size:10px;font-weight:500;line-height:1}
+.index-item:hover,.index-item:focus-visible{background:color-mix(in srgb,var(--surface) 38%,var(--paper))}
+.section-index[data-state="open"] .index-item[aria-current="location"]{box-shadow:inset 2px 0 var(--accent);background:color-mix(in srgb,var(--surface) 60%,var(--paper))}
+.index-item:focus-visible{outline-offset:-3px}
+@media(prefers-reduced-motion:reduce){.section-index,.section-index[data-state="stowed"] .index-shell,.section-index[data-state="open"] .index-item{transition:none}}
 .hero{background:var(--paper);overflow:hidden;position:relative}
 .stage{height:100svh;height:100dvh;position:relative;isolation:isolate;overflow:hidden}
 .opening{position:absolute;inset:clamp(3.2rem,10vh,6.5rem) 1.25rem auto;text-align:center;z-index:2;pointer-events:none}
@@ -76,25 +162,25 @@ h1,.closing h2{font:var(--headline);letter-spacing:-.055em}
 .bottle{display:block;position:relative;width:var(--bottle-width);aspect-ratio:5/12;container-type:inline-size}
 .bottle img{position:absolute;max-width:none;pointer-events:none;user-select:none}
 .bottle-sealed{left:-75%;top:-2.5%;width:256%;height:auto}
-.bottle-label{position:absolute;inset:57.2% 0 auto 3%;height:18%;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1.5cqw;color:#4e3627;font-size:16cqw;font-weight:700;line-height:1;letter-spacing:-.045em;pointer-events:none}
-.bottle-label .bottle-icon{position:static;width:18cqw;height:18cqw;object-fit:contain;opacity:.84;filter:brightness(0) saturate(100%) invert(22%) sepia(26%) saturate(819%) hue-rotate(342deg) brightness(91%)}
-.bottle-word{display:block;width:100%;height:22cqw;overflow:visible;fill:currentColor;font-size:16px;letter-spacing:-.55px}
+.bottle-label{position:absolute;inset:57.4% 0 auto 3%;height:20%;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1cqw;color:#372216;font-size:16cqw;font-weight:700;line-height:1;letter-spacing:-.045em;pointer-events:none}
+.bottle-label .bottle-icon{position:static;width:22cqw;height:22cqw;object-fit:contain;filter:brightness(0) saturate(100%) invert(14%) sepia(24%) saturate(1196%) hue-rotate(346deg) brightness(92%)}
+.bottle-word{display:block;width:100%;height:24cqw;overflow:visible;fill:currentColor;font-size:18.5px;letter-spacing:-.55px}
 .bottle-interior{position:absolute;inset:0;clip-path:polygon(33% 10%,67% 10%,67% 26%,77% 32%,90% 46%,94% 55%,94% 92%,87% 96%,13% 96%,6% 92%,6% 55%,10% 46%,23% 32%,33% 26%)}
 .bottle-interior .bottle-roll{top:0;left:0;width:100%;height:100%}
 .bottle-interior .bottle-roll img{left:-6.1%;top:26.4%;width:113%;height:72.3%}
 .bottle-band-face{position:absolute;inset:0;clip-path:polygon(-1% 52%,4% 53.1%,10% 54%,20% 54.7%,35% 55.35%,50% 55.65%,65% 55.35%,80% 54.7%,90% 54%,96% 53.1%,101% 52%,101% 76%,96% 77.1%,90% 77.8%,80% 78.4%,65% 78.85%,50% 79.05%,35% 78.85%,20% 78.4%,10% 77.8%,4% 77.1%,-1% 76%)}
 .parchment{will-change:opacity}
-.float-paper{--bottle-width:clamp(35px,min(5.25cqw,12cqh),67px);width:calc(var(--bottle-width)*var(--size));animation:drift var(--period) ease-in-out infinite;animation-delay:var(--delay);filter:drop-shadow(0 6px 6px #294d4a32)}
-button.float:focus-visible .float-paper{filter:drop-shadow(0 7px 9px #284e4b66);animation-play-state:paused}
+.float-paper{--bottle-width:min(clamp(42px,6.6cqw,84px),14cqh);width:calc(var(--bottle-width)*var(--size));animation:drift var(--period) ease-in-out infinite;animation-delay:var(--delay);filter:drop-shadow(0 6px 6px #294d4a32)}
+button.float:focus-visible .float-paper{filter:var(--object-hover-shadow);animation-play-state:paused}
 @media(hover:hover) and (pointer:fine){
- button.float:hover .float-paper{filter:drop-shadow(0 7px 9px #284e4b66);animation-play-state:paused}
+ button.float:hover .float-paper{filter:var(--object-hover-shadow);animation-play-state:paused}
 }
 @media(prefers-reduced-motion:no-preference){
- .float-paper{scale:1;transition:scale 180ms ease-out}
- button.float:focus-visible .float-paper{scale:1.12}
+ .float-paper{scale:1;transition:scale var(--object-hover-transition)}
+ button.float:focus-visible .float-paper{scale:var(--object-hover-scale)}
 }
 @media(hover:hover) and (pointer:fine) and (prefers-reduced-motion:no-preference){
- button.float:hover .float-paper{scale:1.12}
+ button.float:hover .float-paper{scale:var(--object-hover-scale)}
 }
 @keyframes drift{
  0%,100%{transform:translate(calc(-1 * var(--sway)),0) rotate(var(--tilt))}
@@ -117,7 +203,38 @@ button.float:focus-visible .float-paper{filter:drop-shadow(0 7px 9px #284e4b66);
 .fishing-hook{fill:none;stroke:#52615b;stroke-width:1.25;stroke-linecap:round;stroke-linejoin:round}
 @media(any-hover:hover) and (any-pointer:fine){
  .stage.has-fishing-pointer,.stage.has-fishing-pointer .float{cursor:none}
+ .has-brand-cursor,.has-brand-cursor *{cursor:none!important}
 }
+.brand-cursor{
+ position:fixed;inset:0 auto auto 0;z-index:100;pointer-events:none;
+ --cursor-surface:var(--surface);--cursor-accent:var(--accent);--cursor-quiet:var(--quiet);
+}
+.brand-cursor[data-tone="surface"]{--cursor-surface:color-mix(in srgb,var(--surface) 72%,var(--ink))}
+.brand-cursor[data-tone="dark"]{
+ --cursor-surface:color-mix(in srgb,var(--surface) 78%,var(--paper));
+ --cursor-accent:color-mix(in srgb,var(--accent) 50%,var(--paper));
+ --cursor-quiet:color-mix(in srgb,var(--quiet) 26%,var(--paper));
+}
+.cursor-press{display:block;transform-origin:0 0}
+.cursor-glyph{position:absolute;overflow:visible;visibility:hidden;opacity:0;transform:scale(.96);transition:opacity 100ms ease-out,transform 130ms ease-out}
+.brand-cursor[data-mode="paper"] .cursor-paper,.brand-cursor[data-mode="pen"] .cursor-pen,.brand-cursor[data-mode="cork"] .cursor-cork{visibility:visible;opacity:1;transform:scale(1)}
+.brand-cursor[data-mode="pen"] .cursor-pen{transform:scale(1.04)}
+.cursor-paper{left:-2px;top:-1px;width:24px;height:36px;transform:none;transform-origin:2px 1px;filter:drop-shadow(0 1px 1px #27252229)}
+.brand-cursor[data-mode="paper"] .cursor-paper{transform:none}
+.cursor-pen{
+ --pen-scale:1.12;--pen-tip-x:calc(3px * var(--pen-scale));--pen-tip-y:calc(2px * var(--pen-scale));
+ left:calc(0px - var(--pen-tip-x));top:calc(0px - var(--pen-tip-y));
+ width:calc(17px * var(--pen-scale));height:calc(19px * var(--pen-scale));
+ transform-origin:var(--pen-tip-x) var(--pen-tip-y);filter:drop-shadow(0 1px 2px #0000002e);
+}
+.cursor-cork{left:-14.5px;top:-39px;width:29px;height:40px;transform-origin:14.5px 39px;filter:drop-shadow(0 1px 2px #27252248)}
+.brand-cursor[data-tone="dark"] .cursor-cork{filter:drop-shadow(0 0 1px #f8eed5c0)}
+.cursor-cork-grip{transform-origin:14.5px 5px}
+.brand-cursor[data-mode="cork"] .cursor-cork-grip{animation:cursor-grip-in 150ms ease-out}
+.brand-cursor[data-mode="paper"] .cursor-down{animation:cursor-down 2.8s ease-in-out infinite}
+@keyframes cursor-down{0%,100%{transform:translateY(0)}50%{transform:translateY(2px)}}
+@keyframes cursor-grip-in{from{transform:scaleX(.89)}to{transform:scaleX(1)}}
+@media(prefers-reduced-motion:reduce){.cursor-glyph{transition:none}.brand-cursor[data-mode="paper"] .cursor-down,.brand-cursor[data-mode="cork"] .cursor-cork-grip{animation:none}}
 .bottle-body,.bottle-mask,.bottle-glass{position:absolute;inset:0;pointer-events:none}
 .bottle-empty{left:-64%;top:4.33%;width:233%;height:100.27%}
 .bottle-glass{clip-path:polygon(31% 9%,69% 9%,70% 25%,95% 47%,98% 56%,99% 96%,1% 96%,1% 52%,30% 25%);opacity:.26}
@@ -128,12 +245,33 @@ button.float:focus-visible .float-paper{filter:drop-shadow(0 7px 9px #284e4b66);
 .bottle-body{z-index:1}
 .parchment{position:absolute;left:50%;top:50%;width:min(238%,88vw);height:61%;translate:-50% -50%;filter:drop-shadow(0 7px 10px #51351c32)}
 .parchment-sheet{position:absolute;inset:0;border-radius:3% 4% 4% 3%;background:radial-gradient(ellipse at 44% 42%,#f9e8c9,#dfbe92);box-shadow:inset 0 0 14px #9a6a3b38;clip-path:inset(0 50%)}
-.parchment-curl{position:absolute;inset:-1% auto -1% 0;width:13%;border-radius:48%;background:linear-gradient(90deg,#ad7e4d,#ebd0a7 35%,#f5dfba 55%,#8e6038 95%);transform-origin:left}
 .bloom{position:absolute;inset:0;z-index:1;pointer-events:none;clip-path:circle(0 at 50% 48%);transition:none}
 .shelf{position:absolute;inset:0;z-index:4;pointer-events:none}
-.cover{position:absolute;left:50%;top:48%;width:clamp(104px,14vw,175px);aspect-ratio:2/3;display:block;border:0;border-radius:var(--control-radius);object-fit:cover;background:var(--quiet);box-shadow:0 16px 32px #342b2429;transform:translate(-50%,-50%);visibility:hidden}
-.cover.center{width:clamp(115px,16vw,206px);z-index:2}
-.ending{position:absolute;z-index:5;left:1rem;right:1rem;bottom:clamp(1.1rem,5vh,3rem);text-align:center}
+.cover{position:absolute;left:50%;top:48%;width:clamp(104px,14vw,175px);aspect-ratio:2/3;display:block;border:0;border-radius:var(--control-radius);background:transparent;transform:var(--book-layout,translate(-50%,-50%));z-index:var(--book-order,0);visibility:hidden}
+.shelf.is-interactive .cover{transition:transform 560ms cubic-bezier(.2,.75,.25,1),opacity 420ms ease-out}
+.shelf.has-selection .cover.is-selected{transform:var(--book-selected);z-index:5}
+.cover.is-selected{z-index:5}
+.shelf.is-shifted .cover:not(.is-selected){transform:var(--book-away);opacity:.08}
+.cover-float,.cover-visual{display:block;width:100%;height:100%;border-radius:inherit}
+.cover-visual{
+ background:var(--quiet);box-shadow:0 16px 32px #342b2429;outline:1px solid transparent;outline-offset:2px;
+ transition:transform 180ms ease-out,box-shadow 180ms ease-out,outline-color 180ms ease-out;
+}
+.shelf.is-interactive .cover-float{animation:book-drift var(--book-period) ease-in-out var(--book-delay) infinite paused}
+.stage[data-phase="collection"] .cover .cover-float{animation-play-state:running}
+@media(hover:hover) and (pointer:fine){
+ .stage[data-phase="collection"] .cover:hover .cover-float{animation-play-state:paused}
+ .stage[data-phase="collection"] .cover:hover .cover-visual{
+  transform:translateY(-4px) scale(1.025);box-shadow:0 19px 38px #342b2440;outline-color:var(--ink);
+ }
+}
+.cover:focus-visible{outline:none}
+.cover:focus-visible .cover-visual{outline:2px solid var(--ink)}
+@keyframes book-drift{
+ 0%,100%{transform:translateY(calc(-1 * var(--book-bob)))}
+ 50%{transform:translateY(var(--book-bob))}
+}
+.ending{position:absolute;z-index:5;left:1rem;right:1rem;bottom:max(.5rem,var(--ending-inset,2rem));text-align:center}
 .ending p{margin:8px auto 12px}
 .actions{display:flex;justify-content:center;gap:.65rem 1rem;flex-wrap:wrap}
 .status{position:absolute;width:1px;height:1px;padding:0;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
@@ -151,30 +289,27 @@ footer .wrap{justify-content:flex-end}
 section.follow.closing{padding-block:clamp(64px,10vw,128px) clamp(48px,7vw,96px)}
 .closing p{margin-top:.7rem}
 @media(max-width:620px){
- .site-header .wrap{min-height:62px}.brand-mark{width:61px}
+ :root{--site-header-height:62px}.brand-mark{width:61px}
  .opening{inset:3rem 1rem auto}
  .float{left:var(--mx);top:var(--waterline,var(--my))}
- .float-paper{--bottle-width:clamp(27px,min(11cqw,5.8cqh),50px)}
+ .float-paper{--bottle-width:min(clamp(32px,13cqw,57px),7.1cqh)}
 }
 @media(prefers-reduced-motion:reduce){.float-paper{animation:none;transform:rotate(var(--tilt))}}
 
-.cover{pointer-events:none;padding:0;overflow:hidden}
-.cover img{display:block;width:100%;height:100%;object-fit:cover}
+.cover{pointer-events:none;padding:0}
+.cover img{display:block;width:100%;height:100%;object-fit:cover;border-radius:inherit}
 .stage[data-phase="collection"] .cover{pointer-events:auto}
-.stage[data-phase="collection"] .cover:hover{outline:1px solid var(--ink);outline-offset:3px}
-.ending{bottom:clamp(.65rem,2.5vh,2rem)}
-.book-detail{position:absolute;inset:0;z-index:5;display:grid;place-items:center;padding:2rem 1rem;background:var(--paper)}
-.book-detail figure{display:grid;grid-template-columns:minmax(100px,175px) minmax(0,310px);gap:clamp(24px,5vw,32px);align-items:center;padding:16px;border:1px solid var(--line);border-radius:var(--card-radius);background:var(--surface)}
-.book-detail img{display:block;width:100%;border-radius:4px;box-shadow:0 12px 22px #38241526}
-.book-detail h2{font:var(--card-title);letter-spacing:normal}
-.book-detail p,.book-detail button{margin-top:12px}.book-detail p{max-width:40em}
+.book-detail{position:absolute;z-index:5;left:var(--detail-left);top:var(--detail-y);width:var(--detail-width);max-height:calc(100% - var(--site-header-height) - 20px);overflow:auto;padding:4px;text-align:left;opacity:0;transform:translate(12px,-50%);transition:opacity 240ms ease-out,transform 320ms ease-out}
+.book-detail.is-visible{opacity:1;transform:translate(0,-50%);transition-delay:140ms}
+.book-detail h2{font:var(--section-title);overflow-wrap:anywhere;word-break:keep-all}
+.book-detail p,.book-detail button{margin-top:12px}.book-detail p{max-width:40em;word-break:keep-all;overflow-wrap:anywhere}
 .follow .action{margin-top:.8rem}
 @media(max-width:620px){
  .cover{top:42%}.ending p{margin:.2rem auto}
  .ending .actions{gap:.36rem}
- .book-detail figure{grid-template-columns:1fr;text-align:left;justify-items:start;max-width:350px}
- .book-detail img{width:min(34vw,135px)}
+ .book-detail h2{font:var(--card-title)}
 }
+@media(prefers-reduced-motion:reduce){.shelf.is-interactive .cover,.cover-visual,.book-detail,.book-detail.is-visible{transition:none}.shelf.is-interactive .cover-float{animation:none}.stage[data-phase="collection"] .cover:hover .cover-visual{transform:none}}
  
 .book-detail .action{border-radius:var(--control-radius)}
 .app-demo{max-width:760px;margin:clamp(20px,3vw,32px) auto 0}
@@ -213,9 +348,7 @@ html.hero-locked{overflow:hidden;overscroll-behavior:none}
  .opening{inset-block-start:20px}
  .opening h1{font-size:clamp(28px,5vw,46px)}
  .cover{width:clamp(72px,22vh,130px);top:42%}
- .cover.center{width:clamp(84px,26vh,147px)}
  .ending h2{font-size:clamp(18px,4vw,24px)}
- .book-detail img{max-height:30dvh;width:auto}
 }
 </style>
 </head>
@@ -223,9 +356,44 @@ html.hero-locked{overflow:hidden;overscroll-behavior:none}
 <header class="site-header" id="site-header" inert>
  <div class="wrap">
   <a href="#hero" class="brand" aria-label="갈피 처음"><span class="brand-mark" aria-hidden="true"></span></a>
+  <div class="app-download" id="app-download">
+   <button class="download-toggle" id="download-toggle" type="button" aria-expanded="false" aria-controls="download-panel">
+    앱 다운로드
+    <svg viewBox="0 0 12 12" fill="none" aria-hidden="true"><path d="m2.5 4.5 3.5 3.5 3.5-3.5" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/></svg>
+   </button>
+   <div class="download-panel" id="download-panel" aria-labelledby="download-toggle" role="group" inert>
+    <a class="download-option" data-store="appStore" role="link" aria-disabled="true">
+     <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M17.7 12.5c0-2 1.7-3 1.8-3.1-.9-1.4-2.5-1.6-3-1.6-1.2-.1-2.4.7-3 .7-.7 0-1.7-.7-2.8-.7-1.5 0-2.8.9-3.6 2.2-1.5 2.6-.4 6.4 1.1 8.6.7 1 1.5 2 2.6 2 1.1-.1 1.5-.7 2.8-.7 1.2 0 1.6.7 2.8.6 1.1 0 1.9-1 2.6-2 .8-1.2 1.2-2.4 1.2-2.5-.1 0-2.5-1-2.5-3.5ZM15.6 6.5c.6-.8 1.1-1.8 1-2.8-.9 0-2 .6-2.7 1.4-.6.7-1.1 1.7-1 2.7 1 .1 2-.5 2.7-1.3Z"/></svg>
+     App Store
+     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 4h6v6M20 4l-9 9m8 0v6a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V6a1 1 0 0 1 1-1h6"/></svg>
+    </a>
+    <a class="download-option" data-store="googlePlay" role="link" aria-disabled="true">
+     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round" aria-hidden="true"><path d="M5 4a1 1 0 0 1 1.5-.9l13 8a1 1 0 0 1 0 1.8l-13 8A1 1 0 0 1 5 20V4Zm0 0 10 10.6M5 20 15 9.4"/></svg>
+     Google Play
+     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 4h6v6M20 4l-9 9m8 0v6a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V6a1 1 0 0 1 1-1h6"/></svg>
+    </a>
+   </div>
+  </div>
   <nav aria-label="페이지 탐색"><a href="#film">브랜드 영상</a><a href="#app">갈피 앱</a><a href="#goods">굿즈</a></nav>
  </div>
 </header>
+<nav class="section-index" id="section-index" data-state="stowed" aria-label="섹션 인덱스" hidden>
+ <div class="index-tray" id="index-tray">
+  <div class="index-shell">
+   <div class="index-back" aria-hidden="true"></div>
+   <div class="index-sleeve">
+    <div class="index-paper" id="index-paper" inert>
+     <div class="index-fold"><div class="index-crease"><button class="index-item" type="button" data-section="hero" aria-current="location"><span>01</span> HOME</button></div></div>
+     <div class="index-fold"><div class="index-crease"><button class="index-item" type="button" data-section="film"><span>02</span> FILM</button></div></div>
+     <div class="index-fold"><div class="index-crease"><button class="index-item" type="button" data-section="app"><span>03</span> APP</button></div></div>
+     <div class="index-fold"><div class="index-crease"><button class="index-item" type="button" data-section="goods"><span>04</span> GOODS</button></div></div>
+    </div>
+   </div>
+   <div class="index-front" id="index-front" aria-hidden="true"></div>
+  </div>
+  <button class="index-toggle" id="index-toggle" type="button" aria-label="섹션 폴더" aria-expanded="false" aria-controls="index-paper"></button>
+ </div>
+</nav>
 <main id="top">
 <section id="hero" class="hero" aria-labelledby="question">
  <div class="stage" id="stage" data-phase="idle" data-intro="typing">
@@ -247,16 +415,11 @@ html.hero-locked{overflow:hidden;overscroll-behavior:none}
     <a class="action primary" href="#film">브랜드 영상 보기</a>
    </div>
   </div>
-  <div class="book-detail" id="book-detail" hidden>
-   <figure>
-    <img id="detail-cover" alt="">
-    <figcaption>
-     <h2 id="detail-title" tabindex="-1"></h2>
-     <p id="detail-copy"></p>
-     <button class="action primary" id="detail-back" type="button">추천 표지로 돌아가기</button>
-    </figcaption>
-   </figure>
-  </div>
+  <article class="book-detail" id="book-detail" aria-labelledby="detail-title" hidden inert>
+   <header><h2 id="detail-title" tabindex="-1"></h2></header>
+   <p id="detail-copy"></p>
+   <button class="action primary" id="detail-back" type="button">다른 책 살펴보기</button>
+  </article>
   <p class="status" id="status" role="status"></p>
  </div>
 </section>
@@ -301,6 +464,37 @@ html.hero-locked{overflow:hidden;overscroll-behavior:none}
  <div class="scroll-checkpoints" aria-hidden="true"></div>
 </main>
 <footer><div class="wrap"><a href="#top">맨 위로</a></div></footer>
+<div class="brand-cursor" id="brand-cursor" aria-hidden="true" hidden>
+ <span class="cursor-press">
+  <svg class="cursor-glyph cursor-paper" viewBox="0 0 24 36">
+   <path d="M2 1 19 3.6 22 9 5 6.9ZM5 13.4 22 15.5 19 22 2 19.8Z" fill="var(--cursor-surface)"/>
+   <path d="M5 6.9 22 9 19 15.1 2 13Z" fill="var(--cursor-accent)"/>
+   <path d="M2 13 19 15.1 22 15.5 5 13.4Z" fill="var(--cursor-surface)"/>
+   <g class="cursor-down" fill="none" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+    <path d="m8.5 24.5 3.5 2.8 3.5-2.8" stroke="var(--cursor-quiet)"/>
+    <path d="m8.5 30.4 3.5 2.8 3.5-2.8" stroke="var(--cursor-accent)"/>
+   </g>
+  </svg>
+  <svg class="cursor-glyph cursor-pen" viewBox="0 0 17 19">
+   <defs>
+    <linearGradient id="cursor-pen-tone" x1="0" x2="0" y1="0" y2="1">
+     <stop stop-color="color-mix(in srgb,var(--cursor-surface) 66%,var(--paper))"/>
+     <stop offset="1" stop-color="color-mix(in srgb,var(--cursor-surface) 76%,var(--cursor-quiet))"/>
+    </linearGradient>
+   </defs>
+   <g transform="translate(3 2) rotate(-28) scale(1.12)">
+    <path d="M0 0 6.3 9.2 4.25 15.75h-8.5L-6.3 9.2Z" fill="#3F384C"/>
+    <path d="M0 2.1 4.65 9.35 3.1 14.3h-6.2l-1.55-4.95Z" fill="url(#cursor-pen-tone)"/>
+    <path d="M.12 3.3 0 8.7" stroke="var(--cursor-accent)" stroke-width=".9" stroke-linecap="round"/>
+    <circle cy="9.4" r="1.15" fill="var(--cursor-accent)"/>
+   </g>
+  </svg>
+  <svg class="cursor-glyph cursor-cork" viewBox="0 0 29 40" fill="none" stroke-linecap="round" stroke-linejoin="round">
+   <path d="M14.5 8v8c0 2 4.4 2 4.4 4s-8.8 2-8.8 4 8.8 2 8.8 4-8.8 2.2-8.8 4.2 4.4 2.4 4.4 6.8" stroke="#65584C" stroke-width="2"/>
+   <rect class="cursor-cork-grip" x="2" y="1" width="25" height="8" rx="4" fill="#B79A75"/>
+  </svg>
+ </span>
+</div>
 <script>
 const media = path => window.galpiMedia?.(path) ?? encodeURI(path);
 document.documentElement.style.setProperty('--galpi-logo','url("'+media('../assets/logo/Asset 96@2x.png')+'")');
@@ -332,20 +526,161 @@ const stage = get('stage');
 const panels = [...document.querySelectorAll('#top > section')];
 const checkpoints = document.querySelector('.scroll-checkpoints');
 const gatedSections = [...panels.slice(1), document.querySelector('footer')];
+const sectionIndex = get('section-index');
+const indexTray = get('index-tray');
+const indexToggle = get('index-toggle');
+const indexFront = get('index-front');
+const indexPaper = get('index-paper');
+const indexFolds = [...indexPaper.querySelectorAll('.index-fold')];
+const indexItems = [...indexPaper.querySelectorAll('[data-section]')];
+const indexTargets = indexItems.map(item=>panels.findIndex(panel=>panel.id === item.dataset.section));
+const indexAnimations = new Set();
+let indexRun = 0;
+let indexClosePending = false;
+let currentIndex = 0;
 let sectionStarts = [];
 let framePending = false;
 
 function setHeroLocked(locked) {
  document.documentElement.classList.toggle('hero-locked',locked);
  for (const section of gatedSections) section.inert=locked;
- if (locked) window.scrollTo({top:0,behavior:'instant'});
+ sectionIndex.hidden = locked;
+ if (locked) {
+  resetSectionIndex();
+  window.scrollTo({top:0,behavior:'instant'});
+ }
 }
 
 const siteHeader = get('site-header');
+const appDownload = get('app-download');
+const downloadToggle = get('download-toggle');
+const downloadPanel = get('download-panel');
+const storeUrls = {appStore:'',googlePlay:''};
+
+for (const option of downloadPanel.querySelectorAll('[data-store]')) {
+ const url = storeUrls[option.dataset.store];
+ if (!url) continue;
+ option.href = url;
+ option.target = '_blank';
+ option.rel = 'noopener noreferrer';
+ option.removeAttribute('aria-disabled');
+}
+
+function setDownloadOpen(open) {
+ if (open) closeSectionIndex();
+ downloadToggle.setAttribute('aria-expanded',String(open));
+ downloadPanel.classList.toggle('is-open',open);
+ downloadPanel.inert = !open;
+}
+
+downloadToggle.addEventListener('click',()=>setDownloadOpen(downloadPanel.inert));
+document.addEventListener('click',event=>{
+ if (!downloadPanel.inert && !appDownload.contains(event.target)) setDownloadOpen(false);
+});
+document.addEventListener('keydown',event=>{
+ if (event.key !== 'Escape' || downloadPanel.inert) return;
+ setDownloadOpen(false);
+ downloadToggle.focus({preventScroll:true});
+});
+
+function resetSectionIndex() {
+ indexRun++;
+ indexClosePending = false;
+ for (const animation of indexAnimations) animation.cancel();
+ indexAnimations.clear();
+ indexTray.classList.remove('is-pulled');
+ indexFront.classList.remove('is-ajar');
+ indexPaper.classList.remove('is-emerged');
+ for (const fold of indexFolds) fold.classList.remove('is-flat');
+ sectionIndex.dataset.state = 'stowed';
+ indexToggle.setAttribute('aria-expanded','false');
+ indexPaper.inert = true;
+}
+
+async function animateIndexStep(element,className,open,duration,tracks) {
+ if (reduced.matches) {
+  element.classList.toggle(className,open);
+  return true;
+ }
+ const animations = tracks.map(([target,property,stowed,expanded])=>{
+  const values = open ? [stowed,expanded] : [expanded,stowed];
+  const animation = target.animate({[property]:values},{duration,easing:'ease-out',fill:'both'});
+  indexAnimations.add(animation);
+  return animation;
+ });
+ const finished = await Promise.allSettled(animations.map(animation=>animation.finished));
+ const completed = finished.every(result=>result.status === 'fulfilled');
+ if (completed) element.classList.toggle(className,open);
+ for (const animation of animations) {
+  indexAnimations.delete(animation);
+  animation.cancel();
+ }
+ return completed;
+}
+
+async function moveSectionIndex(open) {
+ const run = ++indexRun;
+ sectionIndex.dataset.state = open ? 'opening' : 'closing';
+ indexToggle.setAttribute('aria-expanded',String(open));
+ indexPaper.inert = true;
+ const tray = [indexTray,'is-pulled',300,[[indexTray,'translate','calc(70% + var(--index-gutter)) 0','0 0']]];
+ const front = [indexFront,'is-ajar',150,[[indexFront,'transform','none','var(--front-open)']]];
+ const paper = [indexPaper,'is-emerged',80,[[indexPaper,'translate','0 calc(-100% - 12px)','0 0']]];
+ const folds = indexFolds.map(fold=>[fold,'is-flat',135,[
+  [fold,'gridTemplateRows','0fr','1fr'],
+  [fold.firstElementChild,'transform',`rotateX(${getComputedStyle(fold).getPropertyValue('--fold-angle').trim()})`,'none']
+ ]]);
+ const steps = [tray,front,paper,...folds];
+ if (!open) steps.reverse();
+ for (const [element,className,duration,tracks] of steps) {
+  if (!await animateIndexStep(element,className,open,duration,tracks) || run !== indexRun) return;
+ }
+ sectionIndex.dataset.state = open ? 'open' : 'stowed';
+ if (indexClosePending) {
+  indexClosePending = false;
+  closeSectionIndex();
+  return;
+ }
+ indexPaper.inert = !open;
+}
+
+function closeSectionIndex() {
+ if (sectionIndex.dataset.state === 'opening') indexClosePending = true;
+ if (sectionIndex.dataset.state === 'open') void moveSectionIndex(false);
+}
+
+indexToggle.addEventListener('click',()=>{
+ if (sectionIndex.dataset.state === 'stowed') void moveSectionIndex(true);
+ else if (sectionIndex.dataset.state === 'open') closeSectionIndex();
+});
+indexItems.forEach((item,index)=>item.addEventListener('click',()=>{
+ if (sectionIndex.dataset.state !== 'open') return;
+ indexToggle.focus({preventScroll:true});
+ closeSectionIndex();
+ window.scrollTo({top:sectionStarts[indexTargets[index]],behavior:reduced.matches?'instant':'smooth'});
+}));
+document.addEventListener('click',event=>{
+ if (!indexTray.contains(event.target)) {
+  if (indexPaper.contains(document.activeElement)) indexToggle.focus({preventScroll:true});
+  closeSectionIndex();
+ }
+});
+document.addEventListener('keydown',event=>{
+ if (event.key !== 'Escape' || !['opening','open'].includes(sectionIndex.dataset.state) || !downloadPanel.inert) return;
+ closeSectionIndex();
+ indexToggle.focus({preventScroll:true});
+});
+
 function syncScrollPanels() {
  framePending=false;
  const position=window.scrollY;
  siteHeader.classList.toggle('is-solid',position >= sectionStarts[1]);
+ const nextIndex = Math.max(0,indexTargets.findLastIndex(index=>position >= sectionStarts[index] - 1));
+ if (nextIndex !== currentIndex) {
+  indexItems[currentIndex].removeAttribute('aria-current');
+  indexItems[nextIndex].setAttribute('aria-current','location');
+  currentIndex=nextIndex;
+ }
  if (reduced.matches) return;
  const height=window.innerHeight;
  const ease=value=>{
@@ -415,9 +750,11 @@ const shelf = get('shelf');
 const ending = get('ending');
 const status = get('status');
 let picked = null;
-let activeTheme = null;
 const recommendationCount = 4;
+const bookAngles = [-1.8,-.6,.6,1.8];
+const bookDrift = [[1.25,4.7,-.4],[2,5.6,-2.1],[1.5,4.3,-1.3],[1.75,5.2,-3.2]];
 let activeCover = null;
+let selectedDrift = 'none';
 const titles = {
  37:'표지 01', 38:'봄이 지나간 자리', 39:'달이 머문 골목',
  40:'아무도 모르는 오후', 41:'작은 틈의 빛'
@@ -447,60 +784,142 @@ function motion(node, frames, duration, easing = ease) {
  return node.animate(frames, {duration, easing, fill:'both'}).finished;
 }
 
-function makeCover(number, center) {
+function makeCover(number) {
  const cover = document.createElement('button');
  cover.type = 'button';
- cover.className = center ? 'cover center' : 'cover';
+ cover.className = 'cover';
  cover.setAttribute('aria-label', titles[number] + ' 정보 보기');
  const img = document.createElement('img');
  img.src = media('../assets/books/image ' + number + '.png');
  img.alt = '';
- cover.append(img);
- cover.addEventListener('click',() => {
-  if(stage.dataset.phase !== 'collection') return;
-  activeCover = cover;
-  get('detail-cover').src = img.src;
-  get('detail-cover').alt = titles[number] + ' 책 표지';
-  get('detail-title').textContent = titles[number];
-  get('detail-copy').textContent = descriptions[number];
-  stage.dataset.phase = 'detail';
-  shelf.inert = true;
-  ending.hidden = true;
-  detail.hidden = false;
-  get('detail-title').focus({preventScroll:true});
- });
+ img.draggable = false;
+ const floating = document.createElement('span');
+ floating.className = 'cover-float';
+ const visual = document.createElement('span');
+ visual.className = 'cover-visual';
+ visual.append(img);
+ floating.append(visual);
+ cover.append(floating);
+ cover.addEventListener('click',()=>showBookDetail(cover,number));
  shelf.append(cover);
  return cover;
 }
 
-function finalCoverTransform(index) {
- const offsets = [-1.18,-.57,1.07];
- const offset=offsets[index];
- const small=matchMedia('(max-width: 620px)').matches;
- const spread=small ? Math.min(64, innerWidth*.2) : 126;
- return 'translate(calc(-50% + '+ Math.round(offset*spread) +'px), calc(-50% + '+ (Math.abs(offset)>.9?18:5) +'px)) rotate('+Math.round(offset*9)+'deg)';
+function bookTransform(x,y,angle=0,scale=1) {
+ return `translate(calc(-50% + ${x}px),calc(-50% + ${y}px)) rotate(${angle}deg) scale(${scale})`;
 }
 
-function renderSideCovers() {
- shelf.querySelectorAll('.cover:not(.center)').forEach(cover=>cover.remove());
- return [37,38,39,40,41].filter(number=>number!==activeTheme.cover).slice(0,recommendationCount-1).map(number=>{
-  const cover=makeCover(number,false);
-  cover.style.visibility='visible';
-  return cover;
+function layoutBookGroup() {
+ const covers = [...shelf.children];
+ const widths = covers.map(cover=>cover.offsetWidth);
+ const heights = covers.map(cover=>cover.offsetHeight);
+ const halfWidths = bookAngles.map((angle,index)=>{
+  const radians = angle * Math.PI / 180;
+  return (widths[index]*Math.cos(radians)+heights[index]*Math.abs(Math.sin(radians)))/2;
+ });
+ const centers = [0];
+ for (let index=1;index<covers.length;index++) {
+  centers.push(centers[index-1] + (widths[index-1]+widths[index])*.465);
+ }
+ const available = stage.clientWidth - 20 - halfWidths[0] - halfWidths.at(-1);
+ const spacingScale = Math.max(0,Math.min(1,available/centers.at(-1)));
+ const stepY = Math.max(8,Math.min(16,stage.clientHeight*.02));
+ const midpoint = (centers.at(-1)*spacingScale + halfWidths.at(-1) - halfWidths[0])/2;
+ covers.forEach((cover,index)=>{
+  const x = centers[index]*spacingScale-midpoint;
+  const y = (index-(covers.length-1)/2)*stepY;
+  const [bob,period,delay] = bookDrift[index];
+  cover.style.setProperty('--book-layout',bookTransform(x,y,bookAngles[index]));
+  cover.style.setProperty('--book-away',bookTransform(-stage.clientWidth*.70 + x*.55,y-12,bookAngles[index]-8,.92));
+  cover.style.setProperty('--book-order',index);
+  cover.style.setProperty('--book-bob',`${bob}px`);
+  cover.style.setProperty('--book-period',`${period}s`);
+  cover.style.setProperty('--book-delay',`${delay}s`);
  });
 }
 
-function placeCover(cover,index) {
- const transform=finalCoverTransform(index);
- cover.style.transform=transform;
- cover.style.zIndex=String(index===1 ? 1 : 0);
- return transform;
+function layoutBookDetail(cover) {
+ const width = stage.clientWidth;
+ const height = stage.clientHeight;
+ const headerHeight = siteHeader.offsetHeight;
+ const scale = Math.min(1.12,Math.max(1,(height-headerHeight-24)/cover.offsetHeight));
+ const coverWidth = cover.offsetWidth*scale;
+ const gap = Math.max(12,Math.min(44,width*.048));
+ const panelWidth = Math.min(310,width*.46,width-coverWidth-gap-24);
+ const left = (width-coverWidth-gap-panelWidth)/2;
+ const centerY = Math.max(height*.48,headerHeight+cover.offsetHeight*scale/2+10);
+ cover.style.setProperty('--book-selected',bookTransform(left+coverWidth/2-cover.offsetLeft,centerY-cover.offsetTop,0,scale));
+ detail.style.setProperty('--detail-left',`${left+coverWidth+gap}px`);
+ detail.style.setProperty('--detail-y',`${centerY}px`);
+ detail.style.setProperty('--detail-width',`${panelWidth}px`);
 }
 
 function alignCovers() {
+ if (shelf.children.length !== recommendationCount) return;
+ layoutBookGroup();
+ if (activeCover) layoutBookDetail(activeCover);
  if (stage.dataset.phase !== 'collection') return;
- const sides = [...shelf.querySelectorAll('.cover:not(.center)')];
- sides.forEach((cover,i) => placeCover(cover,i));
+ const stageBox = stage.getBoundingClientRect();
+ const coverBottom = Math.max(...[...shelf.children].map(cover=>cover.getBoundingClientRect().bottom));
+ const gap = Math.max(16,Math.min(stageBox.height * .045,36));
+ ending.style.setProperty('--ending-inset',`${stageBox.bottom - coverBottom - ending.offsetHeight - gap}px`);
+}
+
+function finishBookTransitions(...elements) {
+ return Promise.allSettled(elements.flatMap(element=>element.getAnimations()
+  .filter(animation=>animation instanceof CSSTransition).map(animation=>animation.finished)));
+}
+
+async function showBookDetail(cover,number) {
+ if (stage.dataset.phase !== 'collection') return;
+ stage.dataset.phase = 'detail-enter';
+ activeCover = cover;
+ const surface = cover.firstElementChild;
+ selectedDrift = getComputedStyle(surface).transform;
+ layoutBookDetail(cover);
+ cover.classList.add('is-selected');
+ get('detail-title').textContent = titles[number];
+ get('detail-copy').textContent = descriptions[number];
+ shelf.inert = true;
+ ending.hidden = true;
+ detail.hidden = false;
+ // Resolve the initial hidden style before starting the panel transition.
+ getComputedStyle(detail).opacity;
+ shelf.classList.add('has-selection','is-shifted');
+ detail.classList.add('is-visible');
+ await Promise.all([
+  motion(surface,[{transform:selectedDrift},{transform:'none'}],420),
+  finishBookTransitions(detail,...shelf.children)
+ ]);
+ stage.dataset.phase = 'detail';
+ detail.inert = false;
+ get('detail-title').focus({preventScroll:true});
+}
+
+async function restoreBookGroup() {
+ if (stage.dataset.phase !== 'detail') return;
+ stage.dataset.phase = 'detail-exit';
+ detail.inert = true;
+ detail.classList.remove('is-visible');
+ await finishBookTransitions(detail);
+ detail.hidden = true;
+ const cover = activeCover;
+ const surface = cover.firstElementChild;
+ shelf.classList.remove('has-selection');
+ await Promise.all([
+  motion(surface,[{transform:'none'},{transform:selectedDrift}],480),
+  finishBookTransitions(cover)
+ ]);
+ shelf.classList.remove('is-shifted');
+ await finishBookTransitions(...shelf.children);
+ surface.getAnimations().filter(animation=>!(animation instanceof CSSAnimation)).forEach(animation=>animation.cancel());
+ cover.classList.remove('is-selected');
+ activeCover = null;
+ ending.hidden = false;
+ stage.dataset.phase = 'collection';
+ shelf.inert = false;
+ alignCovers();
+ cover.focus({preventScroll:true});
 }
 
 const bottleImages = Object.fromEntries(['sealed','empty','cork','roll'].map(name => {
@@ -529,7 +948,7 @@ function bottleLabel(theme) {
  word.setAttribute('viewBox','0 0 100 22');
  const curve = document.createElementNS(svgNamespace,'path');
  curve.id = 'bottle-type-curve-' + ++bottleLabelCount;
- curve.setAttribute('d','M 2 16 Q 50 20 98 16');
+ curve.setAttribute('d','M 1 17 Q 50 20 99 17');
  curve.setAttribute('fill','none');
  const text = document.createElementNS(svgNamespace,'text');
  const curvedText = document.createElementNS(svgNamespace,'textPath');
@@ -594,29 +1013,104 @@ async function openBottle(caught, sealed, theme) {
   {transform:'translateY(-24%) rotate(-17deg) scale(.9)'}
  ],540);
  const sheet = bottleLayer('parchment-sheet');
- const leftCurl = bottleLayer('parchment-curl');
- const rightCurl = bottleLayer('parchment-curl');
- const parchment = bottleLayer('parchment',sheet,leftCurl,rightCurl);
+ const parchment = bottleLayer('parchment',sheet);
  caught.prepend(parchment);
  await Promise.all([
   motion(roll,[{opacity:1},{opacity:0}],240),
-  motion(sheet,[{clipPath:'inset(0 48.5%)'},{clipPath:'inset(0)'}],910),
-  ...[leftCurl,rightCurl].map((curl,index)=>motion(curl,[
-   {left:'49%',transform:'translateX(-50%) scaleX(1)',opacity:0},
-   {left:index?'57%':'43%',transform:'translateX(-50%) scaleX(1)',opacity:index?1:.72,offset:.19},
-   {left:index?'91.5%':'8.5%',transform:'translateX(-50%) scaleX(.19)',opacity:index?1:.72,offset:.82},
-   {left:index?'99%':'1%',transform:'translateX(-50%) scaleX(0)',opacity:0}
-  ],910))
+  motion(sheet,[{clipPath:'inset(0 48.5% round 3% 4% 4% 3%)'},{clipPath:'inset(0 round 3% 4% 4% 3%)'}],910)
  ]);
  sheet.style.clipPath = 'none';
- leftCurl.remove();
- rightCurl.remove();
  parts.remove();
  return parchment;
 }
 
 
 const fishingMedium = matchMedia('(any-hover: hover) and (any-pointer: fine)');
+const brandCursor = get('brand-cursor');
+const cursorPress = brandCursor.firstElementChild;
+const cursorLinks = 'a[href],button:not(:disabled),summary,input:not(:disabled),select:not(:disabled),label[for],video[controls],[role="button"],[role="link"][href]';
+let cursorPoint = null;
+let cursorFrame = 0;
+let pressAnimation;
+
+function brandCursorMode(target,point) {
+ if (stage.dataset.phase === 'sealed') {
+  const hero = stage.getBoundingClientRect();
+  if (point.x >= hero.left && point.x < hero.right && point.y >= hero.top && point.y < hero.bottom) return 'cork';
+ }
+ const control = target.closest(cursorLinks);
+ return control && !control.closest('[inert],[aria-disabled="true"]') ? 'pen' : 'paper';
+}
+
+function setBrandCursorVisible(visible) {
+ brandCursor.hidden = !visible;
+ document.documentElement.classList.toggle('has-brand-cursor',visible);
+}
+
+function brandCursorTone(target,point) {
+ if (target.closest('.film,.closing,footer,.site-header.is-solid') ||
+     (siteHeader.classList.contains('is-solid') && point.y < siteHeader.offsetHeight)) return 'dark';
+ return target.closest('section.app') ? 'surface' : 'light';
+}
+
+function renderBrandCursor() {
+ cursorFrame = 0;
+ const ready = cursorPoint && fishingMedium.matches && !document.hidden &&
+  stage.dataset.phase !== 'idle' && stage.dataset.phase !== 'lift';
+ const target = ready && document.elementFromPoint(cursorPoint.x,cursorPoint.y);
+ if (!target) {
+  setBrandCursorVisible(false);
+  return;
+ }
+ const mode = brandCursorMode(target,cursorPoint);
+ if (mode !== brandCursor.dataset.mode) brandCursor.dataset.mode = mode;
+ const tone = brandCursorTone(target,cursorPoint);
+ if (tone !== brandCursor.dataset.tone) brandCursor.dataset.tone = tone;
+ brandCursor.style.transform = `translate3d(${cursorPoint.x}px,${cursorPoint.y}px,0)`;
+ setBrandCursorVisible(true);
+}
+
+function queueBrandCursor() {
+ if (!cursorFrame) cursorFrame = requestAnimationFrame(renderBrandCursor);
+}
+
+function clearBrandCursor() {
+ cursorPoint = null;
+ pressAnimation?.cancel();
+ setBrandCursorVisible(false);
+}
+
+function trackBrandCursor(event) {
+ if (event.pointerType !== 'mouse' || !fishingMedium.matches) {
+  clearBrandCursor();
+  return;
+ }
+ cursorPoint = {x:event.clientX,y:event.clientY};
+ queueBrandCursor();
+}
+
+document.addEventListener('pointermove',trackBrandCursor,{passive:true});
+document.addEventListener('pointerover',trackBrandCursor,{passive:true});
+document.addEventListener('pointerout',event=>{
+ if (!event.relatedTarget) clearBrandCursor();
+});
+document.addEventListener('pointerdown',event=>{
+ trackBrandCursor(event);
+ if (brandCursor.hidden || !cursorPoint || reduced.matches || event.button !== 0 ||
+     brandCursorMode(event.target,cursorPoint) === 'paper') return;
+ pressAnimation?.cancel();
+ pressAnimation = cursorPress.animate([{scale:1},{scale:.9,offset:.35},{scale:1}],{duration:135,easing:'ease-out'});
+},{passive:true});
+document.addEventListener('keydown',event=>{
+ if (event.key === 'Tab') clearBrandCursor();
+});
+document.addEventListener('scroll',queueBrandCursor,{capture:true,passive:true});
+document.addEventListener('visibilitychange',clearBrandCursor);
+addEventListener('resize',queueBrandCursor);
+addEventListener('blur',clearBrandCursor);
+fishingMedium.addEventListener('change',clearBrandCursor);
+new MutationObserver(queueBrandCursor).observe(stage,{attributes:true,attributeFilter:['data-phase']});
+
 let fishPoint = null;
 let activeFishingLift = false;
 const fishingPointer = document.createElementNS(svgNamespace,'svg');
@@ -690,7 +1184,6 @@ function connectFishingLift(caught,event) {
 async function selectTheme(theme, button, event) {
  if (stage.dataset.phase !== 'idle' || stage.hasAttribute('data-intro')) return;
  picked = button;
- activeTheme = theme;
  const paper = button.firstElementChild;
  const floatStyle = getComputedStyle(paper);
  const angle = Math.atan2(new DOMMatrixReadOnly(floatStyle.transform).b,new DOMMatrixReadOnly(floatStyle.transform).a);
@@ -754,26 +1247,35 @@ async function selectTheme(theme, button, event) {
  applyTheme(theme);
  bloom.getAnimations().forEach(animation => animation.cancel());
  stage.dataset.phase = 'book';
- const book = makeCover(theme.cover,true);
+ const book = makeCover(theme.cover);
  book.style.visibility = 'visible';
  await motion(book,[{clipPath:'inset(0 0 92% 0)',transform:'translate(-50%,-23%) scale(.5)'},{clipPath:'inset(0)',transform:'translate(-50%,-50%) scale(1)'}],620);
  stage.dataset.phase = 'spread';
- const sides = renderSideCovers();
- await Promise.all(sides.map((cover,i) => {
+ const others = [37,38,39,40,41].filter(number=>number!==theme.cover)
+  .slice(0,recommendationCount-1).map(makeCover);
+ shelf.insertBefore(book,others.at(-1));
+ const covers = [...shelf.children];
+ layoutBookGroup();
+ book.getAnimations().forEach(animation=>animation.cancel());
+ await Promise.all(covers.map(cover=>{
   cover.style.visibility = 'visible';
-  const transform = placeCover(cover,i);
-  return motion(cover,[{transform:'translate(-50%,-50%) scale(.88)',opacity:.2},{transform,opacity:1}],720);
+  const transform = cover.style.getPropertyValue('--book-layout');
+  const entry = cover === book ? {transform:bookTransform(0,0),opacity:1} : {transform:bookTransform(0,0,0,.88),opacity:.2};
+  return motion(cover,[entry,{transform,opacity:1}],720);
  }));
- for (const cover of sides) cover.getAnimations().forEach(animation => animation.cancel());
+ for (const cover of covers) cover.getAnimations().forEach(animation=>animation.cancel());
  stage.dataset.phase = 'collection';
- setHeroLocked(false);
  shelf.inert = false;
  stage.removeAttribute('aria-busy');
  get('result').textContent = theme.name + '에 어울리는 이야기';
  get('story-line').textContent = theme.line;
  ending.hidden = false;
  get('result').focus({preventScroll:true});
- status.textContent = '추천 표지 ' + (sides.length+1) + '권이 펼쳐졌습니다.';
+ setHeroLocked(false);
+ window.scrollTo({top:0,behavior:'instant'});
+ alignCovers();
+ shelf.classList.add('is-interactive');
+ status.textContent = '추천 표지 ' + covers.length + '권이 펼쳐졌습니다.';
 }
 
 const floatingBottles = [];
@@ -819,7 +1321,7 @@ function followWater() {
    const pose = new DOMMatrixReadOnly(style.transform);
    const scale = parseFloat(style.scale) || 1;
    // Match the line near the base, while leaving the smaller independent bob intact.
-   const waterline = paper.offsetHeight * .30 * scale;
+   const waterline = paper.offsetHeight * .34 * scale;
    const buttonBox = button.getBoundingClientRect();
    const center = buttonBox.left + buttonBox.width / 2 + pose.e;
    const contactX = center + pose.c * waterline;
@@ -854,7 +1356,7 @@ const wordPause = 350;
 const commaPause = 480;
 
 async function playHeroIntro() {
- const headerLogo = siteHeader.querySelector('.brand');
+ const headerControls = [siteHeader.querySelector('.brand'),appDownload];
  function completeEntrance() {
   stage.setAttribute('data-intro-complete','');
   delete stage.dataset.intro;
@@ -974,33 +1476,27 @@ async function playHeroIntro() {
   const textFade = opening.animate([
    {opacity:1},{opacity:1,offset:revealDelay/settleDuration,easing:'ease-out'},{opacity:0}
   ],{duration:settleDuration,fill:'both'});
-  const logoFade = headerLogo.animate([{opacity:0},{opacity:1}],{
+  const headerFades = headerControls.map(control=>control.animate([{opacity:0},{opacity:1}],{
    duration:revealDuration,delay:revealDelay,easing:'ease-out',fill:'both'
-  });
+  }));
   await Promise.all([
    motion(opening,[{translate:'0 '+offset+'px'},{translate:'0 0'}],settleDuration,'ease-in-out'),
-   textFade.finished,logoFade.finished,revealHeroSea(revealDuration,revealDelay)
+   textFade.finished,...headerFades.map(animation=>animation.finished),revealHeroSea(revealDuration,revealDelay)
   ]);
  }
  completeEntrance();
  opening.getAnimations().forEach(animation=>animation.cancel());
  heroWater.getAnimations().forEach(animation=>animation.cancel());
- headerLogo.getAnimations().forEach(animation=>animation.cancel());
+ headerControls.forEach(control=>control.getAnimations().forEach(animation=>animation.cancel()));
  opening.style.removeProperty('--intro-offset');
 }
 playHeroIntro();
 
-get('detail-back').addEventListener('click',()=>{
- detail.hidden = true;
- ending.hidden = false;
- stage.dataset.phase = 'collection';
- shelf.inert = false;
- alignCovers();
- activeCover?.focus({preventScroll:true});
-});
+get('detail-back').addEventListener('click',restoreBookGroup);
 get('reset').addEventListener('click',() => {
  ending.hidden = true;
  shelf.inert = true;
+ shelf.classList.remove('is-interactive');
  shelf.replaceChildren();
  for (const node of [sea,opening,bloom]) node.getAnimations().forEach(animation => animation.cancel());
  sea.style.visibility = '';
