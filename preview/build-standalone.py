@@ -1,4 +1,4 @@
-"""Build the Chrome review HTML from the three existing GALPI previews."""
+"""Build separate offline HTML files for the landing page and style board."""
 import argparse
 import base64
 import json
@@ -9,86 +9,21 @@ import subprocess
 import tempfile
 
 ROOT = Path(__file__).resolve().parent.parent
-PAGES = ("mood-draft", "style-board")
-GROUPS = {
-    "mood-draft": {"logo", "app", "books", "bottles", "emotion", "goods", "sea", "video", "fonts"},
-    "style-board": set(),
-}
+ASSET_GROUPS = {"logo", "app", "bottles", "emotion", "goods", "sea", "video", "fonts"}
+COVER_MIME_TYPES = {".png": "image/png", ".jpg": "image/jpeg", ".jpeg": "image/jpeg", ".webp": "image/webp"}
 
-SHELL = """<!doctype html>
-<html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<link rel="icon" href="data:,"><title>갈피 | Chrome 검토용 시안</title>
-<style>
-*{box-sizing:border-box}
-body{margin:0;height:100dvh;display:grid;grid-template-rows:auto minmax(0,1fr);background:#f8f6f0;color:#272522;font:400 16px/1.4 var(--preview-text,system-ui)}
-nav{display:flex;justify-content:center;gap:.25rem .6rem;flex-wrap:wrap;padding:.25rem .55rem;border-bottom:1px solid #c9bdae}
-button{min-height:44px;font:inherit;color:inherit;border:0;border-bottom:2px solid transparent;background:transparent;padding:.45rem .65rem;cursor:pointer}
-button[aria-current=page]{font-weight:600;border-color:#683f36}
-button:focus-visible{outline:2px solid #683f36;outline-offset:1px}
-main, iframe{height:100%;width:100%;border:0;display:block}
-iframe[hidden]{display:none}
-</style></head>
-<body>
-<nav aria-label="검토 시안">
- <button type="button" data-page="mood-draft" aria-current="page">전체 시안</button>
- <button type="button" data-page="style-board">스타일 보드</button>
-</nav>
-<main id="pages"></main>
-<script type="application/json" id="package">__PAYLOAD__</script>
+MEDIA_BOOT = """<script type="application/json" id="galpi-assets">__PAYLOAD__</script>
 <script>
-const bundle=JSON.parse(document.querySelector('#package').textContent);
-const fontStyle=document.createElement('style');
-fontStyle.textContent=bundle.fontCss;
-document.head.append(fontStyle);
-const frames=new Map();
-const buttons=[...document.querySelectorAll('[data-page]')];
-const childBoot = `
-window.galpiMedia = key => {
- const value=mediaFiles[key];
- if(!value || !value.startsWith('data:video/')) return value;
- const comma=value.indexOf(',');
- const bytes=Uint8Array.from(atob(value.slice(comma+1)), char=>char.charCodeAt(0));
- return URL.createObjectURL(new Blob([bytes],{type:'video/mp4'}));
-};
-document.addEventListener('click',event=>{
- const link=event.target.closest('a[href]');
- if(!link)return;
- const href=link.getAttribute('href');
- if(href.startsWith('#')){
-  const target=document.getElementById(href.slice(1));
-  if(target){event.preventDefault();target.scrollIntoView();}
-  return;
- }
-});
-addEventListener('message',event=>{
- if(event.source===parent && event.data?.galpiPause)document.querySelector('video')?.pause();
-});
-`;
-function show(name){
- if(!Object.hasOwn(bundle.pages,name))return;
- if(!frames.has(name)){
-  const frame=document.createElement('iframe');
-  frame.title=buttons.find(button=>button.dataset.page===name).textContent;
-  const media=Object.fromEntries(Object.entries(bundle.assets).filter(([path])=>bundle.groups[name].includes(path.split('/')[2])));
-  const boot='<scr'+'ipt>const mediaFiles='+JSON.stringify(media)+';'+childBoot+'</scr'+'ipt>';
-  frame.srcdoc=bundle.pages[name]
-   .replace('<link rel="stylesheet" href="pretendard-gov.css">',()=>'<style>'+bundle.fontCss+'</style>')
-   .replace('</head>',()=>boot+'</head>');
-  frames.set(name,frame);
-  document.querySelector('#pages').append(frame);
- }
- for(const [page,frame] of frames){
-  frame.hidden=page!==name;
-  if(frame.hidden)frame.contentWindow.postMessage({galpiPause:true},'*');
- }
- for(const button of buttons){
-  if(button.dataset.page===name)button.setAttribute('aria-current','page');
-  else button.removeAttribute('aria-current');
- }
+{
+ const mediaFiles=JSON.parse(document.querySelector('#galpi-assets').textContent);
+ window.galpiMedia=key=>{
+  const value=mediaFiles[key];
+  if(!value || !value.startsWith('data:video/')) return value;
+  const bytes=Uint8Array.from(atob(value.slice(value.indexOf(',')+1)), char=>char.charCodeAt(0));
+  return URL.createObjectURL(new Blob([bytes],{type:'video/mp4'}));
+ };
 }
-for(const button of buttons)button.addEventListener('click',()=>show(button.dataset.page));
-show('mood-draft');
-</script></body></html>
+</script>
 """
 
 
@@ -120,41 +55,61 @@ def read_page(name, packages):
     return page
 
 
-def build(output, encoded_video):
+def build(output, style_board_output, encoded_video):
+    catalog_path = ROOT / "preview" / "book-catalog.js"
+    catalog = json.loads(catalog_path.read_text(encoding="utf-8").strip().removeprefix("const BOOK_CATALOG = ").removesuffix(";"))
     packages = {}
-    for category in sorted(set.union(*GROUPS.values())):
+    for category in sorted(ASSET_GROUPS):
         for path in sorted((ROOT / "assets" / category).iterdir()):
             if not path.is_file():
                 continue
             key = "../" + path.relative_to(ROOT).as_posix()
-            mime = mimetypes.guess_type(path.name)[0]
-            if mime in ("image/png", "video/mp4", "font/otf"):
+            mime = "font/otf" if path.suffix.lower() == ".otf" else mimetypes.guess_type(path.name)[0]
+            if category == "goods" and path.suffix.lower() in COVER_MIME_TYPES:
+                packages[key] = data_url(path, COVER_MIME_TYPES[path.suffix.lower()])
+            elif mime in ("image/png", "video/mp4", "font/otf"):
                 packages[key] = data_url(encoded_video if mime == "video/mp4" else path, mime)
+    for books in catalog.values():
+        for book in books:
+            cover = book.get("cover")
+            if cover:
+                image = Path(cover)
+                mime = COVER_MIME_TYPES.get(image.suffix.lower())
+                if image.parent != Path("../assets/books") or mime is None:
+                    raise ValueError(f"Invalid book cover asset: {cover}")
+                packages[cover] = data_url(ROOT / "assets" / "books" / image.name, mime)
     font_css = (ROOT / "preview" / "pretendard-gov.css").read_text(encoding="utf-8")
     font_css = re.sub(
         r'url\("(\.\./assets/fonts/[^"]+\.woff)"\)',
         lambda match: f'url("{data_url(ROOT / match[1][3:], "font/woff")}")',
         font_css,
     )
-    bundle = {
-        "fontCss": font_css,
-        "pages": {name: read_page(name, packages) for name in PAGES},
-        "groups": {name: sorted(groups) for name, groups in GROUPS.items()},
-        "assets": {key: value for key, value in packages.items() if not value.startswith("data:font/")},
-    }
-    payload = json.dumps(bundle, ensure_ascii=False, separators=(",", ":")).replace("<", "\\u003c")
-    output.write_text(SHELL.replace("__PAYLOAD__", payload), encoding="utf-8")
+    font_link = '<link rel="stylesheet" href="pretendard-gov.css">'
+    media_files = {url: data for url, data in packages.items() if not data.startswith("data:font/")}
+    payload = json.dumps(media_files, ensure_ascii=False, separators=(",", ":")).replace("<", "\\u003c")
+    landing = read_page("mood-draft", packages).replace(font_link, f"<style>\n{font_css}</style>", 1)
+    catalog_json = json.dumps(catalog, ensure_ascii=False).replace("<", "\\u003c")
+    landing = landing.replace('<script src="book-catalog.js"></script>', f"<script>const BOOK_CATALOG = {catalog_json};</script>", 1)
+    landing = landing.replace("</head>", MEDIA_BOOT.replace("__PAYLOAD__", payload) + "</head>", 1)
+    output.write_text(landing, encoding="utf-8")
+
+    style_board = read_page("style-board", packages).replace(font_link, f"<style>\n{font_css}</style>", 1)
+    style_board_output.write_text(style_board, encoding="utf-8")
 
 
 if __name__ == "__main__":
     parser = argparse.ArgumentParser()
     parser.add_argument("--output", type=Path, default=ROOT / "preview" / "GALPI-Chrome.html")
+    parser.add_argument("--style-board-output", type=Path)
     parser.add_argument("--encoded-video", type=Path, help="Reuse a previously optimized copy.")
     args = parser.parse_args()
+    style_board_output = args.style_board_output or args.output.with_name("GALPI-Style-Board.html")
+    if args.output.resolve() == style_board_output.resolve():
+        parser.error("The landing page and style board need separate output paths.")
     if args.encoded_video:
-        build(args.output, args.encoded_video)
+        build(args.output, style_board_output, args.encoded_video)
     else:
         with tempfile.TemporaryDirectory() as directory:
             video = Path(directory) / "ad.mp4"
             optimize_video(ROOT / "assets" / "video" / "갈피광고.mp4", video)
-            build(args.output, video)
+            build(args.output, style_board_output, video)

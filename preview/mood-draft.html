@@ -1,6 +1,11 @@
 <!doctype html>
 <html lang="ko" class="hero-locked">
 <head>
+<script>
+// A fresh load starts the hero intro, even if a section link was used.
+history.scrollRestoration = 'manual';
+if (location.hash) history.replaceState(history.state,'',location.href.split('#')[0]);
+</script>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <link rel="icon" href="data:,">
@@ -16,12 +21,26 @@
  font-display: swap;
 }
 a{text-underline-offset:.32em}
-:root{--site-header-height:72px;--object-hover-scale:1.12;--object-hover-transition:180ms ease-out;--object-hover-shadow:drop-shadow(0 7px 9px #284e4b66)}
+:root{
+ --paper:#FAF8F3;
+ --ink:#242220;
+ --accent:#A64B38;
+ --on-accent:var(--paper);
+ --headline:700 clamp(36px,6.4vw,72px) / 1.15 var(--sans);
+ --card-title:600 clamp(18px,2vw,24px) / 1.4 var(--sans);
+ --space-1:8px;--space-2:16px;--space-3:24px;--space-4:32px;
+ --section-padding:clamp(48px,6vw,80px);
+ --site-header-height:72px;
+--object-hover-scale:1.12;--object-hover-transition:180ms ease-out;--object-hover-shadow:drop-shadow(0 7px 9px color-mix(in srgb,var(--ink) 40%,transparent))}
+@media(min-width:1200px){:root{--content-width:1400px}}
 .site-header{position:fixed;inset:0 0 auto;z-index:20;color:var(--ink);pointer-events:none;transition:color 350ms ease}
-.site-header::before{content:"";position:absolute;inset:0;background:#000;opacity:0;transition:opacity 350ms ease}
-.site-header.is-solid{color:#f8f6f0}
+.site-header::before{content:"";position:absolute;inset:0;background:var(--header-fill,var(--paper));opacity:0;transition:opacity 350ms ease}
+.site-header.is-solid[data-backdrop="dark"]{
+ color:var(--paper);--header-fill:var(--ink);--focus:var(--paper);
+ --text-action-hover-border:var(--paper);
+}
 .site-header.is-solid::before{opacity:1}
-.site-header .wrap,footer .wrap{display:flex;align-items:center;justify-content:space-between;gap:1rem;min-height:72px}
+.site-header .wrap,footer .wrap{display:flex;align-items:center;justify-content:space-between;gap:var(--space-2);min-height:72px}
 .site-header .wrap{position:relative;min-height:var(--site-header-height)}
 .site-header .brand{pointer-events:auto}
 .site-header:not(.logo-ready) .brand{opacity:0;pointer-events:none}
@@ -32,30 +51,57 @@ a{text-underline-offset:.32em}
 .brand-mark{display:block;width:77px;aspect-ratio:1459/525;background:currentColor;mask:var(--galpi-logo) center/contain no-repeat}
 .app-download{position:relative;flex:none;margin-inline-start:auto;pointer-events:auto}
 .site-header:not(.logo-ready) .app-download{visibility:hidden}
-.download-toggle{display:flex;align-items:center;gap:8px;height:38px;padding:0 18px;border:1px solid currentColor;border-radius:var(--button-radius);background:transparent;font:var(--button);white-space:nowrap}
-.download-toggle:focus-visible,.download-option:focus-visible{outline-color:currentColor}
+.text-action{
+ position:relative;
+ display:inline-flex;align-items:center;justify-content:center;min-height:48px;
+ padding:0 var(--space-3);border:0;border-radius:var(--control-radius);
+ background:transparent;color:inherit;font:600 16px / 1.4 var(--sans);
+ text-align:center;text-decoration:none;word-break:keep-all;
+ transition:background-color 250ms ease-in-out,color 250ms ease-in-out;
+}
+.text-action::before{
+ content:"";position:absolute;inset:0;border:1px solid var(--text-action-border,currentColor);
+ border-radius:inherit;pointer-events:none;transition:border-color 250ms ease-in-out;
+}
+.text-action:disabled{opacity:.92}
+.text-action:focus-visible{
+ background:var(--accent);color:var(--on-accent);
+ --text-action-border:var(--text-action-hover-border,var(--accent));
+}
+@media(hover:hover) and (pointer:fine){
+ .text-action:hover:not(:disabled){
+  background:var(--accent);color:var(--on-accent);
+  --text-action-border:var(--text-action-hover-border,var(--accent));
+ }
+}
+@media(prefers-reduced-motion:reduce){.text-action,.text-action::before{transition:none}}
+.download-toggle{gap:var(--space-1);white-space:nowrap}
+.download-option:focus-visible{outline-color:currentColor}
 .download-toggle svg{width:12px;height:12px;transition:transform 200ms ease-out}
 .download-toggle[aria-expanded="true"] svg{transform:rotate(180deg)}
-.download-panel{position:absolute;z-index:1;top:calc(100% + 8px);right:0;width:210px;max-width:calc(100vw - 2 * var(--gutter));display:grid;gap:2px;padding:6px;border:1px solid color-mix(in srgb,currentColor 28%,transparent);border-radius:12px;background:var(--paper);box-shadow:0 8px 24px #0002;opacity:0;transform:translateY(-6px);visibility:hidden;pointer-events:none;transition:opacity 200ms ease-out,transform 200ms ease-out,visibility 0s linear 200ms}
-.site-header.is-solid .download-panel{background:#171717}
+.download-panel{position:absolute;z-index:1;top:calc(100% + var(--space-1));right:0;width:210px;max-width:calc(100vw - 2 * var(--gutter));display:grid;gap:2px;padding:var(--space-1);border:1px solid color-mix(in srgb,currentColor 28%,transparent);border-radius:12px;background:var(--paper);box-shadow:0 8px 24px color-mix(in srgb,var(--ink) 13%,transparent);opacity:0;transform:translateY(-6px);visibility:hidden;pointer-events:none;transition:opacity 200ms ease-out,transform 200ms ease-out,visibility 0s linear 200ms}
+.site-header.is-solid .download-panel{color:var(--ink)}
 .download-panel.is-open{opacity:1;transform:translateY(0);visibility:visible;pointer-events:auto;transition-delay:0s}
 .download-option{display:grid;grid-template-columns:18px 1fr 14px;align-items:center;gap:10px;min-height:42px;padding:0 9px;border-radius:6px;font:var(--button);text-decoration:none}
 .download-option[aria-disabled="true"]{cursor:default}
 .download-option svg{width:100%;height:auto}
-.download-option[href]:hover{background:color-mix(in srgb,currentColor 9%,transparent)}
+.download-option[href]:hover{text-decoration:underline}
 body:has(.app-download:hover) .fishing-pointer{visibility:hidden}
 @media(prefers-reduced-motion:reduce){.download-toggle svg,.download-panel{transition:none}}
 @media(prefers-reduced-motion:reduce){.site-header,.site-header::before{transition:none}}
 .section-index{
  --folder-height:58px;--index-top:calc(var(--site-header-height) + 36px);
  --folder-width:clamp(90px,13vw,104px);--index-gutter:clamp(24px,4vw,40px);
- --index-border:color-mix(in srgb,var(--ink) 30%,transparent);
+ --folder-fill:var(--ink);--folder-text:var(--paper);
+ --index-border:color-mix(in srgb,var(--folder-text) 40%,transparent);
+ --focus:var(--folder-text);
  --front-open:rotateX(-19deg);
  --paper-overlap:19px;
  position:fixed;z-index:19;inset:0 0 0 auto;
  width:calc(var(--folder-width) + var(--index-gutter) + 16px);overflow:clip;
- color:var(--ink);pointer-events:none;transition:visibility 0s linear 200ms;
+ color:var(--folder-text);pointer-events:none;transition:visibility 0s linear 200ms;
 }
+.section-index[data-backdrop="dark"]{--folder-fill:var(--paper);--folder-text:var(--ink)}
 body:has(.download-panel.is-open) .section-index{visibility:hidden;transition-delay:0s}
 .index-tray{position:absolute;top:var(--index-top);right:var(--index-gutter);width:var(--folder-width);height:var(--folder-height);translate:calc(70% + var(--index-gutter)) 0}
 .index-tray.is-pulled{translate:0 0}
@@ -64,16 +110,18 @@ body:has(.download-panel.is-open) .section-index{visibility:hidden;transition-de
  padding:0;border:0;background:transparent;pointer-events:auto;
 }
 .index-tray.is-pulled .index-toggle{width:100%}
+.index-toggle:focus-visible{outline-color:var(--folder-fill)}
 .index-shell{position:absolute;inset:0;transform-origin:left center}
 .section-index[data-state="stowed"] .index-shell{transition:scale var(--object-hover-transition)}
 .index-back{
  position:absolute;inset:0;
- background:color-mix(in srgb,var(--surface) 84%,var(--ink));
+ background:var(--folder-fill);box-shadow:inset 0 0 0 1px var(--index-border);
  clip-path:polygon(0 4%,3% 0,34% 0,39% 5%,46% 19%,98% 19%,100% 23%,100% 100%,0 100%);
 }
 .index-front{
  position:absolute;z-index:2;inset:21% 0 0;
- background:color-mix(in srgb,var(--surface) 88%,var(--paper));
+ background:var(--folder-fill);
+ border:1px solid var(--index-border);
  clip-path:polygon(0 6%,2% 2%,97% 0,100% 5%,100% 96%,98% 100%,2% 100%,0 96%);
  transform-origin:50% 100%;
 }
@@ -94,7 +142,8 @@ body:has(.download-panel.is-open) .section-index{visibility:hidden;transition-de
 }
 .index-paper{
  width:calc(100% - 14px);margin-inline:auto;overflow:hidden;padding-block-start:calc(var(--paper-overlap) - .5px);
- border-radius:0 0 2px 2px;background:var(--paper);box-shadow:0 5px 5px -5px #0003;
+ border-radius:0 0 2px 2px;background:var(--folder-fill);
+ box-shadow:inset 0 0 0 1px var(--index-border),0 5px 5px -5px color-mix(in srgb,var(--ink) 20%,transparent);
  translate:0 calc(-100% - 12px);
 }
 .index-paper.is-emerged{translate:0 0}
@@ -104,18 +153,19 @@ body:has(.download-panel.is-open) .section-index{visibility:hidden;transition-de
 .index-fold.is-flat{grid-template-rows:1fr}
 .index-crease{min-height:0;overflow:hidden;transform-origin:top;transform:rotateX(var(--fold-angle))}
 .index-fold.is-flat .index-crease{transform:none}
-.index-fold + .index-fold .index-item{border-block-start:1px dashed var(--index-border);background-image:linear-gradient(color-mix(in srgb,var(--ink) 7%,transparent),transparent 7px)}
+.index-fold + .index-fold .index-item{border-block-start:1px dashed var(--index-border)}
 .index-item{
- display:grid;place-content:center;gap:2px;width:100%;height:clamp(24px,calc((100dvh - var(--index-top) - var(--folder-height) - 20px)/4),58px);
+ display:grid;place-content:center;gap:2px;width:100%;height:clamp(24px,calc((100dvh - var(--index-top) - var(--folder-height) - 20px)/5),58px);
  padding:0 4px;border:0;background:transparent;font:var(--button);letter-spacing:.07em;text-align:center;
- color:transparent;transition:background-color 180ms ease-out;
+ color:transparent;
 }
-.section-index[data-state="open"] .index-item{color:var(--ink);transition:background-color 180ms ease-out,color 140ms ease-out}
-.index-item span{font-size:10px;font-weight:500;line-height:1}
-.index-item:hover,.index-item:focus-visible{background:color-mix(in srgb,var(--surface) 38%,var(--paper))}
-.section-index[data-state="open"] .index-item[aria-current="location"]{box-shadow:inset 2px 0 var(--accent);background:color-mix(in srgb,var(--surface) 60%,var(--paper))}
+.section-index[data-state="open"] .index-item{color:var(--folder-text)}
+.index-item span{font:var(--caption);line-height:1}
+.index-item:hover,.index-item:focus-visible{text-decoration:underline}
+.section-index[data-state="open"] .index-item[aria-current="location"]{box-shadow:inset 2px 0 var(--accent);text-decoration:underline}
 .index-item:focus-visible{outline-offset:-3px}
-@media(prefers-reduced-motion:reduce){.section-index,.section-index[data-state="stowed"] .index-shell,.section-index[data-state="open"] .index-item{transition:none}}
+@media(max-height:360px){.index-item{display:flex;align-items:center;justify-content:center;gap:var(--space-1);letter-spacing:0}}
+@media(prefers-reduced-motion:reduce){.section-index,.section-index[data-state="stowed"] .index-shell{transition:none}}
 .hero{background:var(--paper);overflow:hidden;position:relative}
 .stage{height:100svh;height:100dvh;position:relative;isolation:isolate;overflow:hidden}
 .opening{position:absolute;inset:clamp(3.2rem,10vh,6.5rem) 1.25rem auto;text-align:center;z-index:2;pointer-events:none}
@@ -129,10 +179,10 @@ body:has(.download-panel.is-open) .section-index{visibility:hidden;transition-de
  .stage[data-intro] .float{pointer-events:none}
 }
 .hero-water{position:absolute;inset:0}
-.typing-cursor{position:absolute;left:var(--cursor-x);top:var(--cursor-y);width:1px;height:.78em;background:var(--accent);font:var(--headline);pointer-events:none;animation:typing-blink 760ms step-end infinite}
+.typing-cursor{position:absolute;left:var(--cursor-x);top:var(--cursor-y);width:1px;height:.78em;background:var(--ink);font:var(--headline);pointer-events:none;animation:typing-blink 760ms step-end infinite}
 @keyframes typing-blink{50%{opacity:0}}
 @media(prefers-reduced-motion:reduce){.typing-cursor{display:none}}
-h1,.closing h2{font:var(--headline);letter-spacing:-.055em}
+h1{font:var(--headline);letter-spacing:-.055em}
 #question{font-family:"HS Hwalgong Gulim",var(--serif);font-weight:700;letter-spacing:-.035em;line-height:1.38}
 .sea{position:absolute;inset:34% 0 0;z-index:0;pointer-events:none}
 .sea img{display:block;width:calc(100% + 2px);height:calc(100% + 12px);margin-left:-1px;max-width:none;object-fit:cover;mask-image:linear-gradient(transparent,#000 21%)}
@@ -207,28 +257,22 @@ button.float:focus-visible .float-paper{filter:var(--object-hover-shadow);animat
 }
 .brand-cursor{
  position:fixed;inset:0 auto auto 0;z-index:100;pointer-events:none;
- --cursor-surface:var(--surface);--cursor-accent:var(--accent);--cursor-quiet:var(--quiet);
+ --cursor-fill:var(--paper);--cursor-stroke:var(--ink);
 }
-.brand-cursor[data-tone="surface"]{--cursor-surface:color-mix(in srgb,var(--surface) 72%,var(--ink))}
-.brand-cursor[data-tone="dark"]{
- --cursor-surface:color-mix(in srgb,var(--surface) 78%,var(--paper));
- --cursor-accent:color-mix(in srgb,var(--accent) 50%,var(--paper));
- --cursor-quiet:color-mix(in srgb,var(--quiet) 26%,var(--paper));
-}
+.brand-cursor[data-tone="dark"]{--cursor-stroke:var(--paper)}
 .cursor-press{display:block;transform-origin:0 0}
 .cursor-glyph{position:absolute;overflow:visible;visibility:hidden;opacity:0;transform:scale(.96);transition:opacity 100ms ease-out,transform 130ms ease-out}
 .brand-cursor[data-mode="paper"] .cursor-paper,.brand-cursor[data-mode="pen"] .cursor-pen,.brand-cursor[data-mode="cork"] .cursor-cork{visibility:visible;opacity:1;transform:scale(1)}
 .brand-cursor[data-mode="pen"] .cursor-pen{transform:scale(1.04)}
-.cursor-paper{left:-2px;top:-1px;width:24px;height:36px;transform:none;transform-origin:2px 1px;filter:drop-shadow(0 1px 1px #27252229)}
+.cursor-paper{left:-2px;top:-1px;width:24px;height:36px;transform:none;transform-origin:2px 1px;filter:drop-shadow(0 1px 1px color-mix(in srgb,var(--ink) 16%,transparent))}
 .brand-cursor[data-mode="paper"] .cursor-paper{transform:none}
 .cursor-pen{
  --pen-scale:1.12;--pen-tip-x:calc(3px * var(--pen-scale));--pen-tip-y:calc(2px * var(--pen-scale));
  left:calc(0px - var(--pen-tip-x));top:calc(0px - var(--pen-tip-y));
  width:calc(17px * var(--pen-scale));height:calc(19px * var(--pen-scale));
- transform-origin:var(--pen-tip-x) var(--pen-tip-y);filter:drop-shadow(0 1px 2px #0000002e);
+ transform-origin:var(--pen-tip-x) var(--pen-tip-y);filter:drop-shadow(0 1px 2px color-mix(in srgb,var(--ink) 18%,transparent));
 }
-.cursor-cork{left:-14.5px;top:-39px;width:29px;height:40px;transform-origin:14.5px 39px;filter:drop-shadow(0 1px 2px #27252248)}
-.brand-cursor[data-tone="dark"] .cursor-cork{filter:drop-shadow(0 0 1px #f8eed5c0)}
+.cursor-cork{left:-14.5px;top:-39px;width:29px;height:40px;transform-origin:14.5px 39px;filter:drop-shadow(0 1px 2px color-mix(in srgb,var(--ink) 28%,transparent))}
 .cursor-cork-grip{transform-origin:14.5px 5px}
 .brand-cursor[data-mode="cork"] .cursor-cork-grip{animation:cursor-grip-in 150ms ease-out}
 .brand-cursor[data-mode="paper"] .cursor-down{animation:cursor-down 2.8s ease-in-out infinite}
@@ -245,16 +289,16 @@ button.float:focus-visible .float-paper{filter:var(--object-hover-shadow);animat
 .bottle-body{z-index:1}
 .parchment{position:absolute;left:50%;top:50%;width:min(238%,88vw);height:61%;translate:-50% -50%;filter:drop-shadow(0 7px 10px #51351c32)}
 .parchment-sheet{position:absolute;inset:0;border-radius:3% 4% 4% 3%;background:radial-gradient(ellipse at 44% 42%,#f9e8c9,#dfbe92);box-shadow:inset 0 0 14px #9a6a3b38;clip-path:inset(0 50%)}
-.bloom{position:absolute;inset:0;z-index:1;pointer-events:none;clip-path:circle(0 at 50% 48%);transition:none}
+.bloom{position:absolute;inset:0;z-index:1;pointer-events:none;background:var(--ink);opacity:0;clip-path:circle(0 at 50% 48%);transition:none}
 .shelf{position:absolute;inset:0;z-index:4;pointer-events:none}
-.cover{position:absolute;left:50%;top:48%;width:clamp(104px,14vw,175px);aspect-ratio:2/3;display:block;border:0;border-radius:var(--control-radius);background:transparent;transform:var(--book-layout,translate(-50%,-50%));z-index:var(--book-order,0);visibility:hidden}
+.cover{position:absolute;left:50%;top:var(--book-center,48%);width:var(--book-width,104px);aspect-ratio:2/3;display:block;border:0;border-radius:var(--control-radius);background:transparent;transform:var(--book-layout,translate(-50%,-50%));z-index:var(--book-order,0);visibility:hidden}
 .shelf.is-interactive .cover{transition:transform 560ms cubic-bezier(.2,.75,.25,1),opacity 420ms ease-out}
 .shelf.has-selection .cover.is-selected{transform:var(--book-selected);z-index:5}
 .cover.is-selected{z-index:5}
 .shelf.is-shifted .cover:not(.is-selected){transform:var(--book-away);opacity:.08}
 .cover-float,.cover-visual{display:block;width:100%;height:100%;border-radius:inherit}
 .cover-visual{
- background:var(--quiet);box-shadow:0 16px 32px #342b2429;outline:1px solid transparent;outline-offset:2px;
+ background:var(--ink);box-shadow:0 16px 32px color-mix(in srgb,var(--ink) 16%,transparent);outline:1px solid transparent;outline-offset:2px;
  transition:transform 180ms ease-out,box-shadow 180ms ease-out,outline-color 180ms ease-out;
 }
 .shelf.is-interactive .cover-float{animation:book-drift var(--book-period) ease-in-out var(--book-delay) infinite paused}
@@ -262,7 +306,7 @@ button.float:focus-visible .float-paper{filter:var(--object-hover-shadow);animat
 @media(hover:hover) and (pointer:fine){
  .stage[data-phase="collection"] .cover:hover .cover-float{animation-play-state:paused}
  .stage[data-phase="collection"] .cover:hover .cover-visual{
-  transform:translateY(-4px) scale(1.025);box-shadow:0 19px 38px #342b2440;outline-color:var(--ink);
+  transform:translateY(-4px) scale(1.025);box-shadow:0 19px 38px color-mix(in srgb,var(--ink) 25%,transparent);outline-color:var(--ink);
  }
 }
 .cover:focus-visible{outline:none}
@@ -271,23 +315,43 @@ button.float:focus-visible .float-paper{filter:var(--object-hover-shadow);animat
  0%,100%{transform:translateY(calc(-1 * var(--book-bob)))}
  50%{transform:translateY(var(--book-bob))}
 }
-.ending{position:absolute;z-index:5;left:1rem;right:1rem;bottom:max(.5rem,var(--ending-inset,2rem));text-align:center}
-.ending p{margin:8px auto 12px}
-.actions{display:flex;justify-content:center;gap:.65rem 1rem;flex-wrap:wrap}
-.status{position:absolute;width:1px;height:1px;padding:0;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
-section.follow{padding:clamp(40px,6vw,80px) 0;background:var(--paper)}
-section.follow.app{background:var(--surface)}
-section.follow.film,section.follow.closing,footer{
- background:var(--quiet);color:var(--paper);--focus:var(--paper)
+.ending{
+ position:absolute;z-index:5;inset-inline:0;bottom:calc(clamp(16px,4dvh,48px) + var(--ending-lift,0px));
+ display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:end;gap:var(--space-2);text-align:left;
 }
-footer .wrap{justify-content:flex-end}
-.film .wrap{width:min(960px,calc(100% - 2 * var(--gutter)));text-align:center}
-.film video{display:block;width:100%;aspect-ratio:16/9;background:#252626;margin-top:clamp(16px,3vw,28px);border-radius:var(--control-radius)}
-.app .wrap{text-align:center}
-.goods img{display:block;width:100%;height:auto;margin-top:24px;border-radius:var(--control-radius)}
-.closing{display:grid;place-items:center;text-align:center}
+.stage:is([data-phase="book"],[data-phase="spread"],[data-phase^="detail"]) .ending[hidden]{
+ display:grid!important;visibility:hidden;
+}
+.ending p{margin-block-start:var(--space-1)}
+.actions{display:flex;justify-content:flex-end;gap:var(--space-2);flex-wrap:wrap}
+@media(max-width:720px){
+ .ending{grid-template-columns:1fr}
+ .actions{justify-content:flex-start}
+}
+.status{position:absolute;width:1px;height:1px;padding:0;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+section.follow{padding-block:var(--section-padding);background:var(--paper)}
+section.follow.film,section.follow.closing,footer{
+ background:var(--ink);color:var(--paper);--focus:var(--paper)
+}
+.section-heading{
+ font:600 clamp(36px,5.5vw,88px) / 1.06 var(--sans);
+ letter-spacing:-.055em;word-break:keep-all;
+}
+.section-heading span,.closing h2 > span{display:block}
+.brand-accent{color:var(--accent)}
+.film .wrap,.app .wrap,.goods .wrap{display:grid;align-items:center;gap:clamp(24px,4vw,64px)}
+.film .wrap{grid-template-columns:minmax(0,1fr) minmax(0,3fr)}
+.film video{
+ display:block;width:100%;aspect-ratio:16/9;object-fit:contain;
+ background:var(--ink);border-radius:var(--control-radius);
+}
+.closing{display:grid;place-items:center}
 section.follow.closing{padding-block:clamp(64px,10vw,128px) clamp(48px,7vw,96px)}
-.closing p{margin-top:.7rem}
+.closing h2{
+ font:700 clamp(54px,min(16.5vw,27dvh),240px) / .98 var(--sans);
+ letter-spacing:-.065em;
+}
+.closing h2 > span:last-child{text-align:right}
 @media(max-width:620px){
  :root{--site-header-height:62px}.brand-mark{width:61px}
  .opening{inset:3rem 1rem auto}
@@ -297,37 +361,107 @@ section.follow.closing{padding-block:clamp(64px,10vw,128px) clamp(48px,7vw,96px)
 @media(prefers-reduced-motion:reduce){.float-paper{animation:none;transform:rotate(var(--tilt))}}
 
 .cover{pointer-events:none;padding:0}
-.cover img{display:block;width:100%;height:100%;object-fit:cover;border-radius:inherit}
+.cover img{display:block;width:100%;height:100%;object-fit:contain;border-radius:inherit}
+.cover-label{
+ display:grid;align-content:center;gap:var(--space-1);width:100%;height:100%;
+ padding:8%;background:var(--paper);color:var(--ink);border:1px solid var(--line);
+ border-radius:inherit;font:var(--caption);text-align:left;overflow-wrap:anywhere;word-break:keep-all;
+}
+.cover-label strong{font-size:clamp(10px,1.5vw,22px);line-height:1.25;font-weight:700}
+@media(max-width:520px){
+ .cover-label{font-size:10px;line-height:1.3;gap:4px}
+ .cover-label strong{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:3;overflow:hidden}
+ .cover-label span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+}
 .stage[data-phase="collection"] .cover{pointer-events:auto}
 .book-detail{position:absolute;z-index:5;left:var(--detail-left);top:var(--detail-y);width:var(--detail-width);max-height:calc(100% - var(--site-header-height) - 20px);overflow:auto;padding:4px;text-align:left;opacity:0;transform:translate(12px,-50%);transition:opacity 240ms ease-out,transform 320ms ease-out}
 .book-detail.is-visible{opacity:1;transform:translate(0,-50%);transition-delay:140ms}
 .book-detail h2{font:var(--section-title);overflow-wrap:anywhere;word-break:keep-all}
-.book-detail p,.book-detail button{margin-top:12px}.book-detail p{max-width:40em;word-break:keep-all;overflow-wrap:anywhere}
-.follow .action{margin-top:.8rem}
-@media(max-width:620px){
- .cover{top:42%}.ending p{margin:.2rem auto}
- .ending .actions{gap:.36rem}
- .book-detail h2{font:var(--card-title)}
-}
+.book-detail h2:focus{outline:none}
+.book-detail h2:focus-visible{text-decoration:underline;text-underline-offset:.24em}
+.book-detail p{margin-block-start:var(--space-1)}
+.book-detail p{max-width:40em;word-break:keep-all;overflow-wrap:anywhere}
+.book-detail .book-context,.book-detail .book-meta,.book-detail .book-keywords{font:var(--caption)}
+.book-detail .book-context{margin:0}
+.book-detail header h2,.book-detail h3{margin-block-start:var(--space-1)}
+.book-detail h3{font:var(--button)}
+.book-detail .book-reason{margin-block-start:var(--space-2)}
+.book-detail .book-reason h3{color:var(--accent)}
+.book-detail-actions{display:flex;flex-wrap:wrap;gap:var(--space-2);margin-block-start:var(--space-2)}
+.book-detail-actions .text-action{max-width:100%;overflow-wrap:anywhere;word-break:normal}
 @media(prefers-reduced-motion:reduce){.shelf.is-interactive .cover,.cover-visual,.book-detail,.book-detail.is-visible{transition:none}.shelf.is-interactive .cover-float{animation:none}.stage[data-phase="collection"] .cover:hover .cover-visual{transform:none}}
- 
-.book-detail .action{border-radius:var(--control-radius)}
-.app-demo{max-width:760px;margin:clamp(20px,3vw,32px) auto 0}
-.app-stage{display:grid;justify-items:center;gap:12px}
-.app-scene-title{font:var(--card-title);text-align:center}
-.app-device{position:relative;z-index:1;width:clamp(142px,24vw,180px);aspect-ratio:1312 / 2656}
+
+.app .wrap{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}
+.app-device{
+ position:relative;z-index:1;justify-self:center;
+ width:min(100%,360px,42svh);aspect-ratio:1312 / 2656;
+}
 .app-frame{width:100%;height:auto;display:block}
-.app-window{position:absolute;inset:4.7% 5.3%;overflow:hidden;border-radius:9% / 5%}
-.app-window img{display:block;width:100%;height:100%;object-fit:contain;background:#faf8f3;animation:scene-in .36s ease-out both}
+.app-frame-reward{position:absolute;inset:0;visibility:hidden}
+#app:has([data-reward-frame][aria-pressed="true"]) .app-device{--app-screen-fill:#A3A19E}
+#app:has([data-reward-frame][aria-pressed="true"]) .app-frame-base{visibility:hidden}
+#app:has([data-reward-frame][aria-pressed="true"]) .app-frame-reward{visibility:visible}
+.app-window{
+ position:absolute;inset:6.7% 5.35% 4.6% 5.65%;overflow:hidden;
+ border-radius:4.5% 4.5% 9% 9% / 2.5% 2.5% 4% 4%;background:var(--app-screen-fill,var(--paper));
+}
+.app-window img{display:block;width:100%;height:100%;object-fit:contain;animation:scene-in .36s ease-out both}
 @keyframes scene-in{from{transform:translateX(var(--entry));opacity:.35}}
-.app-reward{position:absolute;width:87%;top:32%;left:6.5%;box-shadow:0 8px 22px #33261e55}
-.app-controls{position:relative;display:flex;justify-content:center;align-items:center;flex-wrap:wrap;gap:8px;margin-top:20px}
-.goods-mockup{margin-top:clamp(16px,3vw,28px)}
-.goods-scene{position:relative}
-.goods-scene img{display:block;width:100%;height:auto;margin:0;border-radius:var(--control-radius)}
-.goods-pin{position:absolute;left:var(--x);top:var(--y);translate:-50% -50%;padding:0;width:44px;background:var(--paper)}
-.goods-pin:hover:not([aria-pressed="true"]){background:var(--surface)}
-.goods-mockup figcaption:not(:empty){margin-top:12px}
+.app .feature-index{display:grid;gap:0;margin:0;padding:0;list-style:none}
+.app .feature-index li+li{border-block-start:1px solid var(--line)}
+.app .feature-index button{
+ display:grid;grid-template-columns:2ch minmax(0,1fr) 1em;align-items:center;gap:var(--space-2);
+ width:100%;min-height:clamp(72px,6.2vw,88px);padding:var(--space-1) 0;
+ border:0;background:none;color:var(--ink);font:600 clamp(32px,3.3vw,44px) / 1.15 var(--sans);
+ text-align:left;word-break:keep-all;letter-spacing:-.04em;
+}
+.app-feature-number{font:600 clamp(14px,1.4vw,18px) / 1.4 var(--sans);font-variant-numeric:tabular-nums;letter-spacing:0}
+.app-feature-arrow{visibility:hidden;font:var(--card-title);justify-self:end}
+.app .feature-index button[aria-pressed="true"]{color:var(--accent)}
+.app .feature-index button[aria-pressed="true"] .app-feature-arrow{visibility:visible}
+.app .feature-index button:hover .app-feature-name{text-decoration:underline;text-underline-offset:.22em}
+.goods .wrap{grid-template-columns:minmax(0,3fr) minmax(0,2fr)}
+.goods-slider{touch-action:pan-y}
+.goods-media{
+ position:relative;aspect-ratio:4 / 3;overflow:hidden;display:grid;place-items:center;
+ background:var(--paper);border:1px solid var(--line);border-radius:var(--control-radius);
+}
+.goods-media img{position:absolute;inset:0;width:100%;height:100%;object-fit:contain}
+.goods-media p{font:var(--caption)}
+.goods-kicker{font:var(--button);letter-spacing:.06em}
+.goods-copy h2{font:var(--headline);margin-block-start:var(--space-1)}
+.goods-tagline{font:var(--card-title);margin-block-start:var(--space-2)}
+.goods-description{margin-block-start:var(--space-1);min-block-size:3.3em;word-break:keep-all}
+.goods-controls{display:flex;align-items:center;gap:var(--space-2);margin-block-start:var(--space-3);font:var(--button)}
+.goods-controls button{
+ display:grid;place-items:center;width:48px;height:48px;padding:0;border:1px solid var(--ink);
+ border-radius:var(--control-radius);background:transparent;color:var(--ink);font:var(--card-title);
+}
+.goods-controls button:focus-visible{outline-color:var(--ink)}
+@media(hover:hover) and (pointer:fine){.goods-controls button:hover{border-color:var(--accent);color:var(--accent)}}
+.goods-count{min-width:6ch;text-align:center;font-variant-numeric:tabular-nums}
+@media(max-width:760px){
+ #top > .app{padding-block-start:max(var(--section-padding),calc(var(--site-header-height) + 16px))}
+ #top > .follow.film{min-height:0;padding:0;scroll-margin-top:var(--site-header-height)}
+ .film .wrap{display:block;width:100%}
+ .film .section-heading{display:none}
+ .film video{border-radius:0}
+ .app .wrap,.goods .wrap{grid-template-columns:minmax(0,1fr)}
+ .app-device{width:min(100%,265px)}
+ .app .feature-index{display:flex;gap:var(--space-1)}
+ .app .feature-index li+li{border:0}
+ .app .feature-index button{
+  grid-template-columns:1fr;place-items:center;gap:0;width:44px;min-height:44px;padding:0;
+ }
+ .app-feature-name{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+ .app .feature-index button .app-feature-arrow{display:none}
+ .app .app-selection{
+  position:static;width:auto;height:auto;overflow:visible;clip-path:none;white-space:normal;
+  margin-block-start:var(--space-1);font:var(--card-title);
+ }
+ #top > .follow.goods{min-height:0;padding-block:calc(var(--site-header-height) + 16px) var(--space-4)}
+ .goods-description{min-block-size:0}
+}
 @media(prefers-reduced-motion:reduce){.app-window img{animation:none}}
 
 html.hero-locked{overflow:hidden;overscroll-behavior:none}
@@ -335,10 +469,10 @@ html.hero-locked{overflow:hidden;overscroll-behavior:none}
 #top > .follow{min-height:100svh;min-height:100dvh;display:grid;align-items:center}
 .scroll-checkpoints{position:absolute;inset:0;pointer-events:none}
 .scroll-checkpoint{position:absolute;left:0;width:1px;height:1px}
-@media(prefers-reduced-motion:no-preference){
+@media(min-width:761px) and (prefers-reduced-motion:no-preference){
  html:not(.hero-locked){scroll-snap-type:y proximity}
  #top > section{position:sticky;top:var(--panel-top,0px);z-index:1}
- #top > section .wrap,#top > .hero .stage{opacity:var(--panel-content,1)}
+ #top > .follow > .wrap,#top > .hero .stage{opacity:var(--panel-content,1)}
  #top > .follow{opacity:var(--panel-enter,1)}
  .scroll-checkpoint{scroll-snap-align:start;scroll-snap-stop:always}
  footer{scroll-snap-align:end}
@@ -347,7 +481,6 @@ html.hero-locked{overflow:hidden;overscroll-behavior:none}
 @media(max-height:580px){
  .opening{inset-block-start:20px}
  .opening h1{font-size:clamp(28px,5vw,46px)}
- .cover{width:clamp(72px,22vh,130px);top:42%}
  .ending h2{font-size:clamp(18px,4vw,24px)}
 }
 </style>
@@ -357,7 +490,7 @@ html.hero-locked{overflow:hidden;overscroll-behavior:none}
  <div class="wrap">
   <a href="#hero" class="brand" aria-label="갈피 처음"><span class="brand-mark" aria-hidden="true"></span></a>
   <div class="app-download" id="app-download">
-   <button class="download-toggle" id="download-toggle" type="button" aria-expanded="false" aria-controls="download-panel">
+   <button class="text-action download-toggle" id="download-toggle" type="button" aria-expanded="false" aria-controls="download-panel">
     앱 다운로드
     <svg viewBox="0 0 12 12" fill="none" aria-hidden="true"><path d="m2.5 4.5 3.5 3.5 3.5-3.5" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/></svg>
    </button>
@@ -387,6 +520,7 @@ html.hero-locked{overflow:hidden;overscroll-behavior:none}
      <div class="index-fold"><div class="index-crease"><button class="index-item" type="button" data-section="film"><span>02</span> FILM</button></div></div>
      <div class="index-fold"><div class="index-crease"><button class="index-item" type="button" data-section="app"><span>03</span> APP</button></div></div>
      <div class="index-fold"><div class="index-crease"><button class="index-item" type="button" data-section="goods"><span>04</span> GOODS</button></div></div>
+     <div class="index-fold"><div class="index-crease"><button class="index-item" id="index-top-button" type="button"><span aria-hidden="true">↑</span> TOP</button></div></div>
     </div>
    </div>
    <div class="index-front" id="index-front" aria-hidden="true"></div>
@@ -407,94 +541,111 @@ html.hero-locked{overflow:hidden;overscroll-behavior:none}
    <p>지금 마음에 닿는 이야기를 골라보세요.</p>
   </div>
   <div class="shelf" id="shelf" aria-label="추천 책 표지" inert></div>
-  <div class="ending" id="ending" hidden>
-   <h2 id="result" tabindex="-1"></h2>
-   <p id="story-line"></p>
+  <div class="ending wrap" id="ending" hidden>
+   <div>
+    <h2 id="result" tabindex="-1"></h2>
+    <p id="story-line"></p>
+   </div>
    <div class="actions">
-    <button class="action" type="button" id="reset">다른 마음 고르기</button>
-    <a class="action primary" href="#film">브랜드 영상 보기</a>
+    <button class="text-action" type="button" id="reset">다른 마음 고르기</button>
+    <a class="text-action" href="#film">브랜드 영상 보기</a>
    </div>
   </div>
   <article class="book-detail" id="book-detail" aria-labelledby="detail-title" hidden inert>
-   <header><h2 id="detail-title" tabindex="-1"></h2></header>
+   <header>
+    <p class="book-context" id="detail-context"></p>
+    <h2 id="detail-title" tabindex="-1"></h2>
+    <p id="detail-author"></p>
+    <p class="book-meta" id="detail-meta"></p>
+   </header>
    <p id="detail-copy"></p>
-   <button class="action primary" id="detail-back" type="button">다른 책 살펴보기</button>
+   <section class="book-reason" aria-labelledby="detail-reason-title">
+    <h3 id="detail-reason-title">추천 이유</h3>
+    <p id="detail-reason"></p>
+   </section>
+   <p class="book-keywords" id="detail-keywords"></p>
+   <div class="book-detail-actions">
+    <button class="text-action" id="detail-back" type="button">다른 책 살펴보기</button>
+   </div>
   </article>
   <p class="status" id="status" role="status"></p>
  </div>
 </section>
 <section class="follow film" id="film"><div class="wrap">
- <h2>갈피, 짧아도 끝까지</h2>
+ <h2 class="section-heading"><span>갈피,</span> <span>짧아도</span> <span>끝까지.</span></h2>
  <video controls playsinline preload="metadata" id="film-player" data-media="../assets/video/갈피광고.mp4" aria-label="갈피 브랜드 광고"></video>
 </div></section>
 <section class="follow app" id="app"><div class="wrap">
- <h2>이야기가 일상으로 이어지는 곳</h2>
- <div class="app-demo">
-  <div class="app-stage">
-   <p class="app-scene-title" id="app-scene-title" aria-hidden="true">장소 탐색</p>
-   <figure class="app-device">
-    <img class="app-frame" data-media="../assets/app/스마트폰 프레임.png" alt="">
-    <div class="app-window" id="app-window"><img data-media="../assets/app/장소 탐색.png" alt="장소 탐색 화면"></div>
-    <img class="app-reward" id="app-reward" data-media="../assets/app/팝업.png" alt="완독 뒤 표시되는 리워드 팝업" hidden>
-   </figure>
-  </div>
-  <div class="app-controls">
-   <button type="button" class="action" id="app-prev" disabled>이전 화면</button>
-   <p class="status" id="app-status" role="status"></p>
-   <button type="button" class="action primary" id="app-next">다음 화면</button>
-  </div>
+ <div>
+  <ol class="feature-index">
+   <li><button type="button" data-app-screen="screen-places.png" aria-pressed="true" aria-controls="app-device"><span class="app-feature-number" aria-hidden="true">01</span> <span class="app-feature-name">장소 탐색</span> <span class="app-feature-arrow" aria-hidden="true">→</span></button></li>
+   <li><button type="button" data-app-screen="screen-library.png" aria-pressed="false" aria-controls="app-device"><span class="app-feature-number" aria-hidden="true">02</span> <span class="app-feature-name">나의 이야기 보관함</span> <span class="app-feature-arrow" aria-hidden="true">→</span></button></li>
+   <li><button type="button" data-app-screen="screen-mood.png" aria-pressed="false" aria-controls="app-device"><span class="app-feature-number" aria-hidden="true">03</span> <span class="app-feature-name">감정 선택</span> <span class="app-feature-arrow" aria-hidden="true">→</span></button></li>
+   <li><button type="button" data-app-screen="screen-finished.png" aria-pressed="false" aria-controls="app-device"><span class="app-feature-number" aria-hidden="true">04</span> <span class="app-feature-name">완독</span> <span class="app-feature-arrow" aria-hidden="true">→</span></button></li>
+   <li><button type="button" data-app-screen="screen-reward.png" data-reward-frame aria-pressed="false" aria-controls="app-device"><span class="app-feature-number" aria-hidden="true">05</span> <span class="app-feature-name">리워드</span> <span class="app-feature-arrow" aria-hidden="true">→</span></button></li>
+  </ol>
+  <p class="status app-selection" id="app-status" role="status">장소 탐색</p>
  </div>
-</div></section>
-<section class="follow goods" id="goods"><div class="wrap">
- <h2>읽는 시간을 곁에 두는 물건들</h2>
- <figure class="goods-mockup">
-  <div class="goods-scene">
-   <img loading="lazy" data-media="../assets/goods/Asset 97@2x.png" alt="책, 독서대, 책갈피, 파우치, 머그가 놓인 갈피 굿즈 목업">
-   <button type="button" class="action goods-pin" data-hotspot="0" style="--x:70%;--y:32%" aria-label="책갈피" aria-pressed="false">1</button>
-   <button type="button" class="action goods-pin" data-hotspot="1" style="--x:74%;--y:69%" aria-label="머그" aria-pressed="false">2</button>
-   <button type="button" class="action goods-pin" data-hotspot="2" style="--x:32%;--y:67%" aria-label="독서대" aria-pressed="false">3</button>
-  </div>
-  <figcaption id="goods-status" role="status"></figcaption>
+ <figure class="app-device" id="app-device">
+  <img class="app-frame app-frame-base" data-media="../assets/app/스마트폰 프레임.png" alt="">
+  <img class="app-frame app-frame-reward" data-media="../assets/app/phone-frame-reward.png" alt="">
+  <div class="app-window" id="app-window"><img data-media="../assets/app/screen-places.png" alt="장소 탐색 화면"></div>
  </figure>
 </div></section>
+<section class="follow goods" id="goods" aria-label="갈피 굿즈">
+ <div class="wrap goods-slider" id="goods-slider" role="group" aria-label="제품 슬라이드" tabindex="0">
+  <figure class="goods-media" id="goods-media">
+   <img id="goods-product-image" alt="" hidden>
+   <p id="goods-image-placeholder">제품 이미지 준비 중</p>
+  </figure>
+  <div>
+   <div class="goods-copy" id="goods-copy" aria-live="polite" aria-atomic="true">
+    <p class="goods-kicker" id="goods-kicker"></p>
+    <h2 id="goods-name"></h2>
+    <p class="goods-tagline" id="goods-tagline"></p>
+    <p class="goods-description" id="goods-description"></p>
+   </div>
+   <div class="goods-controls">
+    <button id="goods-prev" type="button" aria-label="이전 제품">←</button>
+    <span class="goods-count" id="goods-count"></span>
+    <button id="goods-next" type="button" aria-label="다음 제품">→</button>
+   </div>
+  </div>
+ </div>
+</section>
 <section class="follow closing" id="typography"><div class="wrap">
- <h2>짧아도, 끝까지.</h2>
- <p id="closing-line">오늘의 마음이, 다음 페이지로 이어집니다.</p>
+ <h2><span>짧아도,</span> <span>끝까지<span class="brand-accent">.</span></span></h2>
 </div></section>
  <div class="scroll-checkpoints" aria-hidden="true"></div>
 </main>
-<footer><div class="wrap"><a href="#top">맨 위로</a></div></footer>
+<footer></footer>
 <div class="brand-cursor" id="brand-cursor" aria-hidden="true" hidden>
  <span class="cursor-press">
   <svg class="cursor-glyph cursor-paper" viewBox="0 0 24 36">
-   <path d="M2 1 19 3.6 22 9 5 6.9ZM5 13.4 22 15.5 19 22 2 19.8Z" fill="var(--cursor-surface)"/>
-   <path d="M5 6.9 22 9 19 15.1 2 13Z" fill="var(--cursor-accent)"/>
-   <path d="M2 13 19 15.1 22 15.5 5 13.4Z" fill="var(--cursor-surface)"/>
+   <path d="M2 1 19 3.6 22 9 5 6.9ZM5 13.4 22 15.5 19 22 2 19.8Z" fill="var(--cursor-fill)"/>
+   <path d="M5 6.9 22 9 19 15.1 2 13Z" fill="var(--cursor-fill)"/>
+   <path d="M2 13 19 15.1 22 15.5 5 13.4Z" fill="var(--cursor-fill)"/>
+   <path d="M2 1 19 3.6 22 9 19 15.1 22 15.5 19 22 2 19.8 5 13.4 2 13 5 6.9Z" fill="none" stroke="var(--ink)"/>
    <g class="cursor-down" fill="none" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
-    <path d="m8.5 24.5 3.5 2.8 3.5-2.8" stroke="var(--cursor-quiet)"/>
-    <path d="m8.5 30.4 3.5 2.8 3.5-2.8" stroke="var(--cursor-accent)"/>
+    <path d="m8.5 24.5 3.5 2.8 3.5-2.8" stroke="var(--cursor-stroke)"/>
+    <path d="m8.5 30.4 3.5 2.8 3.5-2.8" stroke="var(--cursor-stroke)"/>
    </g>
   </svg>
   <svg class="cursor-glyph cursor-pen" viewBox="0 0 17 19">
-   <defs>
-    <linearGradient id="cursor-pen-tone" x1="0" x2="0" y1="0" y2="1">
-     <stop stop-color="color-mix(in srgb,var(--cursor-surface) 66%,var(--paper))"/>
-     <stop offset="1" stop-color="color-mix(in srgb,var(--cursor-surface) 76%,var(--cursor-quiet))"/>
-    </linearGradient>
-   </defs>
    <g transform="translate(3 2) rotate(-28) scale(1.12)">
-    <path d="M0 0 6.3 9.2 4.25 15.75h-8.5L-6.3 9.2Z" fill="#3F384C"/>
-    <path d="M0 2.1 4.65 9.35 3.1 14.3h-6.2l-1.55-4.95Z" fill="url(#cursor-pen-tone)"/>
-    <path d="M.12 3.3 0 8.7" stroke="var(--cursor-accent)" stroke-width=".9" stroke-linecap="round"/>
-    <circle cy="9.4" r="1.15" fill="var(--cursor-accent)"/>
+    <path d="M0 0 6.3 9.2 4.25 15.75h-8.5L-6.3 9.2Z" fill="var(--cursor-stroke)"/>
+    <path d="M0 2.1 4.65 9.35 3.1 14.3h-6.2l-1.55-4.95Z" fill="var(--cursor-fill)"/>
+    <path d="M.12 3.3 0 8.7" stroke="var(--ink)" stroke-width=".9" stroke-linecap="round"/>
+    <circle cy="9.4" r="1.15" fill="var(--ink)"/>
    </g>
   </svg>
   <svg class="cursor-glyph cursor-cork" viewBox="0 0 29 40" fill="none" stroke-linecap="round" stroke-linejoin="round">
-   <path d="M14.5 8v8c0 2 4.4 2 4.4 4s-8.8 2-8.8 4 8.8 2 8.8 4-8.8 2.2-8.8 4.2 4.4 2.4 4.4 6.8" stroke="#65584C" stroke-width="2"/>
-   <rect class="cursor-cork-grip" x="2" y="1" width="25" height="8" rx="4" fill="#B79A75"/>
+   <path d="M14.5 8v8c0 2 4.4 2 4.4 4s-8.8 2-8.8 4 8.8 2 8.8 4-8.8 2.2-8.8 4.2 4.4 2.4 4.4 6.8" stroke="var(--cursor-stroke)" stroke-width="2"/>
+   <rect class="cursor-cork-grip" x="2" y="1" width="25" height="8" rx="4" fill="var(--cursor-fill)" stroke="var(--ink)"/>
   </svg>
  </span>
 </div>
+<script src="book-catalog.js"></script>
 <script>
 const media = path => window.galpiMedia?.(path) ?? encodeURI(path);
 document.documentElement.style.setProperty('--galpi-logo','url("'+media('../assets/logo/Asset 96@2x.png')+'")');
@@ -503,12 +654,12 @@ for (const element of document.querySelectorAll('[data-media]')) {
 }
 
 const themes = [
- {name:'일·공부',icon:'lucide_briefcase-business.png',colors:["#F2F4F6", "#AABBCB", "#557492", "#263C50", "#1D2934"],onAccent:'#FFFFFF',line:'바쁜 하루에도, 마음이 머무를 한 페이지.',cover:41},
- {name:'관계',icon:'withicons_users-round.png',colors:["#FAF3F0", "#CCA49D", "#A15D52", "#603A3A", "#342524"],onAccent:'#FFFFFF',line:'마음과 마음 사이에 놓인 이야기.',cover:38},
- {name:'나 자신',icon:'hugeicons_user-round.png',colors:["#F5F2F8", "#B8ACC9", "#827096", "#493D5D", "#2D2638"],onAccent:'#000000',line:'가장 가까운 나를, 다시 만나는 시간.',cover:39},
- {name:'쉼',icon:'bi_leaf.png',colors:["#F3F5ED", "#A4B69A", "#6B8762", "#354B3B", "#252F26"],onAccent:'#000000',line:'잠시 멈추어도 좋은 순간.',cover:40},
- {name:'새로운 시작',icon:'lucide_flower-2.png',colors:["#FAF3E8", "#DDB687", "#BE8243", "#704727", "#39291C"],onAccent:'#000000',line:'아직 쓰이지 않은 다음 페이지.',cover:38},
- {name:'좋은 하루',icon:'akar-icons_sun.png',colors:["#FCF9EB", "#E4CD7D", "#C2A044", "#62532B", "#36301F"],onAccent:'#000000',line:'평범한 오늘이 특별해지는 순간.',cover:37}
+ {name:'일·공부',icon:'lucide_briefcase-business.png',line:'바쁜 하루에도, 마음이 머무를 한 페이지.'},
+ {name:'관계',icon:'withicons_users-round.png',line:'마음과 마음 사이에 놓인 이야기.'},
+ {name:'나 자신',icon:'hugeicons_user-round.png',line:'가장 가까운 나를, 다시 만나는 시간.'},
+ {name:'쉼',icon:'bi_leaf.png',line:'잠시 멈추어도 좋은 순간.'},
+ {name:'새로운 시작',icon:'lucide_flower-2.png',line:'아직 쓰이지 않은 다음 페이지.'},
+ {name:'좋은 하루',icon:'akar-icons_sun.png',line:'평범한 오늘이 특별해지는 순간.'}
 ];
 const positions = [
  {x:17,y:59.5,mx:28,my:48,tilt:-12,sway:3,bob:3,roll:2,period:7.3,delay:-1.1},
@@ -518,12 +669,13 @@ const positions = [
  {x:76,y:58.5,mx:29,my:79,tilt:16,sway:4.5,bob:3,roll:2,period:9.2,delay:-6.7},
  {x:87,y:77,mx:71,my:81.5,tilt:-15,sway:2.5,bob:4,roll:2.7,period:7,delay:-4.4}
 ];
-const tokens = ['--paper','--surface','--accent','--quiet','--ink'];
-const neutralLine = '오늘의 마음이, 다음 페이지로 이어집니다.';
 const reduced = matchMedia('(prefers-reduced-motion: reduce)');
 const get = id => document.getElementById(id);
 const stage = get('stage');
 const panels = [...document.querySelectorAll('#top > section')];
+const darkPanels = panels.map(panel=>panel.matches('.film,.closing'));
+const compactFilm = matchMedia('(max-width:760px)');
+const filmIndex = panels.indexOf(get('film'));
 const checkpoints = document.querySelector('.scroll-checkpoints');
 const gatedSections = [...panels.slice(1), document.querySelector('footer')];
 const sectionIndex = get('section-index');
@@ -538,6 +690,7 @@ const indexAnimations = new Set();
 let indexRun = 0;
 let indexClosePending = false;
 let currentIndex = 0;
+let folderSection = 0;
 let sectionStarts = [];
 let framePending = false;
 
@@ -552,6 +705,14 @@ function setHeroLocked(locked) {
 }
 
 const siteHeader = get('site-header');
+function restartGalpi() {
+ location.reload();
+}
+siteHeader.querySelector('.brand').addEventListener('click',event=>{
+ if (event.button !== 0 || event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;
+ event.preventDefault();
+ restartGalpi();
+});
 const appDownload = get('app-download');
 const downloadToggle = get('download-toggle');
 const downloadPanel = get('download-panel');
@@ -653,11 +814,22 @@ indexToggle.addEventListener('click',()=>{
  if (sectionIndex.dataset.state === 'stowed') void moveSectionIndex(true);
  else if (sectionIndex.dataset.state === 'open') closeSectionIndex();
 });
-indexItems.forEach((item,index)=>item.addEventListener('click',()=>{
+function scrollFromSectionIndex(top) {
  if (sectionIndex.dataset.state !== 'open') return;
  indexToggle.focus({preventScroll:true});
  closeSectionIndex();
- window.scrollTo({top:sectionStarts[indexTargets[index]],behavior:reduced.matches?'instant':'smooth'});
+ window.scrollTo({top,behavior:reduced.matches?'instant':'smooth'});
+}
+get('index-top-button').addEventListener('click',()=>scrollFromSectionIndex(0));
+indexItems.forEach((item,index)=>item.addEventListener('click',()=>{
+ if (sectionIndex.dataset.state !== 'open') return;
+ if (item.dataset.section === 'hero') {
+  restartGalpi();
+  return;
+ }
+ const target = indexTargets[index];
+ const offset = target === filmIndex && compactFilm.matches ? siteHeader.offsetHeight : 0;
+ scrollFromSectionIndex(Math.max(0,sectionStarts[target]-offset));
 }));
 document.addEventListener('click',event=>{
  if (!indexTray.contains(event.target)) {
@@ -675,7 +847,19 @@ function syncScrollPanels() {
  framePending=false;
  const position=window.scrollY;
  siteHeader.classList.toggle('is-solid',position >= sectionStarts[1]);
- const nextIndex = Math.max(0,indexTargets.findLastIndex(index=>position >= sectionStarts[index] - 1));
+ const headerSection = sectionStarts.findLastIndex(start=>start <= position + 1);
+ siteHeader.dataset.backdrop = darkPanels[headerSection] ? 'dark' : 'light';
+ // Sample the section behind the folder, with a small dead zone at its edges.
+ const folderPosition = position + indexTray.offsetTop + indexTray.offsetHeight / 2;
+ if (folderPosition < sectionStarts[folderSection] - 3 ||
+     folderPosition > (sectionStarts[folderSection + 1] ?? Infinity) + 3) {
+  folderSection = Math.max(0,sectionStarts.findLastIndex(start=>start <= folderPosition));
+  sectionIndex.dataset.backdrop = darkPanels[folderSection] ? 'dark' : 'light';
+ }
+ const nextIndex = Math.max(0,indexTargets.findLastIndex(index=>{
+  const offset = index === filmIndex && compactFilm.matches ? siteHeader.offsetHeight : 0;
+  return position >= sectionStarts[index] - offset - 1;
+ }));
  if (nextIndex !== currentIndex) {
   indexItems[currentIndex].removeAttribute('aria-current');
   indexItems[nextIndex].setAttribute('aria-current','location');
@@ -755,52 +939,54 @@ const bookAngles = [-1.8,-.6,.6,1.8];
 const bookDrift = [[1.25,4.7,-.4],[2,5.6,-2.1],[1.5,4.3,-1.3],[1.75,5.2,-3.2]];
 let activeCover = null;
 let selectedDrift = 'none';
-const titles = {
- 37:'표지 01', 38:'봄이 지나간 자리', 39:'달이 머문 골목',
- 40:'아무도 모르는 오후', 41:'작은 틈의 빛'
-};
-const descriptions = {
- 37:'맑은 하늘과 흰 꽃을 담은 표지.',
- 38:'봄꽃의 색과 계절이 지나가는 여운을 담은 표지.',
- 39:'달빛이 내려앉은 골목을 담은 표지.',
- 40:'조용한 창가에 내려앉은 오후의 빛을 담은 표지.',
- 41:'작은 꽃과 넓은 여백을 살린 표지.'
-};
 const detail = get('book-detail');
 const ease = 'cubic-bezier(.16, 1, .3, 1)';
-
-function applyTheme(theme) {
- for (const [index, token] of tokens.entries()) {
-  if (theme) document.documentElement.style.setProperty(token, theme.colors[index]);
-  else document.documentElement.style.removeProperty(token);
- }
- if (theme) document.documentElement.style.setProperty('--on-accent', theme.onAccent);
- else document.documentElement.style.removeProperty('--on-accent');
- get('closing-line').textContent = theme?.line ?? neutralLine;
-}
 
 function motion(node, frames, duration, easing = ease) {
  if (reduced.matches) return Promise.resolve();
  return node.animate(frames, {duration, easing, fill:'both'}).finished;
 }
 
-function makeCover(number) {
+function renderBookCover(visual,book) {
+ const showLabel = ()=>{
+  const label = document.createElement('span');
+  label.className = 'cover-label';
+  label.setAttribute('aria-hidden','true');
+  const title = document.createElement('strong');
+  const author = document.createElement('span');
+  title.textContent = book.title;
+  author.textContent = book.author;
+  label.append(title,author);
+  visual.replaceChildren(label);
+ };
+ if (!book.cover) {
+  showLabel();
+  return;
+ }
+ const image = new Image();
+ image.alt = '';
+ image.draggable = false;
+ image.addEventListener('load',()=>{
+  if (image.naturalWidth) visual.replaceChildren(image);
+  else showLabel();
+ },{once:true});
+ image.addEventListener('error',showLabel,{once:true});
+ image.src = media(book.cover);
+}
+
+function makeCover(book, theme) {
  const cover = document.createElement('button');
  cover.type = 'button';
  cover.className = 'cover';
- cover.setAttribute('aria-label', titles[number] + ' 정보 보기');
- const img = document.createElement('img');
- img.src = media('../assets/books/image ' + number + '.png');
- img.alt = '';
- img.draggable = false;
+ cover.setAttribute('aria-label', book.title + ' 정보 보기');
  const floating = document.createElement('span');
  floating.className = 'cover-float';
  const visual = document.createElement('span');
  visual.className = 'cover-visual';
- visual.append(img);
+ renderBookCover(visual,book);
  floating.append(visual);
  cover.append(floating);
- cover.addEventListener('click',()=>showBookDetail(cover,number));
+ cover.addEventListener('click',()=>showBookDetail(cover,book,theme));
  shelf.append(cover);
  return cover;
 }
@@ -811,23 +997,33 @@ function bookTransform(x,y,angle=0,scale=1) {
 
 function layoutBookGroup() {
  const covers = [...shelf.children];
- const widths = covers.map(cover=>cover.offsetWidth);
- const heights = covers.map(cover=>cover.offsetHeight);
- const halfWidths = bookAngles.map((angle,index)=>{
-  const radians = angle * Math.PI / 180;
-  return (widths[index]*Math.cos(radians)+heights[index]*Math.abs(Math.sin(radians)))/2;
- });
- const centers = [0];
- for (let index=1;index<covers.length;index++) {
-  centers.push(centers[index-1] + (widths[index-1]+widths[index])*.465);
- }
- const available = stage.clientWidth - 20 - halfWidths[0] - halfWidths.at(-1);
- const spacingScale = Math.max(0,Math.min(1,available/centers.at(-1)));
- const stepY = Math.max(8,Math.min(16,stage.clientHeight*.02));
- const midpoint = (centers.at(-1)*spacingScale + halfWidths.at(-1) - halfWidths[0])/2;
+ const rowWidth = ending.offsetWidth * .9;
+ const height = stage.clientHeight;
+ const top = siteHeader.offsetHeight + 12;
+ const previousLift = parseFloat(stage.style.getPropertyValue('--ending-lift')) || 0;
+ const bottom = ending.offsetTop + previousLift - Math.min(32, height * .035);
+ const stepY = Math.max(4,Math.min(18,height*.02));
+ const twoRows = matchMedia('(max-width:520px) and (min-height:620px)').matches;
+ const diagonalHeight = twoRows ? 12 : stepY * (recommendationCount - 1);
+ const rowGap = twoRows ? 16 : 0;
+ const naturalWidth = Math.max(156,Math.min(stage.clientWidth*.21,263));
+ const width = Math.max(28,Math.min(
+  naturalWidth,rowWidth/(twoRows ? 2.25 : 4.18),
+  (bottom-top-diagonalHeight-rowGap-16)/(twoRows ? 3 : 1.5)
+ ));
+ const centerY = (top+bottom)/2;
+ const horizontalTravel = Math.max(0,rowWidth-width*1.05);
+ const groupHeight = width*(twoRows ? 3 : 1.5)+diagonalHeight+rowGap;
+ const lift = Math.max(0,(bottom-top-groupHeight-16)/2);
+ stage.style.setProperty('--book-width',`${width}px`);
+ stage.style.setProperty('--book-center',`${centerY}px`);
+ stage.style.setProperty('--ending-lift',`${Math.round(lift)}px`);
  covers.forEach((cover,index)=>{
-  const x = centers[index]*spacingScale-midpoint;
-  const y = (index-(covers.length-1)/2)*stepY;
+  const progress = covers.length === 1 ? 0 : index/(covers.length-1)-.5;
+  const column = twoRows && covers.length > 1 ? index%2-.5 : progress;
+  const x = horizontalTravel*column;
+  const rowOffset = twoRows && covers.length > 1 ? (Math.floor(index/2)-.5)*(width*1.5+rowGap) : 0;
+  const y = diagonalHeight*progress+rowOffset;
   const [bob,period,delay] = bookDrift[index];
   cover.style.setProperty('--book-layout',bookTransform(x,y,bookAngles[index]));
   cover.style.setProperty('--book-away',bookTransform(-stage.clientWidth*.70 + x*.55,y-12,bookAngles[index]-8,.92));
@@ -842,27 +1038,29 @@ function layoutBookDetail(cover) {
  const width = stage.clientWidth;
  const height = stage.clientHeight;
  const headerHeight = siteHeader.offsetHeight;
- const scale = Math.min(1.12,Math.max(1,(height-headerHeight-24)/cover.offsetHeight));
- const coverWidth = cover.offsetWidth*scale;
- const gap = Math.max(12,Math.min(44,width*.048));
- const panelWidth = Math.min(310,width*.46,width-coverWidth-gap-24);
- const left = (width-coverWidth-gap-panelWidth)/2;
- const centerY = Math.max(height*.48,headerHeight+cover.offsetHeight*scale/2+10);
- cover.style.setProperty('--book-selected',bookTransform(left+coverWidth/2-cover.offsetLeft,centerY-cover.offsetTop,0,scale));
- detail.style.setProperty('--detail-left',`${left+coverWidth+gap}px`);
+ const contentWidth = ending.offsetWidth;
+ const contentLeft = (width-contentWidth)/2;
+ const gap = Math.max(16,Math.min(64,contentWidth*.045));
+ const leftColumn = (contentWidth-gap)*.44;
+ const panelWidth = contentWidth-leftColumn-gap;
+ // Target 175% of the previous detail cover, with room for both columns on small screens.
+ const previousWidth = height <= 580
+  ? Math.max(72,Math.min(height*.22,130))
+  : Math.max(104,Math.min(width*.14,175));
+ const coverWidth = Math.min(previousWidth*1.12*1.75,leftColumn,(height-headerHeight-40)/1.5);
+ const centerX = contentLeft+leftColumn/2;
+ const centerY = (height+headerHeight)/2;
+ const scale = coverWidth/cover.offsetWidth;
+ cover.style.setProperty('--book-selected',bookTransform(centerX-cover.offsetLeft,centerY-cover.offsetTop,0,scale));
+ detail.style.setProperty('--detail-left',`${contentLeft+leftColumn+gap}px`);
  detail.style.setProperty('--detail-y',`${centerY}px`);
  detail.style.setProperty('--detail-width',`${panelWidth}px`);
 }
 
 function alignCovers() {
- if (shelf.children.length !== recommendationCount) return;
+ if (!shelf.children.length) return;
  layoutBookGroup();
  if (activeCover) layoutBookDetail(activeCover);
- if (stage.dataset.phase !== 'collection') return;
- const stageBox = stage.getBoundingClientRect();
- const coverBottom = Math.max(...[...shelf.children].map(cover=>cover.getBoundingClientRect().bottom));
- const gap = Math.max(16,Math.min(stageBox.height * .045,36));
- ending.style.setProperty('--ending-inset',`${stageBox.bottom - coverBottom - ending.offsetHeight - gap}px`);
 }
 
 function finishBookTransitions(...elements) {
@@ -870,7 +1068,7 @@ function finishBookTransitions(...elements) {
   .filter(animation=>animation instanceof CSSTransition).map(animation=>animation.finished)));
 }
 
-async function showBookDetail(cover,number) {
+async function showBookDetail(cover,book,theme) {
  if (stage.dataset.phase !== 'collection') return;
  stage.dataset.phase = 'detail-enter';
  activeCover = cover;
@@ -878,11 +1076,17 @@ async function showBookDetail(cover,number) {
  selectedDrift = getComputedStyle(surface).transform;
  layoutBookDetail(cover);
  cover.classList.add('is-selected');
- get('detail-title').textContent = titles[number];
- get('detail-copy').textContent = descriptions[number];
+ get('detail-context').textContent = theme.name + ' 추천 · 갈피의 가상 도서';
+ get('detail-title').textContent = book.title;
+ get('detail-author').textContent = book.author;
+ get('detail-meta').textContent = book.genre + ' · 예상 독서 시간 ' + book.minutes + '분';
+ get('detail-copy').textContent = book.description;
+ get('detail-reason').textContent = book.reason;
+ get('detail-keywords').textContent = book.keywords.join(' · ');
  shelf.inert = true;
  ending.hidden = true;
  detail.hidden = false;
+ detail.scrollTop = 0;
  // Resolve the initial hidden style before starting the panel transition.
  getComputedStyle(detail).opacity;
  shelf.classList.add('has-selection','is-shifted');
@@ -1048,9 +1252,11 @@ function setBrandCursorVisible(visible) {
 }
 
 function brandCursorTone(target,point) {
- if (target.closest('.film,.closing,footer,.site-header.is-solid') ||
-     (siteHeader.classList.contains('is-solid') && point.y < siteHeader.offsetHeight)) return 'dark';
- return target.closest('section.app') ? 'surface' : 'light';
+ if (target.closest('.site-header') || (siteHeader.classList.contains('is-solid') && point.y < siteHeader.offsetHeight)) {
+  return siteHeader.dataset.backdrop;
+ }
+ if (target.closest('.film,.closing,footer')) return 'dark';
+ return 'light';
 }
 
 function renderBrandCursor() {
@@ -1238,21 +1444,28 @@ async function selectTheme(theme, button, event) {
  const parchment = await openBottle(caught,sealed,theme);
  const bounds = stage.getBoundingClientRect();
  stage.dataset.phase = 'theme';
- bloom.style.background = theme.colors[0];
  const radius = Math.hypot(bounds.width/2,bounds.height*.52)+30;
  await Promise.all([
-  motion(bloom,[{clipPath:'circle(0px at 50% 48%)'},{clipPath:'circle('+radius+'px at 50% 48%)'}],620),
+  motion(bloom,[
+   {clipPath:'circle(0px at 50% 48%)',opacity:.08},
+   {clipPath:'circle('+radius+'px at 50% 48%)',opacity:0}
+  ],620),
   motion(parchment,[{opacity:1},{opacity:0}],460,'ease-in-out').then(() => caught.remove())
  ]);
- applyTheme(theme);
  bloom.getAnimations().forEach(animation => animation.cancel());
+ const storyWord = document.createElement('span');
+ storyWord.className = 'brand-accent';
+ storyWord.textContent = '이야기';
+ get('result').replaceChildren(theme.name + '에 어울리는 ',storyWord);
+ get('story-line').textContent = theme.line;
  stage.dataset.phase = 'book';
- const book = makeCover(theme.cover);
+ const [featured,...recommendations] = BOOK_CATALOG[theme.name];
+ const book = makeCover(featured,theme);
+ layoutBookGroup();
  book.style.visibility = 'visible';
  await motion(book,[{clipPath:'inset(0 0 92% 0)',transform:'translate(-50%,-23%) scale(.5)'},{clipPath:'inset(0)',transform:'translate(-50%,-50%) scale(1)'}],620);
  stage.dataset.phase = 'spread';
- const others = [37,38,39,40,41].filter(number=>number!==theme.cover)
-  .slice(0,recommendationCount-1).map(makeCover);
+ const others = recommendations.map(recommendation=>makeCover(recommendation,theme));
  shelf.insertBefore(book,others.at(-1));
  const covers = [...shelf.children];
  layoutBookGroup();
@@ -1267,8 +1480,6 @@ async function selectTheme(theme, button, event) {
  stage.dataset.phase = 'collection';
  shelf.inert = false;
  stage.removeAttribute('aria-busy');
- get('result').textContent = theme.name + '에 어울리는 이야기';
- get('story-line').textContent = theme.line;
  ending.hidden = false;
  get('result').focus({preventScroll:true});
  setHeroLocked(false);
@@ -1502,7 +1713,6 @@ get('reset').addEventListener('click',() => {
  sea.style.visibility = '';
  opening.style.opacity = '';
  for (const wave of waves) wave.getAnimations().filter(animation => !(animation instanceof CSSAnimation)).forEach(animation => animation.cancel());
- applyTheme(null);
  stage.dataset.phase = 'idle';
  setHeroLocked(true);
  status.textContent = '다른 감정이나 상황을 고를 수 있습니다.';
@@ -1510,42 +1720,141 @@ get('reset').addEventListener('click',() => {
 });
 addEventListener('resize',alignCovers);
 
-const appScreens = ['장소 탐색','나의 이야기 보관함','감정 선택','완독'];
-const lastAppStep = appScreens.length;
-const appPrevious = get('app-prev');
-const appNext = get('app-next');
+const appChoices = [...document.querySelectorAll('[data-app-screen]')];
 let appStep = 0;
-function moveAppStep(change) {
- const previousScreen = Math.min(appStep,lastAppStep-1);
- appStep += change;
- const screenIndex = Math.min(appStep,lastAppStep-1);
- const name = appScreens[screenIndex];
- const rewardVisible = appStep === lastAppStep;
- if (screenIndex !== previousScreen) {
-  const image = new Image();
-  image.src = media('../assets/app/'+name+'.png');
-  image.alt = name+' 화면';
-  image.style.setProperty('--entry',change>0?'16%':'-16%');
-  get('app-window').replaceChildren(image);
+let appScreenRequest = 0;
+async function showAppStep(step) {
+ const request = ++appScreenRequest;
+ if (step === appStep) return;
+ const choice = appChoices[step];
+ const name = choice.querySelector('.app-feature-name').textContent;
+ const image = new Image();
+ image.src = media('../assets/app/'+choice.dataset.appScreen);
+ image.alt = name+' 화면';
+ try {
+  await image.decode();
+ } catch {
+  return;
  }
- get('app-scene-title').textContent = name;
- get('app-reward').hidden = !rewardVisible;
- appPrevious.disabled = appStep === 0;
- appNext.disabled = rewardVisible;
- appNext.textContent = screenIndex === lastAppStep-1 ? '리워드 팝업 보기' : '다음 화면';
- get('app-status').textContent = rewardVisible?'완독 리워드':name;
- if (change > 0 && rewardVisible) appPrevious.focus({preventScroll:true});
- if (change < 0 && appStep === 0) appNext.focus({preventScroll:true});
+ if (request !== appScreenRequest) return;
+ image.style.setProperty('--entry',step>appStep?'16%':'-16%');
+ get('app-window').replaceChildren(image);
+ appStep = step;
+ for (const [index,item] of appChoices.entries()) item.setAttribute('aria-pressed',String(index===step));
+ get('app-status').textContent = name;
 }
-appPrevious.addEventListener('click',()=>moveAppStep(-1));
-appNext.addEventListener('click',()=>moveAppStep(1));
+appChoices.forEach((choice,index)=>choice.addEventListener('click',()=>showAppStep(index)));
 
-const goodsNotes = ['읽던 페이지에 두는 작은 표시.','잠시 머무는 독서 시간 곁의 컵.','펼친 책을 가까이에 두는 받침.'];
-const goodsPins = [...document.querySelectorAll('.goods-pin')];
-for (const pin of goodsPins) pin.addEventListener('click',()=>{
- for (const candidate of goodsPins) candidate.setAttribute('aria-pressed',String(pin===candidate));
- get('goods-status').textContent = pin.getAttribute('aria-label')+' · '+goodsNotes[Number(pin.dataset.hotspot)];
+const filmPlayer = get('film-player');
+let filmStartTimer = 0;
+let filmUserPaused = false;
+let filmAutoPausing = false;
+
+function filmInView() {
+ if (document.hidden || document.documentElement.classList.contains('hero-locked')) return false;
+ if (document.fullscreenElement === filmPlayer || filmPlayer.webkitDisplayingFullscreen) return true;
+ const rect = filmPlayer.getBoundingClientRect();
+ const header = siteHeader.offsetHeight;
+ // The next sticky panel can cover the video even when its bounding box stays in view.
+ const nextTop = sectionStarts[filmIndex+1]-window.scrollY;
+ const visible = Math.min(rect.bottom,window.innerHeight,nextTop)-Math.max(rect.top,header);
+ return visible >= Math.min(rect.height*.8,(window.innerHeight-header)*.85);
+}
+
+function syncFilmPlayback() {
+ clearTimeout(filmStartTimer);
+ if (!filmInView()) {
+  if (!filmPlayer.paused) {
+   filmAutoPausing = true;
+   filmPlayer.pause();
+  }
+  return;
+ }
+ if (filmUserPaused || filmPlayer.ended || !filmPlayer.paused) return;
+ filmStartTimer = setTimeout(()=>{
+  if (filmInView() && !filmUserPaused && !filmPlayer.ended && filmPlayer.paused) {
+   void filmPlayer.play().catch(()=>{});
+  }
+ },250);
+}
+
+filmPlayer.addEventListener('pause',()=>{
+ if (!filmAutoPausing && !filmPlayer.ended) filmUserPaused = true;
+ filmAutoPausing = false;
 });
+filmPlayer.addEventListener('play',()=>{filmUserPaused = false;});
+addEventListener('scroll',syncFilmPlayback,{passive:true});
+addEventListener('resize',syncFilmPlayback);
+document.addEventListener('visibilitychange',syncFilmPlayback);
+document.addEventListener('fullscreenchange',syncFilmPlayback);
+new ResizeObserver(syncFilmPlayback).observe(filmPlayer);
+
+const goodsProducts = [
+ {name:'책갈피',tagline:'이야기의 자리를 기억하다.',description:'읽다가 멈춘 페이지에 작은 표시를 남겨 보세요. 책을 다시 펼치는 순간, 그 자리에서 이야기가 이어집니다.',image:null},
+ {name:'머그',tagline:'독서 시간 곁의 온기.',description:'좋아하는 음료 한 잔을 책 옆에 두어 보세요. 이야기에 천천히 머무는 시간을 함께합니다.',image:null},
+ {name:'독서대',tagline:'이야기를 가까이 두다.',description:'펼친 책을 손 닿는 곳에 놓아 보세요. 책상 위에 잠깐씩 읽고 돌아올 자리를 마련해 줍니다.',image:null}
+];
+const goodsSlider = get('goods-slider');
+const goodsMedia = get('goods-media');
+const goodsCopy = get('goods-copy');
+const goodsImage = get('goods-product-image');
+const goodsPlaceholder = get('goods-image-placeholder');
+const goodsNumber = number => String(number).padStart(2,'0');
+let goodsStep = 0;
+
+function renderGoods(change) {
+ goodsStep = (goodsStep + change + goodsProducts.length) % goodsProducts.length;
+ const product = goodsProducts[goodsStep];
+ const number = goodsNumber(goodsStep+1);
+ get('goods-kicker').textContent = 'GALPI GOODS / '+number;
+ get('goods-name').textContent = product.name;
+ get('goods-tagline').textContent = product.tagline;
+ get('goods-description').textContent = product.description;
+ get('goods-count').textContent = number+' / '+goodsNumber(goodsProducts.length);
+ goodsImage.hidden = !product.image;
+ goodsPlaceholder.hidden = Boolean(product.image);
+ if (product.image) {
+  goodsImage.alt = product.name+' 제품 이미지';
+  goodsImage.src = media(product.image);
+ } else {
+  goodsImage.removeAttribute('src');
+  goodsImage.alt = '';
+ }
+ if (!change || reduced.matches) return;
+ for (const element of [goodsMedia,goodsCopy]) {
+  element.getAnimations().forEach(animation=>animation.cancel());
+  element.animate([
+   {opacity:.2,translate:change>0?'16px 0':'-16px 0'},
+   {opacity:1,translate:'0 0'}
+  ],{duration:480,easing:'ease-out'});
+ }
+}
+goodsImage.addEventListener('error',()=>{
+ goodsImage.hidden = true;
+ goodsPlaceholder.hidden = false;
+});
+get('goods-prev').addEventListener('click',()=>renderGoods(-1));
+get('goods-next').addEventListener('click',()=>renderGoods(1));
+goodsSlider.addEventListener('keydown',event=>{
+ if (!['ArrowLeft','ArrowRight'].includes(event.key)) return;
+ event.preventDefault();
+ renderGoods(event.key==='ArrowRight'?1:-1);
+});
+let goodsTouch = null;
+goodsSlider.addEventListener('pointerdown',event=>{
+ if (event.pointerType==='touch' && event.isPrimary && !event.target.closest('button')) {
+  goodsTouch = {id:event.pointerId,x:event.clientX,y:event.clientY};
+ }
+});
+goodsSlider.addEventListener('pointercancel',()=>{goodsTouch = null;});
+goodsSlider.addEventListener('pointerup',event=>{
+ if (event.pointerId !== goodsTouch?.id) return;
+ const x = event.clientX-goodsTouch.x;
+ const y = event.clientY-goodsTouch.y;
+ goodsTouch = null;
+ if (Math.abs(x)>42 && Math.abs(x)>Math.abs(y)*1.25) renderGoods(x<0?1:-1);
+});
+renderGoods(0);
 </script>
 </body>
 </html>
