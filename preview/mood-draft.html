@@ -42,7 +42,8 @@ a{text-underline-offset:.32em}
 .site-header.is-solid::before{opacity:1}
 .site-header .wrap,footer .wrap{display:flex;align-items:center;justify-content:space-between;gap:var(--space-2);min-height:72px}
 .site-header .wrap{position:relative;min-height:var(--site-header-height)}
-.site-header .brand{pointer-events:auto}
+.site-header .brand{position:relative;pointer-events:auto}
+.site-header .brand::after{content:"";position:absolute;inset:100% 0 auto;height:30px}
 .site-header:not(.logo-ready) .brand{opacity:0;pointer-events:none}
 .stage[data-intro-complete] .opening{visibility:hidden;opacity:0}
 .site-header .brand:focus-visible{outline-color:currentColor}
@@ -174,17 +175,19 @@ body:has(.download-panel.is-open) .section-index{visibility:hidden;transition-de
  .stage[data-intro="typing"] .opening,.stage[data-intro="subtitle"] .opening{translate:0 var(--intro-offset,35dvh)}
  .stage[data-intro="typing"] #question,.stage[data-intro="typing"] .opening p{visibility:hidden}
  .stage[data-intro="typing"] #question .typed-letter{visibility:visible}
- .stage[data-intro="typing"] .hero-water,.stage[data-intro="subtitle"] .hero-water{visibility:hidden}
  .stage[data-intro="settle"] .hero-water,.stage[data-intro="reveal"] .hero-water{opacity:0}
  .stage[data-intro] .float{pointer-events:none}
 }
 .hero-water{position:absolute;inset:0}
+.stage:is([data-intro="typing"],[data-intro="subtitle"]) .hero-water{visibility:hidden}
+.stage:not(:is([data-phase="idle"],[data-phase="lift"],[data-phase="sealed"],[data-phase="opening"])) .hero-water{display:none}
 .typing-cursor{position:absolute;left:var(--cursor-x);top:var(--cursor-y);width:1px;height:.78em;background:var(--ink);font:var(--headline);pointer-events:none;animation:typing-blink 760ms step-end infinite}
 @keyframes typing-blink{50%{opacity:0}}
 @media(prefers-reduced-motion:reduce){.typing-cursor{display:none}}
 h1{font:var(--headline);letter-spacing:-.055em}
 #question{font-family:"HS Hwalgong Gulim",var(--serif);font-weight:700;letter-spacing:-.035em;line-height:1.38}
 .sea{position:absolute;inset:34% 0 0;z-index:0;pointer-events:none}
+.stage:not(:is([data-phase="idle"],[data-phase="lift"])) .sea{visibility:hidden}
 .sea img{display:block;width:calc(100% + 2px);height:calc(100% + 12px);margin-left:-1px;max-width:none;object-fit:cover;mask-image:linear-gradient(transparent,#000 21%)}
 .choice-field{position:absolute;inset:0;z-index:3}
 .wave{position:absolute;top:var(--surface-top);left:-36px;width:calc(100% + 72px);height:21%;object-fit:fill;max-width:none;pointer-events:none;user-select:none;mask-image:linear-gradient(#000 0 66%,transparent 100%);animation:wave-drift var(--period) ease-in-out infinite;animation-delay:var(--phase)}
@@ -199,7 +202,15 @@ h1{font:var(--headline);letter-spacing:-.055em}
 }
 .float{z-index:var(--depth)}
 .stage:not([data-phase="idle"]) .float{visibility:hidden}
-.stage:not([data-phase="idle"]):not([data-phase="lift"]) .wave{visibility:hidden}
+.wave{transition:top 950ms cubic-bezier(.16,1,.3,1),opacity 640ms ease-in-out}
+.wave-back{--caught-top:85%}
+.wave-middle{--caught-top:90%}
+.wave-front{--caught-top:96%}
+.stage:is([data-phase="lift"],[data-phase="sealed"],[data-phase="opening"]) .wave{top:var(--caught-top)}
+.stage[data-unfolding] .wave{opacity:0}
+.stage[data-phase="idle"] .wave{transition:none}
+@media(max-height:350px){.wave-back{--caught-top:88%}.wave-middle{--caught-top:93%}}
+@media(prefers-reduced-motion:reduce){.wave{transition:none}}
 @media(max-width:620px){
  .float{z-index:var(--mobile-depth)}
  .wave-back{--surface-top:47%;--slope:1deg}
@@ -213,7 +224,7 @@ h1{font:var(--headline);letter-spacing:-.055em}
 .bottle img{position:absolute;max-width:none;pointer-events:none;user-select:none}
 .bottle-sealed{left:-75%;top:-2.5%;width:256%;height:auto}
 .bottle-label{position:absolute;inset:57.4% 0 auto 3%;height:20%;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1cqw;color:#372216;font-size:16cqw;font-weight:700;line-height:1;letter-spacing:-.045em;pointer-events:none}
-.bottle-label .bottle-icon{position:static;width:22cqw;height:22cqw;object-fit:contain;filter:brightness(0) saturate(100%) invert(14%) sepia(24%) saturate(1196%) hue-rotate(346deg) brightness(92%)}
+.bottle-label .bottle-icon{position:static;width:22cqw;height:22cqw;fill:currentColor}
 .bottle-word{display:block;width:100%;height:24cqw;overflow:visible;fill:currentColor;font-size:18.5px;letter-spacing:-.55px}
 .bottle-interior{position:absolute;inset:0;clip-path:polygon(33% 10%,67% 10%,67% 26%,77% 32%,90% 46%,94% 55%,94% 92%,87% 96%,13% 96%,6% 92%,6% 55%,10% 46%,23% 32%,33% 26%)}
 .bottle-interior .bottle-roll{top:0;left:0;width:100%;height:100%}
@@ -242,7 +253,12 @@ button.float:focus-visible .float-paper{filter:var(--object-hover-shadow);animat
 .caught-hit{position:absolute;inset:0;z-index:5;border:0;padding:0;background:transparent;border-radius:18%}
 .caught-hit:not(:disabled){pointer-events:auto;cursor:pointer}
 .caught-hit:focus-visible{outline-offset:5px}
-.catch-hint{position:absolute;top:calc(100% + 12px);left:50%;translate:-50% 0;margin:0;white-space:nowrap;color:var(--ink);font:var(--button)}
+.catch-hint,.cursor-hint{white-space:nowrap;color:#242220;font:600 15px/1.2 "Pretendard GOV",sans-serif;pointer-events:none}
+.catch-hint{position:absolute;top:calc(100% + 12px);left:50%;translate:-50% 0;display:flex;align-items:center;gap:8px}
+.catch-hint[hidden],.has-brand-cursor .catch-hint{display:none}
+.catch-hint-icon{width:17px;height:23px;--cursor-fill:var(--paper);--cursor-stroke:#242220}
+.cursor-hint{display:none;position:absolute;left:var(--hint-x);top:var(--hint-y,-25px)}
+.brand-cursor[data-mode="cork"] .cursor-hint{display:block}
 .caught::before{content:"";position:absolute;bottom:100%;left:50%;width:1px;height:100vh;background:#4a5e5a77}
 .caught::after{content:"";position:absolute;top:-10px;left:calc(50% - 5px);width:9px;height:12px;border:1px solid #52615b;border-top:0;border-left:0;border-radius:0 0 7px 7px}
 .caught.released::before,.caught.released::after,.caught.svg-hook::before,.caught.svg-hook::after{display:none}
@@ -264,15 +280,15 @@ button.float:focus-visible .float-paper{filter:var(--object-hover-shadow);animat
 .cursor-glyph{position:absolute;overflow:visible;visibility:hidden;opacity:0;transform:scale(.96);transition:opacity 100ms ease-out,transform 130ms ease-out}
 .brand-cursor[data-mode="paper"] .cursor-paper,.brand-cursor[data-mode="pen"] .cursor-pen,.brand-cursor[data-mode="cork"] .cursor-cork{visibility:visible;opacity:1;transform:scale(1)}
 .brand-cursor[data-mode="pen"] .cursor-pen{transform:scale(1.04)}
-.cursor-paper{left:-2px;top:-1px;width:24px;height:36px;transform:none;transform-origin:2px 1px;filter:drop-shadow(0 1px 1px color-mix(in srgb,var(--ink) 16%,transparent))}
+.cursor-paper{left:-2.5px;top:-1.25px;width:30px;height:45px;transform:none;transform-origin:2.5px 1.25px;filter:drop-shadow(0 1px 1px color-mix(in srgb,var(--ink) 16%,transparent))}
 .brand-cursor[data-mode="paper"] .cursor-paper{transform:none}
 .cursor-pen{
- --pen-scale:1.12;--pen-tip-x:calc(3px * var(--pen-scale));--pen-tip-y:calc(2px * var(--pen-scale));
+ --pen-scale:1.4;--pen-tip-x:calc(3px * var(--pen-scale));--pen-tip-y:calc(2px * var(--pen-scale));
  left:calc(0px - var(--pen-tip-x));top:calc(0px - var(--pen-tip-y));
  width:calc(17px * var(--pen-scale));height:calc(19px * var(--pen-scale));
  transform-origin:var(--pen-tip-x) var(--pen-tip-y);filter:drop-shadow(0 1px 2px color-mix(in srgb,var(--ink) 18%,transparent));
 }
-.cursor-cork{left:-14.5px;top:-39px;width:29px;height:40px;transform-origin:14.5px 39px;filter:drop-shadow(0 1px 2px color-mix(in srgb,var(--ink) 28%,transparent))}
+.cursor-cork{left:-17.4px;top:-46.8px;width:34.8px;height:48px;transform-origin:17.4px 46.8px;filter:drop-shadow(0 1px 2px color-mix(in srgb,var(--ink) 28%,transparent))}
 .cursor-cork-grip{transform-origin:14.5px 5px}
 .brand-cursor[data-mode="cork"] .cursor-cork-grip{animation:cursor-grip-in 150ms ease-out}
 .brand-cursor[data-mode="paper"] .cursor-down{animation:cursor-down 2.8s ease-in-out infinite}
@@ -292,10 +308,12 @@ button.float:focus-visible .float-paper{filter:var(--object-hover-shadow);animat
 .bloom{position:absolute;inset:0;z-index:1;pointer-events:none;background:var(--ink);opacity:0;clip-path:circle(0 at 50% 48%);transition:none}
 .shelf{position:absolute;inset:0;z-index:4;pointer-events:none}
 .cover{position:absolute;left:50%;top:var(--book-center,48%);width:var(--book-width,104px);aspect-ratio:2/3;display:block;border:0;border-radius:var(--control-radius);background:transparent;transform:var(--book-layout,translate(-50%,-50%));z-index:var(--book-order,0);visibility:hidden}
-.shelf.is-interactive .cover{transition:transform 560ms cubic-bezier(.2,.75,.25,1),opacity 420ms ease-out}
-.shelf.has-selection .cover.is-selected{transform:var(--book-selected);z-index:5}
-.cover.is-selected{z-index:5}
-.shelf.is-shifted .cover:not(.is-selected){transform:var(--book-away);opacity:.08}
+.shelf.is-interactive .cover{transition:transform 400ms cubic-bezier(.2,.75,.25,1),opacity 400ms ease-out}
+.shelf[data-detail-layout] .cover{transform:var(--book-detail-layout)}
+.shelf[data-detail-layout] .cover[aria-pressed="false"]{opacity:.5}
+.shelf[data-detail-layout] .cover[aria-pressed="false"]:focus-visible{opacity:1}
+@media(hover:hover) and (pointer:fine){.shelf[data-detail-layout] .cover[aria-pressed="false"]:hover{opacity:1}}
+.shelf[data-detail-layout] .cover[aria-pressed="true"] .cover-visual{box-shadow:none}
 .cover-float,.cover-visual{display:block;width:100%;height:100%;border-radius:inherit}
 .cover-visual{
  background:var(--ink);box-shadow:0 16px 32px color-mix(in srgb,var(--ink) 16%,transparent);outline:1px solid transparent;outline-offset:2px;
@@ -315,18 +333,23 @@ button.float:focus-visible .float-paper{filter:var(--object-hover-shadow);animat
  0%,100%{transform:translateY(calc(-1 * var(--book-bob)))}
  50%{transform:translateY(var(--book-bob))}
 }
-.ending{
- position:absolute;z-index:5;inset-inline:0;bottom:calc(clamp(16px,4dvh,48px) + var(--ending-lift,0px));
- display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:end;gap:var(--space-2);text-align:left;
-}
-.stage:is([data-phase="book"],[data-phase="spread"],[data-phase^="detail"]) .ending[hidden]{
- display:grid!important;visibility:hidden;
-}
-.ending p{margin-block-start:var(--space-1)}
+.stage{min-height:max(var(--recommendation-height,0px),var(--detail-height,0px))}
+.recommendation-copy{position:absolute;z-index:5;inset-inline:0;top:var(--recommendation-copy-top);text-align:left;visibility:hidden}
+.recommendation-copy h2{font-size:clamp(26px,3.75vw,43px)}
+.recommendation-copy p{margin-block-start:var(--space-1);font-size:18px}
+.recommendation-guide{position:absolute;z-index:5;inset-inline:0;top:var(--recommendation-guide-top);display:grid;justify-items:center;gap:7px;text-align:center;color:#242220;font:var(--body);font-size:18px;line-height:1.35;opacity:0;visibility:hidden;pointer-events:none}
+.recommendation-guide svg{width:16px;height:16px}
+.recommendation-guide svg,.recommendation-guide .brand-accent{color:#A64B38}
+.stage:is([data-phase="collection"],[data-phase^="detail"]) .recommendation-copy,.stage[data-phase="collection"] .recommendation-guide{visibility:visible}
+.stage[data-phase="collection"] .recommendation-guide{opacity:1;transition:opacity 300ms ease-out}
+@media(prefers-reduced-motion:reduce){.stage[data-phase="collection"] .recommendation-guide{transition:none}}
+.ending{position:absolute;z-index:5;inset-inline:0;bottom:calc(clamp(16px,4dvh,48px) + var(--ending-lift,0px))}
+.stage:is([data-phase="book"],[data-phase="spread"]) .ending[hidden]{display:block!important;visibility:hidden}
 .actions{display:flex;justify-content:flex-end;gap:var(--space-2);flex-wrap:wrap}
 @media(max-width:720px){
- .ending{grid-template-columns:1fr}
  .actions{justify-content:flex-start}
+ .recommendation-copy p{font-size:17px}
+ .recommendation-guide{font-size:16px}
 }
 .status{position:absolute;width:1px;height:1px;padding:0;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
 section.follow{padding-block:var(--section-padding);background:var(--paper)}
@@ -341,6 +364,8 @@ section.follow.film,section.follow.closing,footer{
 .brand-accent{color:var(--accent)}
 .film .wrap,.app .wrap,.goods .wrap{display:grid;align-items:center;gap:clamp(24px,4vw,64px)}
 .film .wrap{grid-template-columns:minmax(0,1fr) minmax(0,3fr)}
+.film .section-heading{color:#FAF8F3}
+.film .section-heading span{display:block}
 .film video{
  display:block;width:100%;aspect-ratio:16/9;object-fit:contain;
  background:var(--ink);border-radius:var(--control-radius);
@@ -373,23 +398,54 @@ section.follow.closing{padding-block:clamp(64px,10vw,128px) clamp(48px,7vw,96px)
  .cover-label strong{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:3;overflow:hidden}
  .cover-label span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 }
-.stage[data-phase="collection"] .cover{pointer-events:auto}
-.book-detail{position:absolute;z-index:5;left:var(--detail-left);top:var(--detail-y);width:var(--detail-width);max-height:calc(100% - var(--site-header-height) - 20px);overflow:auto;padding:4px;text-align:left;opacity:0;transform:translate(12px,-50%);transition:opacity 240ms ease-out,transform 320ms ease-out}
-.book-detail.is-visible{opacity:1;transform:translate(0,-50%);transition-delay:140ms}
-.book-detail h2{font:var(--section-title);overflow-wrap:anywhere;word-break:keep-all}
+.stage:is([data-phase="collection"],[data-phase^="detail"]) .cover{pointer-events:auto;scroll-margin-top:calc(var(--site-header-height) + 8px)}
+.book-detail{--detail-title-size:clamp(34px,4.4vw,50px);--detail-section-size:20px;--detail-text-size:15px;--time-ring-size:94px;position:absolute;z-index:5;left:var(--detail-left);top:var(--detail-top);width:var(--detail-width);padding-block-end:4px;text-align:left;background:var(--paper);opacity:0;transition:opacity 120ms ease-out;scroll-margin-top:calc(var(--site-header-height) + 12px)}
+.selected-book-group{position:absolute;inset:0;--detail-outline:rgba(36,34,32,.08);--detail-shadow:0 12px 32px rgba(36,34,32,.12);--detail-radius:5px}
+.shelf[data-detail-layout="inline"] .selected-book-group::before{content:"";position:absolute;left:var(--group-left);top:var(--group-top);width:var(--group-width);height:var(--group-height);background:var(--paper);border:1px solid var(--detail-outline);border-radius:var(--detail-radius);box-shadow:var(--detail-shadow);opacity:0;transition:opacity 120ms ease-out;pointer-events:none}
+.shelf[data-detail-layout="inline"] .selected-book-group:has(.book-detail.is-visible)::before{opacity:1}
+.book-detail.is-visible{opacity:1;pointer-events:auto}
+.detail-cover-preview{display:none}
+.shelf[data-detail-layout="below"] .book-detail{padding:18px;border:1px solid var(--detail-outline);border-radius:var(--detail-radius);box-shadow:var(--detail-shadow)}
+.shelf[data-detail-layout="below"] .book-detail-close{inset:8px 8px auto auto}
+.shelf[data-detail-layout="below"] .book-detail-basics{grid-template-columns:90px minmax(0,1fr) auto}
+.shelf[data-detail-layout="below"] .detail-cover-preview{display:block;width:100%;aspect-ratio:2/3;object-fit:contain;border-radius:var(--control-radius)}
+.book-detail h2{font:var(--section-title);font-size:var(--detail-title-size);overflow-wrap:anywhere;word-break:keep-all}
 .book-detail h2:focus{outline:none}
 .book-detail h2:focus-visible{text-decoration:underline;text-underline-offset:.24em}
-.book-detail p{margin-block-start:var(--space-1)}
-.book-detail p{max-width:40em;word-break:keep-all;overflow-wrap:anywhere}
-.book-detail .book-context,.book-detail .book-meta,.book-detail .book-keywords{font:var(--caption)}
+.book-detail p{margin-block-start:var(--space-1);max-width:40em;word-break:keep-all;overflow-wrap:anywhere}
+.book-detail .book-context,.book-detail .book-keywords{font:var(--caption)}
+.book-detail .book-context,.book-detail #detail-copy,.book-detail #detail-reason,.book-detail .book-time-label,.book-detail .book-keywords{font-size:var(--detail-text-size)}
 .book-detail .book-context{margin:0}
 .book-detail header h2,.book-detail h3{margin-block-start:var(--space-1)}
 .book-detail h3{font:var(--button)}
+.book-detail #detail-author,.book-detail .book-meta,.book-detail .book-reason h3{font-size:var(--detail-section-size)}
 .book-detail .book-reason{margin-block-start:var(--space-2)}
 .book-detail .book-reason h3{color:var(--accent)}
-.book-detail-actions{display:flex;flex-wrap:wrap;gap:var(--space-2);margin-block-start:var(--space-2)}
-.book-detail-actions .text-action{max-width:100%;overflow-wrap:anywhere;word-break:normal}
-@media(prefers-reduced-motion:reduce){.shelf.is-interactive .cover,.cover-visual,.book-detail,.book-detail.is-visible{transition:none}.shelf.is-interactive .cover-float{animation:none}.stage[data-phase="collection"] .cover:hover .cover-visual{transform:none}}
+.book-detail-close{position:absolute;inset:0 0 auto auto;display:grid;place-items:center;width:32px;height:32px;padding:0;border:0;background:transparent;color:inherit}
+.book-detail-close svg{width:16px;height:16px}
+.book-detail-basics{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:start;gap:14px}
+.book-detail-basics header{min-width:0}
+.book-detail-byline{margin-block-start:var(--space-1)}
+.book-detail-byline p,.book-time-block .book-time-label{margin:0}
+.book-detail-byline #detail-author{font-weight:700}
+.book-time-block{display:grid;justify-items:center;gap:8px;margin-block-start:34px;text-align:center}
+.book-time-block .book-time-label{white-space:nowrap}
+.book-detail-copy{border-top:1px solid rgba(36,34,32,.15);margin-block-start:18px;padding-block-start:18px}
+.book-detail-copy #detail-copy{margin-block-start:0}
+@media(max-width:720px){
+ .book-detail-copy{margin-block-start:14px;padding-block-start:14px}
+ .shelf[data-detail-layout="below"] .book-detail-basics{grid-template-columns:72px minmax(0,1fr) auto}
+}
+@media(max-width:480px){
+ .shelf[data-detail-layout="below"] .book-detail-basics{grid-template-columns:72px minmax(0,1fr);gap:12px}
+ .shelf[data-detail-layout="below"] .book-detail-basics header{padding-inline-end:24px}
+ .book-time-block{grid-column:2;justify-self:end;margin-block-start:0}
+}
+.book-time-badge{position:relative;display:grid;align-content:center;justify-items:center;width:var(--time-ring-size);aspect-ratio:1;color:#A64B38;font:700 34px/1 var(--sans);font-variant-numeric:tabular-nums}
+.book-time-badge svg{position:absolute;inset:0;width:100%;height:100%;fill:none}
+.book-time-badge small{margin-block-start:4px;font-size:11px}
+@media(max-width:720px){.book-detail{--time-ring-size:78px}.book-time-badge{font-size:30px}}
+@media(prefers-reduced-motion:reduce){.shelf.is-interactive .cover,.cover-visual,.book-detail,.shelf[data-detail-layout="inline"] .selected-book-group::before{transition:none}.shelf.is-interactive .cover-float{animation:none}.stage[data-phase="collection"] .cover:hover .cover-visual{transform:none}}
 
 .app .wrap{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}
 .app-device{
@@ -420,18 +476,30 @@ section.follow.closing{padding-block:clamp(64px,10vw,128px) clamp(48px,7vw,96px)
 .app .feature-index button[aria-pressed="true"]{color:var(--accent)}
 .app .feature-index button[aria-pressed="true"] .app-feature-arrow{visibility:visible}
 .app .feature-index button:hover .app-feature-name{text-decoration:underline;text-underline-offset:.22em}
-.goods .wrap{grid-template-columns:minmax(0,3fr) minmax(0,2fr)}
+.goods .wrap{grid-template-columns:minmax(0,1.65fr) minmax(0,1fr)}
 .goods-slider{touch-action:pan-y}
-.goods-media{
- position:relative;aspect-ratio:4 / 3;overflow:hidden;display:grid;place-items:center;
- background:var(--paper);border:1px solid var(--line);border-radius:var(--control-radius);
+.goods-gallery{position:relative;min-width:0;container-type:inline-size}
+.goods-media{position:relative;isolation:isolate;aspect-ratio:4 / 3;overflow:hidden;background:var(--paper);border-radius:var(--control-radius)}
+.goods-media img{position:absolute;inset:0;display:block;width:100%;height:100%;object-fit:contain}
+.goods-scenes{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-block-start:10px}
+.goods-scene{display:grid;gap:4px;min-width:0;padding:0;border:0;background:none;color:var(--ink);font:var(--caption);text-align:center}
+.goods-scene-frame{position:relative;display:block;aspect-ratio:4 / 3;overflow:hidden;border-radius:4px;opacity:.78;transition:opacity 200ms ease-out}
+.goods-scene-frame::after{content:"";position:absolute;inset:0;border:2px solid transparent;border-radius:inherit;pointer-events:none;transition:border-color 200ms ease-out}
+.goods-scene img{display:block;width:100%;height:100%;object-fit:cover;object-position:30% 50%}
+.goods-scene[aria-pressed="true"]{color:var(--accent);font-weight:700}
+.goods-scene[aria-pressed="true"] .goods-scene-frame,.goods-scene:focus-visible .goods-scene-frame{opacity:1}
+.goods-scene[aria-pressed="true"] .goods-scene-frame::after{border-color:var(--accent)}
+.goods-scene:focus-visible{outline:2px solid var(--ink);outline-offset:2px;border-radius:4px}
+@media(min-width:1200px){
+ .goods-scenes{position:absolute;z-index:2;inset:50% 16px auto auto;translate:0 -50%;grid-template-columns:clamp(90px,15cqw,112px);gap:10px;margin:0;padding:7px;border-radius:4px;background:rgba(250,248,243,.88)}
+ .goods-scene-frame{aspect-ratio:1}
 }
-.goods-media img{position:absolute;inset:0;width:100%;height:100%;object-fit:contain}
-.goods-media p{font:var(--caption)}
+@media(prefers-reduced-motion:reduce){.goods-scene-frame,.goods-scene-frame::after{transition:none}}
 .goods-kicker{font:var(--button);letter-spacing:.06em}
 .goods-copy h2{font:var(--headline);margin-block-start:var(--space-1)}
 .goods-tagline{font:var(--card-title);margin-block-start:var(--space-2)}
-.goods-description{margin-block-start:var(--space-1);min-block-size:3.3em;word-break:keep-all}
+.goods-description{margin-block-start:var(--space-1);min-block-size:6.6em;white-space:pre-line;word-break:keep-all}
+.goods-reward{margin-block-start:var(--space-2);padding-block-start:var(--space-2);border-top:1px solid var(--line);font:var(--button)}
 .goods-controls{display:flex;align-items:center;gap:var(--space-2);margin-block-start:var(--space-3);font:var(--button)}
 .goods-controls button{
  display:grid;place-items:center;width:48px;height:48px;padding:0;border:1px solid var(--ink);
@@ -448,19 +516,23 @@ section.follow.closing{padding-block:clamp(64px,10vw,128px) clamp(48px,7vw,96px)
  .film video{border-radius:0}
  .app .wrap,.goods .wrap{grid-template-columns:minmax(0,1fr)}
  .app-device{width:min(100%,265px)}
- .app .feature-index{display:flex;gap:var(--space-1)}
+ .app .feature-index{grid-template-columns:repeat(5,minmax(0,1fr));gap:8px}
  .app .feature-index li+li{border:0}
  .app .feature-index button{
-  grid-template-columns:1fr;place-items:center;gap:0;width:44px;min-height:44px;padding:0;
+  grid-template-columns:1fr;place-items:center;gap:0;width:100%;height:44px;min-height:44px;padding:0;
+  border:1px solid #242220;border-radius:4px;background:transparent;color:#242220;
  }
+ .app .feature-index button[aria-pressed="true"]{background:#A64B38;border-color:#A64B38;color:#FAF8F3}
+ .app-feature-number{font:600 17px/1 var(--sans)}
  .app-feature-name{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
  .app .feature-index button .app-feature-arrow{display:none}
  .app .app-selection{
   position:static;width:auto;height:auto;overflow:visible;clip-path:none;white-space:normal;
-  margin-block-start:var(--space-1);font:var(--card-title);
+  margin-block-start:12px;font:600 20px/1.3 var(--sans);
  }
  #top > .follow.goods{min-height:0;padding-block:calc(var(--site-header-height) + 16px) var(--space-4)}
- .goods-description{min-block-size:0}
+ .goods .wrap{gap:24px}
+ .goods-description{min-block-size:6.6em}
 }
 @media(prefers-reduced-motion:reduce){.app-window img{animation:none}}
 
@@ -470,9 +542,10 @@ html.hero-locked{overflow:hidden;overscroll-behavior:none}
 .scroll-checkpoints{position:absolute;inset:0;pointer-events:none}
 .scroll-checkpoint{position:absolute;left:0;width:1px;height:1px}
 @media(min-width:761px) and (prefers-reduced-motion:no-preference){
- html:not(.hero-locked){scroll-snap-type:y proximity}
+ html:not(.hero-locked):not(.is-section-jump){scroll-snap-type:y proximity}
  #top > section{position:sticky;top:var(--panel-top,0px);z-index:1}
  #top > .follow > .wrap,#top > .hero .stage{opacity:var(--panel-content,1)}
+ #top > .hero .stage[data-phase^="detail"]{opacity:1}
  #top > .follow{opacity:var(--panel-enter,1)}
  .scroll-checkpoint{scroll-snap-align:start;scroll-snap-stop:always}
  footer{scroll-snap-align:end}
@@ -481,7 +554,7 @@ html.hero-locked{overflow:hidden;overscroll-behavior:none}
 @media(max-height:580px){
  .opening{inset-block-start:20px}
  .opening h1{font-size:clamp(28px,5vw,46px)}
- .ending h2{font-size:clamp(18px,4vw,24px)}
+ .recommendation-copy h2{font-size:clamp(20px,4.3vw,26px)}
 }
 </style>
 </head>
@@ -517,9 +590,9 @@ html.hero-locked{overflow:hidden;overscroll-behavior:none}
    <div class="index-sleeve">
     <div class="index-paper" id="index-paper" inert>
      <div class="index-fold"><div class="index-crease"><button class="index-item" type="button" data-section="hero" aria-current="location"><span>01</span> HOME</button></div></div>
-     <div class="index-fold"><div class="index-crease"><button class="index-item" type="button" data-section="film"><span>02</span> FILM</button></div></div>
-     <div class="index-fold"><div class="index-crease"><button class="index-item" type="button" data-section="app"><span>03</span> APP</button></div></div>
-     <div class="index-fold"><div class="index-crease"><button class="index-item" type="button" data-section="goods"><span>04</span> GOODS</button></div></div>
+     <div class="index-fold"><div class="index-crease"><button class="index-item" type="button" data-section="app"><span>02</span> APP</button></div></div>
+     <div class="index-fold"><div class="index-crease"><button class="index-item" type="button" data-section="goods"><span>03</span> GOODS</button></div></div>
+     <div class="index-fold"><div class="index-crease"><button class="index-item" type="button" data-section="film"><span>04</span> FILM</button></div></div>
      <div class="index-fold"><div class="index-crease"><button class="index-item" id="index-top-button" type="button"><span aria-hidden="true">↑</span> TOP</button></div></div>
     </div>
    </div>
@@ -540,41 +613,56 @@ html.hero-locked{overflow:hidden;overscroll-behavior:none}
    <h1 id="question">오늘, 어떤 이야기가<br>필요한가요?</h1>
    <p>지금 마음에 닿는 이야기를 골라보세요.</p>
   </div>
-  <div class="shelf" id="shelf" aria-label="추천 책 표지" inert></div>
-  <div class="ending wrap" id="ending" hidden>
-   <div>
-    <h2 id="result" tabindex="-1"></h2>
-    <p id="story-line"></p>
+  <div class="recommendation-copy wrap" id="recommendation-copy">
+   <h2 id="result" tabindex="-1"></h2>
+   <p id="story-line"></p>
+  </div>
+  <div class="shelf" id="shelf" role="group" aria-label="추천 책 표지" aria-describedby="recommendation-guide" inert></div>
+  <div class="recommendation-guide wrap" id="recommendation-guide">
+   <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 14V2m-5 5 5-5 5 5"/></svg>
+   <p>책을 선택해 <span class="brand-accent">이야기</span>를 살펴보세요.</p>
+  </div>
+  <article class="book-detail" id="book-detail" aria-labelledby="detail-title" hidden inert>
+   <button class="book-detail-close" id="detail-close" type="button" aria-label="도서 정보 닫기"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" aria-hidden="true"><path d="m3 3 10 10M13 3 3 13"/></svg></button>
+   <div class="book-detail-basics">
+    <img class="detail-cover-preview" alt="" hidden>
+    <header>
+     <p class="book-context" id="detail-context"></p>
+     <h2 id="detail-title" tabindex="-1"></h2>
+     <div class="book-detail-byline">
+      <p id="detail-author"></p>
+      <p class="book-meta" id="detail-meta"></p>
+     </div>
+    </header>
+    <div class="book-time-block">
+     <p class="book-time-label">예상 독서 시간</p>
+     <div class="book-time-badge" id="detail-time" role="img">
+      <svg viewBox="0 0 100 100" aria-hidden="true">
+       <circle cx="50" cy="50" r="46" stroke="#242220" stroke-opacity=".2" stroke-width="1" vector-effect="non-scaling-stroke"/>
+       <circle cx="50" cy="50" r="46" pathLength="100" stroke="#A64B38" stroke-width="2.25" stroke-linecap="round" stroke-dasharray="28 72" transform="rotate(-90 50 50)" vector-effect="non-scaling-stroke"/>
+      </svg>
+      <span id="detail-minutes"></span><small>MIN</small>
+     </div>
+    </div>
    </div>
+   <div class="book-detail-copy">
+    <p id="detail-copy"></p>
+    <section class="book-reason" aria-labelledby="detail-reason-title">
+     <h3 id="detail-reason-title">추천 이유</h3>
+     <p id="detail-reason"></p>
+    </section>
+    <p class="book-keywords" id="detail-keywords"></p>
+   </div>
+  </article>
+  <div class="ending wrap" id="ending" hidden>
    <div class="actions">
     <button class="text-action" type="button" id="reset">다른 마음 고르기</button>
     <a class="text-action" href="#film">브랜드 영상 보기</a>
    </div>
   </div>
-  <article class="book-detail" id="book-detail" aria-labelledby="detail-title" hidden inert>
-   <header>
-    <p class="book-context" id="detail-context"></p>
-    <h2 id="detail-title" tabindex="-1"></h2>
-    <p id="detail-author"></p>
-    <p class="book-meta" id="detail-meta"></p>
-   </header>
-   <p id="detail-copy"></p>
-   <section class="book-reason" aria-labelledby="detail-reason-title">
-    <h3 id="detail-reason-title">추천 이유</h3>
-    <p id="detail-reason"></p>
-   </section>
-   <p class="book-keywords" id="detail-keywords"></p>
-   <div class="book-detail-actions">
-    <button class="text-action" id="detail-back" type="button">다른 책 살펴보기</button>
-   </div>
-  </article>
   <p class="status" id="status" role="status"></p>
  </div>
 </section>
-<section class="follow film" id="film"><div class="wrap">
- <h2 class="section-heading"><span>갈피,</span> <span>짧아도</span> <span>끝까지.</span></h2>
- <video controls playsinline preload="metadata" id="film-player" data-media="../assets/video/갈피광고.mp4" aria-label="갈피 브랜드 광고"></video>
-</div></section>
 <section class="follow app" id="app"><div class="wrap">
  <div>
   <ol class="feature-index">
@@ -594,16 +682,21 @@ html.hero-locked{overflow:hidden;overscroll-behavior:none}
 </div></section>
 <section class="follow goods" id="goods" aria-label="갈피 굿즈">
  <div class="wrap goods-slider" id="goods-slider" role="group" aria-label="제품 슬라이드" tabindex="0">
-  <figure class="goods-media" id="goods-media">
-   <img id="goods-product-image" alt="" hidden>
-   <p id="goods-image-placeholder">제품 이미지 준비 중</p>
-  </figure>
+  <div class="goods-gallery" id="goods-gallery">
+   <figure class="goods-media" id="goods-media" aria-label="굿즈 이미지"></figure>
+   <div class="goods-scenes" id="goods-scenes" role="group" aria-label="굿즈 사용 장면">
+    <button class="goods-scene" type="button" aria-pressed="true" aria-controls="goods-media"><span class="goods-scene-frame"><img alt="" width="1448" height="1086"></span><span>오브젝트</span></button>
+    <button class="goods-scene" type="button" aria-pressed="false" aria-controls="goods-media"><span class="goods-scene-frame"><img alt="" width="1448" height="1086"></span><span>낮</span></button>
+    <button class="goods-scene" type="button" aria-pressed="false" aria-controls="goods-media"><span class="goods-scene-frame"><img alt="" width="1448" height="1086"></span><span>밤</span></button>
+   </div>
+  </div>
   <div>
    <div class="goods-copy" id="goods-copy" aria-live="polite" aria-atomic="true">
     <p class="goods-kicker" id="goods-kicker"></p>
     <h2 id="goods-name"></h2>
     <p class="goods-tagline" id="goods-tagline"></p>
     <p class="goods-description" id="goods-description"></p>
+    <p class="goods-reward">읽어온 시간에 대한 작은 보상.</p>
    </div>
    <div class="goods-controls">
     <button id="goods-prev" type="button" aria-label="이전 제품">←</button>
@@ -615,6 +708,10 @@ html.hero-locked{overflow:hidden;overscroll-behavior:none}
 </section>
 <section class="follow closing" id="typography"><div class="wrap">
  <h2><span>짧아도,</span> <span>끝까지<span class="brand-accent">.</span></span></h2>
+</div></section>
+<section class="follow film" id="film"><div class="wrap">
+ <h2 class="section-heading"><span>이야기의</span> <span>문을</span> <span>열다.</span></h2>
+ <video controls playsinline preload="metadata" id="film-player" data-media="../assets/video/갈피광고.mp4" aria-label="갈피 브랜드 광고"></video>
 </div></section>
  <div class="scroll-checkpoints" aria-hidden="true"></div>
 </main>
@@ -644,6 +741,7 @@ html.hero-locked{overflow:hidden;overscroll-behavior:none}
    <rect class="cursor-cork-grip" x="2" y="1" width="25" height="8" rx="4" fill="var(--cursor-fill)" stroke="var(--ink)"/>
   </svg>
  </span>
+ <span class="cursor-hint">유리병 열기</span>
 </div>
 <script src="book-catalog.js"></script>
 <script>
@@ -673,11 +771,10 @@ const reduced = matchMedia('(prefers-reduced-motion: reduce)');
 const get = id => document.getElementById(id);
 const stage = get('stage');
 const panels = [...document.querySelectorAll('#top > section')];
-const darkPanels = panels.map(panel=>panel.matches('.film,.closing'));
-const compactFilm = matchMedia('(max-width:760px)');
-const filmIndex = panels.indexOf(get('film'));
+const heroPanel = get('hero');
+const filmPanel = get('film');
 const checkpoints = document.querySelector('.scroll-checkpoints');
-const gatedSections = [...panels.slice(1), document.querySelector('footer')];
+const gatedSections = [...panels.filter(panel=>panel !== heroPanel), document.querySelector('footer')];
 const sectionIndex = get('section-index');
 const indexTray = get('index-tray');
 const indexToggle = get('index-toggle');
@@ -685,13 +782,13 @@ const indexFront = get('index-front');
 const indexPaper = get('index-paper');
 const indexFolds = [...indexPaper.querySelectorAll('.index-fold')];
 const indexItems = [...indexPaper.querySelectorAll('[data-section]')];
-const indexTargets = indexItems.map(item=>panels.findIndex(panel=>panel.id === item.dataset.section));
+const indexTargets = indexItems.map(item=>get(item.dataset.section));
 const indexAnimations = new Set();
 let indexRun = 0;
 let indexClosePending = false;
 let currentIndex = 0;
-let folderSection = 0;
-let sectionStarts = [];
+let folderPanel = heroPanel;
+let sectionBounds = new Map();
 let framePending = false;
 
 function setHeroLocked(locked) {
@@ -814,23 +911,44 @@ indexToggle.addEventListener('click',()=>{
  if (sectionIndex.dataset.state === 'stowed') void moveSectionIndex(true);
  else if (sectionIndex.dataset.state === 'open') closeSectionIndex();
 });
+function jumpToSectionPosition(top) {
+ const root = document.documentElement;
+ root.classList.add('is-section-jump');
+ // Flush the snap change before jumping past intermediate checkpoints.
+ getComputedStyle(root).scrollSnapType;
+ window.scrollTo({top,behavior:'instant'});
+ requestAnimationFrame(()=>root.classList.remove('is-section-jump'));
+}
 function scrollFromSectionIndex(top) {
  if (sectionIndex.dataset.state !== 'open') return;
  indexToggle.focus({preventScroll:true});
  closeSectionIndex();
- window.scrollTo({top,behavior:reduced.matches?'instant':'smooth'});
+ jumpToSectionPosition(top);
+}
+function sectionDestination(panel) {
+ const {top} = sectionBounds.get(panel);
+ const offset = parseFloat(getComputedStyle(panel).scrollMarginTop) || 0;
+ const scroller = document.scrollingElement;
+ // The final film can be shorter than the viewport, especially on mobile.
+ return Math.max(0,Math.min(top-offset,scroller.scrollHeight-scroller.clientHeight));
 }
 get('index-top-button').addEventListener('click',()=>scrollFromSectionIndex(0));
 indexItems.forEach((item,index)=>item.addEventListener('click',()=>{
  if (sectionIndex.dataset.state !== 'open') return;
- if (item.dataset.section === 'hero') {
+ const target = indexTargets[index];
+ if (target === heroPanel) {
   restartGalpi();
   return;
  }
- const target = indexTargets[index];
- const offset = target === filmIndex && compactFilm.matches ? siteHeader.offsetHeight : 0;
- scrollFromSectionIndex(Math.max(0,sectionStarts[target]-offset));
+ scrollFromSectionIndex(sectionDestination(target));
 }));
+for (const link of document.querySelectorAll('a[href="#film"]')) {
+ link.addEventListener('click',event=>{
+  if (event.button !== 0 || event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;
+  event.preventDefault();
+  jumpToSectionPosition(sectionDestination(filmPanel));
+ });
+}
 document.addEventListener('click',event=>{
  if (!indexTray.contains(event.target)) {
   if (indexPaper.contains(document.activeElement)) indexToggle.focus({preventScroll:true});
@@ -846,20 +964,17 @@ document.addEventListener('keydown',event=>{
 function syncScrollPanels() {
  framePending=false;
  const position=window.scrollY;
- siteHeader.classList.toggle('is-solid',position >= sectionStarts[1]);
- const headerSection = sectionStarts.findLastIndex(start=>start <= position + 1);
- siteHeader.dataset.backdrop = darkPanels[headerSection] ? 'dark' : 'light';
+ const headerPanel = panels.findLast(panel=>sectionBounds.get(panel).top <= position + 1) ?? heroPanel;
+ siteHeader.classList.toggle('is-solid',headerPanel !== heroPanel);
+ siteHeader.dataset.backdrop = headerPanel.matches('.film,.closing') ? 'dark' : 'light';
  // Sample the section behind the folder, with a small dead zone at its edges.
  const folderPosition = position + indexTray.offsetTop + indexTray.offsetHeight / 2;
- if (folderPosition < sectionStarts[folderSection] - 3 ||
-     folderPosition > (sectionStarts[folderSection + 1] ?? Infinity) + 3) {
-  folderSection = Math.max(0,sectionStarts.findLastIndex(start=>start <= folderPosition));
-  sectionIndex.dataset.backdrop = darkPanels[folderSection] ? 'dark' : 'light';
+ const {top:folderTop,bottom:folderBottom} = sectionBounds.get(folderPanel);
+ if (folderPosition < folderTop - 3 || folderPosition > folderBottom + 3) {
+  folderPanel = panels.findLast(panel=>sectionBounds.get(panel).top <= folderPosition) ?? heroPanel;
+  sectionIndex.dataset.backdrop = folderPanel.matches('.film,.closing') ? 'dark' : 'light';
  }
- const nextIndex = Math.max(0,indexTargets.findLastIndex(index=>{
-  const offset = index === filmIndex && compactFilm.matches ? siteHeader.offsetHeight : 0;
-  return position >= sectionStarts[index] - offset - 1;
- }));
+ const nextIndex = Math.max(0,indexTargets.findLastIndex(panel=>position >= sectionDestination(panel) - 1));
  if (nextIndex !== currentIndex) {
   indexItems[currentIndex].removeAttribute('aria-current');
   indexItems[nextIndex].setAttribute('aria-current','location');
@@ -872,9 +987,9 @@ function syncScrollPanels() {
   return progress*progress*(3-2*progress);
  };
  panels.forEach((section,index)=>{
-  const entering=index===0 ? 1 : ease((position-sectionStarts[index]+height)/height);
-  const next=sectionStarts[index+1];
-  const leaving=next===undefined ? 0 : ease((position-next+height)/height);
+  const {top,bottom} = sectionBounds.get(section);
+  const entering = section === heroPanel ? 1 : ease((position-top+height)/height);
+  const leaving = index === panels.length - 1 ? 0 : ease((position-bottom+height)/height);
   section.style.setProperty('--panel-enter',String(.6+.4*entering));
   section.style.setProperty('--panel-content',String(1-.45*leaving));
  });
@@ -884,12 +999,12 @@ function measureScrollPanels() {
  const height=window.innerHeight;
  let start=0;
  const stops=[];
- sectionStarts=panels.map((section,index)=>{
-  const top=start;
-  const panelHeight=section.offsetHeight;
-  start+=panelHeight;
+ sectionBounds = new Map(panels.map(section=>{
+  const top = start;
+  const panelHeight = section.offsetHeight;
+  start += panelHeight;
   section.style.setProperty('--panel-top',Math.min(0,height-panelHeight)+'px');
-  if(index>0){
+  if(section !== heroPanel){
    for(const offset of [height/2,0]){
     const stop=document.createElement('span');
     stop.className='scroll-checkpoint';
@@ -897,8 +1012,8 @@ function measureScrollPanels() {
     stops.push(stop);
    }
   }
-  return top;
- });
+  return [section,{top,bottom:start}];
+ }));
  checkpoints.replaceChildren(...stops);
  syncScrollPanels();
 }
@@ -932,14 +1047,42 @@ choices.append(...waves);
 const bloom = get('bloom');
 const shelf = get('shelf');
 const ending = get('ending');
+const recommendationCopy = get('recommendation-copy');
+const recommendationGuide = get('recommendation-guide');
 const status = get('status');
 let picked = null;
 const recommendationCount = 4;
 const bookAngles = [-1.8,-.6,.6,1.8];
 const bookDrift = [[1.25,4.7,-.4],[2,5.6,-2.1],[1.5,4.3,-1.3],[1.75,5.2,-3.2]];
 let activeCover = null;
-let selectedDrift = 'none';
+let detailRevision = 0;
 const detail = get('book-detail');
+const detailCoverPreview = detail.querySelector('.detail-cover-preview');
+const selectedBookGroup = document.createElement('div');
+selectedBookGroup.className = 'selected-book-group';
+selectedBookGroup.setAttribute('role','group');
+selectedBookGroup.setAttribute('aria-label','선택된 책 상세 영역');
+
+function getBookCovers() {
+ return [...shelf.querySelectorAll('.cover')];
+}
+
+function releaseBookGroup() {
+ if (!selectedBookGroup.parentElement) return;
+ selectedBookGroup.before(selectedBookGroup.querySelector('.cover'));
+ recommendationGuide.after(detail);
+ selectedBookGroup.remove();
+ detailCoverPreview.hidden = true;
+ detailCoverPreview.removeAttribute('src');
+}
+
+function groupSelectedBook(cover,book) {
+ releaseBookGroup();
+ cover.before(selectedBookGroup);
+ selectedBookGroup.append(cover,detail);
+ detailCoverPreview.hidden = !book.cover;
+ if (book.cover) detailCoverPreview.src = media(book.cover);
+}
 const ease = 'cubic-bezier(.16, 1, .3, 1)';
 
 function motion(node, frames, duration, easing = ease) {
@@ -979,6 +1122,8 @@ function makeCover(book, theme) {
  cover.type = 'button';
  cover.className = 'cover';
  cover.setAttribute('aria-label', book.title + ' 정보 보기');
+ cover.setAttribute('aria-pressed','false');
+ cover.setAttribute('aria-controls','book-detail');
  const floating = document.createElement('span');
  floating.className = 'cover-float';
  const visual = document.createElement('span');
@@ -986,7 +1131,7 @@ function makeCover(book, theme) {
  renderBookCover(visual,book);
  floating.append(visual);
  cover.append(floating);
- cover.addEventListener('click',()=>showBookDetail(cover,book,theme));
+ cover.addEventListener('click',event=>showBookDetail(cover,book,theme,event.detail === 0));
  shelf.append(cover);
  return cover;
 }
@@ -996,28 +1141,49 @@ function bookTransform(x,y,angle=0,scale=1) {
 }
 
 function layoutBookGroup() {
- const covers = [...shelf.children];
+ const covers = getBookCovers();
  const rowWidth = ending.offsetWidth * .9;
- const height = stage.clientHeight;
- const top = siteHeader.offsetHeight + 12;
- const previousLift = parseFloat(stage.style.getPropertyValue('--ending-lift')) || 0;
- const bottom = ending.offsetTop + previousLift - Math.min(32, height * .035);
+ const height = window.innerHeight;
+ const headerHeight = siteHeader.offsetHeight;
+ const compact = matchMedia("(max-width:720px)").matches;
+ const twoRows = matchMedia("(max-width:520px)").matches;
+ const actionsHeight = ending.offsetHeight;
+ const copyHeight = recommendationCopy.offsetHeight;
+ const actionGap = parseFloat(getComputedStyle(ending.firstElementChild).rowGap);
+ const bottomInset = Math.max(16,Math.min(48,height*.04));
+ const previousEndingHeight = compact ? copyHeight + actionGap + actionsHeight : Math.max(copyHeight,actionsHeight);
+ // Use the previous cover sizing budget. Give short two-row layouts the room of the existing mobile breakpoint.
+ const sizingHeight = twoRows ? Math.max(620,height) : height;
+ const previousTop = headerHeight + 12;
+ const previousBottom = sizingHeight - bottomInset - previousEndingHeight - Math.min(32,sizingHeight*.035);
  const stepY = Math.max(4,Math.min(18,height*.02));
- const twoRows = matchMedia('(max-width:520px) and (min-height:620px)').matches;
  const diagonalHeight = twoRows ? 12 : stepY * (recommendationCount - 1);
  const rowGap = twoRows ? 16 : 0;
  const naturalWidth = Math.max(156,Math.min(stage.clientWidth*.21,263));
  const width = Math.max(28,Math.min(
   naturalWidth,rowWidth/(twoRows ? 2.25 : 4.18),
-  (bottom-top-diagonalHeight-rowGap-16)/(twoRows ? 3 : 1.5)
+  (previousBottom-previousTop-diagonalHeight-rowGap-16)/(twoRows ? 3 : 1.5)
  ));
- const centerY = (top+bottom)/2;
  const horizontalTravel = Math.max(0,rowWidth-width*1.05);
  const groupHeight = width*(twoRows ? 3 : 1.5)+diagonalHeight+rowGap;
- const lift = Math.max(0,(bottom-top-groupHeight-16)/2);
- stage.style.setProperty('--book-width',`${width}px`);
- stage.style.setProperty('--book-center',`${centerY}px`);
- stage.style.setProperty('--ending-lift',`${Math.round(lift)}px`);
+ // Account for the existing cover tilt and drift without measuring animated rectangles.
+ const halfGroup = groupHeight/2 + width*Math.sin(Math.PI/100)/2 + 2;
+ const tight = height <= 620;
+ const copyTop = headerHeight + (tight ? 12 : 24);
+ const guideGap = tight ? 12 : 16;
+ const guideHeight = recommendationGuide.offsetHeight;
+ const actionClearance = compact ? 12 : 8;
+ const centerY = copyTop + copyHeight + (tight ? 10 : 14) + halfGroup;
+ const previousLift = Math.max(0,Math.round((previousBottom-previousTop-groupHeight-16)/2));
+ const earliestActionTop = centerY + halfGroup + guideGap + guideHeight + actionClearance;
+ const stageHeight = Math.ceil(Math.max(height,earliestActionTop + bottomInset + actionsHeight));
+ const lift = Math.max(0,Math.min(previousLift,stageHeight-bottomInset-actionsHeight-earliestActionTop));
+ stage.style.setProperty('--recommendation-height',stageHeight+'px');
+ stage.style.setProperty('--recommendation-copy-top',copyTop+'px');
+ stage.style.setProperty('--recommendation-guide-top',(centerY+halfGroup+guideGap)+'px');
+ stage.style.setProperty('--book-width',width+'px');
+ stage.style.setProperty('--book-center',centerY+'px');
+ stage.style.setProperty('--ending-lift',lift+'px');
  covers.forEach((cover,index)=>{
   const progress = covers.length === 1 ? 0 : index/(covers.length-1)-.5;
   const column = twoRows && covers.length > 1 ? index%2-.5 : progress;
@@ -1026,7 +1192,6 @@ function layoutBookGroup() {
   const y = diagonalHeight*progress+rowOffset;
   const [bob,period,delay] = bookDrift[index];
   cover.style.setProperty('--book-layout',bookTransform(x,y,bookAngles[index]));
-  cover.style.setProperty('--book-away',bookTransform(-stage.clientWidth*.70 + x*.55,y-12,bookAngles[index]-8,.92));
   cover.style.setProperty('--book-order',index);
   cover.style.setProperty('--book-bob',`${bob}px`);
   cover.style.setProperty('--book-period',`${period}s`);
@@ -1035,32 +1200,90 @@ function layoutBookGroup() {
 }
 
 function layoutBookDetail(cover) {
- const width = stage.clientWidth;
- const height = stage.clientHeight;
- const headerHeight = siteHeader.offsetHeight;
- const contentWidth = ending.offsetWidth;
- const contentLeft = (width-contentWidth)/2;
- const gap = Math.max(16,Math.min(64,contentWidth*.045));
- const leftColumn = (contentWidth-gap)*.44;
- const panelWidth = contentWidth-leftColumn-gap;
- // Target 175% of the previous detail cover, with room for both columns on small screens.
- const previousWidth = height <= 580
-  ? Math.max(72,Math.min(height*.22,130))
-  : Math.max(104,Math.min(width*.14,175));
- const coverWidth = Math.min(previousWidth*1.12*1.75,leftColumn,(height-headerHeight-40)/1.5);
- const centerX = contentLeft+leftColumn/2;
- const centerY = (height+headerHeight)/2;
- const scale = coverWidth/cover.offsetWidth;
- cover.style.setProperty('--book-selected',bookTransform(centerX-cover.offsetLeft,centerY-cover.offsetTop,0,scale));
- detail.style.setProperty('--detail-left',`${contentLeft+leftColumn+gap}px`);
- detail.style.setProperty('--detail-y',`${centerY}px`);
- detail.style.setProperty('--detail-width',`${panelWidth}px`);
+ const covers = getBookCovers();
+ const selected = covers.indexOf(cover);
+ const stageWidth = stage.clientWidth;
+ const availableWidth = stageWidth*.89;
+ const baseWidth = cover.offsetWidth;
+ const bookGap = 20;
+ const panelGap = 24;
+ const cardPadding = 18;
+ const cardGap = 32;
+ const preferredPanelWidth = Math.max(380,Math.min(440,availableWidth*.32));
+ const previousFit = (availableWidth-preferredPanelWidth-78)/covers.length;
+ const selectedWidth = Math.min(baseWidth*.85,previousFit);
+ const smallWidth = selectedWidth*.8;
+ const cardWidth = selectedWidth+panelGap+preferredPanelWidth+2*cardPadding;
+ const before = selected;
+ const after = covers.length-selected-1;
+ const precedingGap = before ? cardGap+(before-1)*bookGap : 0;
+ const followingGap = after ? cardGap+(after-1)*bookGap : 0;
+ const fullWidth = (before+after)*smallWidth+precedingGap+followingGap+cardWidth;
+ const inline = stageWidth > 720 && previousFit >= Math.max(96,baseWidth*.74) && fullWidth <= availableWidth;
+ const panelWidth = inline ? preferredPanelWidth : ending.offsetWidth;
+ shelf.dataset.detailLayout = inline ? 'inline' : 'below';
+ detail.style.setProperty('--detail-width',panelWidth+'px');
+ const detailHeight = detail.offsetHeight;
+ const bottomInset = Math.max(16,Math.min(48,innerHeight*.04));
+ const originalLift = parseFloat(stage.style.getPropertyValue('--ending-lift'));
+ const startY = recommendationCopy.offsetTop+recommendationCopy.offsetHeight;
+ let panelLeft = (stageWidth-panelWidth)/2;
+ let panelTop;
+ let contentBottom;
+ const placeBook = (item,x,y,width)=>{
+  item.style.setProperty('--book-detail-layout',bookTransform(x-item.offsetLeft,y-item.offsetTop,0,width/baseWidth));
+ };
+ if (inline) {
+  const groupLeft = (stageWidth-fullWidth)/2;
+  const cardLeft = groupLeft+before*smallWidth+precedingGap;
+  const cardTop = startY+16;
+  const cardHeight = Math.max(selectedWidth*1.5,detailHeight)+2*cardPadding;
+  const centerY = cardTop+cardHeight/2;
+  panelLeft = cardLeft+cardPadding+selectedWidth+panelGap;
+  panelTop = centerY-detailHeight/2;
+  contentBottom = cardTop+cardHeight;
+  selectedBookGroup.style.setProperty('--group-left',cardLeft+'px');
+  selectedBookGroup.style.setProperty('--group-top',cardTop+'px');
+  selectedBookGroup.style.setProperty('--group-width',cardWidth+'px');
+  selectedBookGroup.style.setProperty('--group-height',cardHeight+'px');
+  covers.forEach((item,index)=>{
+   if (index === selected) {
+    placeBook(item,cardLeft+cardPadding+selectedWidth/2,centerY,selectedWidth);
+    return;
+   }
+   const left = index < selected ? groupLeft+index*(smallWidth+bookGap)
+    : cardLeft+cardWidth+cardGap+(index-selected-1)*(smallWidth+bookGap);
+   placeBook(item,left+smallWidth/2,centerY,smallWidth);
+  });
+ } else {
+  const columns = matchMedia("(max-width:520px)").matches ? 2 : covers.length;
+  const rowSpan = ending.offsetWidth*.9;
+  let top = startY+14;
+  for (let start=0;start<covers.length;start+=columns) {
+   const row = covers.slice(start,start+columns);
+   const widths = row.map(item=>item === cover ? baseWidth : baseWidth*.8);
+   const rowHeight = Math.max(...widths)*1.5;
+   const sumWidths = widths.reduce((total,width)=>total+width,0);
+   const gap = Math.max(0,(rowSpan-sumWidths)/(row.length-1));
+   let left = (stageWidth-sumWidths-gap*(row.length-1))/2;
+   row.forEach((item,index)=>{
+    placeBook(item,left+widths[index]/2,top+rowHeight/2,widths[index]);
+    left += widths[index]+gap;
+   });
+   top += rowHeight+16;
+  }
+  panelTop = top+4;
+  contentBottom = panelTop+detailHeight;
+ }
+ detail.style.setProperty('--detail-left',panelLeft+'px');
+ detail.style.setProperty('--detail-top',panelTop+'px');
+ stage.style.setProperty('--detail-height',Math.ceil(contentBottom+16+ending.offsetHeight+bottomInset+originalLift)+'px');
 }
 
 function alignCovers() {
- if (!shelf.children.length) return;
+ if (!getBookCovers().length) return;
  layoutBookGroup();
- if (activeCover) layoutBookDetail(activeCover);
+ if (activeCover && !detail.hidden) layoutBookDetail(activeCover);
 }
 
 function finishBookTransitions(...elements) {
@@ -1068,62 +1291,75 @@ function finishBookTransitions(...elements) {
   .filter(animation=>animation instanceof CSSTransition).map(animation=>animation.finished)));
 }
 
-async function showBookDetail(cover,book,theme) {
- if (stage.dataset.phase !== 'collection') return;
+async function showBookDetail(cover,book,theme,keyboard) {
+ const phase = stage.dataset.phase;
+ if (phase !== 'collection' && !phase.startsWith('detail')) return;
+ if (activeCover === cover && phase !== 'detail-exit') return;
+ const firstOpen = phase === 'collection' || phase === 'detail-exit';
+ const revision = ++detailRevision;
  stage.dataset.phase = 'detail-enter';
+ activeCover?.setAttribute('aria-pressed','false');
  activeCover = cover;
- const surface = cover.firstElementChild;
- selectedDrift = getComputedStyle(surface).transform;
- layoutBookDetail(cover);
- cover.classList.add('is-selected');
+ cover.setAttribute('aria-pressed','true');
+ detail.inert = true;
+ detail.classList.remove('is-visible');
+ await finishBookTransitions(detail);
+ if (revision !== detailRevision) return;
  get('detail-context').textContent = theme.name + ' 추천 · 갈피의 가상 도서';
  get('detail-title').textContent = book.title;
  get('detail-author').textContent = book.author;
- get('detail-meta').textContent = book.genre + ' · 예상 독서 시간 ' + book.minutes + '분';
+ get('detail-meta').textContent = book.genre;
+ get('detail-minutes').textContent = book.minutes;
+ get('detail-time').setAttribute('aria-label',book.minutes + '분');
  get('detail-copy').textContent = book.description;
  get('detail-reason').textContent = book.reason;
  get('detail-keywords').textContent = book.keywords.join(' · ');
- shelf.inert = true;
- ending.hidden = true;
+ groupSelectedBook(cover,book);
  detail.hidden = false;
- detail.scrollTop = 0;
- // Resolve the initial hidden style before starting the panel transition.
- getComputedStyle(detail).opacity;
- shelf.classList.add('has-selection','is-shifted');
+ layoutBookDetail(cover);
+ await finishBookTransitions(...getBookCovers());
+ if (revision !== detailRevision) return;
  detail.classList.add('is-visible');
- await Promise.all([
-  motion(surface,[{transform:selectedDrift},{transform:'none'}],420),
-  finishBookTransitions(detail,...shelf.children)
- ]);
- stage.dataset.phase = 'detail';
  detail.inert = false;
- get('detail-title').focus({preventScroll:true});
+ stage.dataset.phase = 'detail';
+ if (keyboard) get('detail-title').focus({preventScroll:true});
+ const detailTop = detail.getBoundingClientRect().top;
+ if (shelf.dataset.detailLayout === 'below' && (firstOpen || keyboard) && detailTop > innerHeight - 110) {
+  window.scrollBy({top:detailTop-Math.max(siteHeader.offsetHeight+12,innerHeight*.45),behavior:reduced.matches?'instant':'smooth'});
+ }
+}
+
+function clearBookDetail() {
+ detailRevision++;
+ activeCover?.setAttribute('aria-pressed','false');
+ activeCover = null;
+ detail.inert = true;
+ detail.hidden = true;
+ detail.classList.remove('is-visible');
+ releaseBookGroup();
+ delete shelf.dataset.detailLayout;
+ stage.style.removeProperty('--detail-height');
 }
 
 async function restoreBookGroup() {
- if (stage.dataset.phase !== 'detail') return;
+ if (!activeCover || stage.dataset.phase === 'detail-exit') return;
+ const revision = ++detailRevision;
+ const cover = activeCover;
  stage.dataset.phase = 'detail-exit';
  detail.inert = true;
  detail.classList.remove('is-visible');
  await finishBookTransitions(detail);
- detail.hidden = true;
- const cover = activeCover;
- const surface = cover.firstElementChild;
- shelf.classList.remove('has-selection');
- await Promise.all([
-  motion(surface,[{transform:'none'},{transform:selectedDrift}],480),
-  finishBookTransitions(cover)
- ]);
- shelf.classList.remove('is-shifted');
- await finishBookTransitions(...shelf.children);
- surface.getAnimations().filter(animation=>!(animation instanceof CSSAnimation)).forEach(animation=>animation.cancel());
- cover.classList.remove('is-selected');
- activeCover = null;
- ending.hidden = false;
+ if (revision !== detailRevision) return;
+ clearBookDetail();
+ const closingRevision = detailRevision;
+ await finishBookTransitions(...getBookCovers());
+ if (closingRevision !== detailRevision) return;
  stage.dataset.phase = 'collection';
- shelf.inert = false;
- alignCovers();
  cover.focus({preventScroll:true});
+ const bounds = cover.getBoundingClientRect();
+ if (bounds.bottom > innerHeight || bounds.top < siteHeader.offsetHeight) {
+  cover.scrollIntoView({block:'center',behavior:reduced.matches?'instant':'smooth'});
+ }
 }
 
 const bottleImages = Object.fromEntries(['sealed','empty','cork','roll'].map(name => {
@@ -1142,11 +1378,25 @@ function bottleImage(name) {
 let bottleLabelCount = 0;
 const svgNamespace = 'http://www.w3.org/2000/svg';
 
+// Trace the alpha contours of the original 16px and 24px label images.
+const bottleIcons = {
+ "akar-icons_sun.png": ["24 24","M11.72 1.00Q11.50 1.00 11.39 1.11L11.11 1.39Q11.00 1.50 10.99 1.72L10.96 2.28Q10.94 2.50 10.96 2.72L10.99 3.28Q11.00 3.50 11.11 3.61L11.39 3.89Q11.50 4.00 11.72 4.00L12.28 4.00Q12.50 4.00 12.61 3.89L12.89 3.61Q13.00 3.50 13.01 3.28L13.04 2.72Q13.06 2.50 13.04 2.28L13.01 1.72Q13.00 1.50 12.89 1.39L12.61 1.11Q12.50 1.00 12.28 1.00ZM3.72 3.00Q3.50 3.00 3.39 3.11L3.11 3.39Q3.00 3.50 3.00 3.72L3.00 4.28Q3.00 4.50 3.11 4.63L3.39 4.95Q3.50 5.08 3.59 5.17L3.83 5.41Q3.92 5.50 4.05 5.63L4.37 5.95Q4.50 6.08 4.69 6.17L5.16 6.41Q5.35 6.50 5.38 6.53L5.47 6.59Q5.50 6.61 5.53 6.59L5.62 6.53Q5.65 6.50 5.84 6.31L6.31 5.84Q6.50 5.65 6.53 5.62L6.59 5.53Q6.61 5.50 6.59 5.47L6.53 5.38Q6.50 5.35 6.41 5.16L6.17 4.69Q6.08 4.50 5.95 4.37L5.63 4.05Q5.50 3.92 5.41 3.83L5.17 3.59Q5.08 3.50 4.95 3.39L4.63 3.11Q4.50 3.00 4.28 3.00ZM19.72 3.00Q19.50 3.00 19.37 3.11L19.05 3.39Q18.92 3.50 18.83 3.59L18.59 3.83Q18.50 3.92 18.37 4.05L18.05 4.37Q17.92 4.50 17.83 4.69L17.59 5.16Q17.50 5.35 17.47 5.38L17.41 5.47Q17.39 5.50 17.41 5.53L17.47 5.62Q17.50 5.65 17.69 5.84L18.16 6.31Q18.35 6.50 18.38 6.53L18.47 6.59Q18.50 6.61 18.53 6.59L18.62 6.53Q18.65 6.50 18.84 6.41L19.31 6.17Q19.50 6.08 19.63 5.95L19.95 5.63Q20.08 5.50 20.17 5.41L20.41 5.17Q20.50 5.08 20.61 4.95L20.89 4.63Q21.00 4.50 21.00 4.28L21.00 3.72Q21.00 3.50 20.89 3.39L20.61 3.11Q20.50 3.00 20.28 3.00ZM10.72 7.06Q10.50 7.09 10.36 7.18L10.02 7.41Q9.88 7.50 9.80 7.56L9.58 7.70Q9.50 7.75 9.28 7.89L8.72 8.24Q8.50 8.38 8.47 8.41L8.41 8.47Q8.38 8.50 8.21 8.72L7.77 9.28Q7.60 9.50 7.58 9.54L7.52 9.64Q7.50 9.67 7.41 9.86L7.18 10.32Q7.09 10.50 7.06 10.72L6.97 11.28Q6.94 11.50 6.95 11.72L6.96 12.28Q6.97 12.50 7.00 12.72L7.06 13.28Q7.09 13.50 7.18 13.64L7.41 13.98Q7.50 14.12 7.56 14.20L7.70 14.42Q7.75 14.50 7.89 14.72L8.25 15.28Q8.39 15.50 8.41 15.53L8.47 15.59Q8.50 15.61 8.72 15.79L9.28 16.22Q9.50 16.40 9.54 16.42L9.64 16.48Q9.67 16.50 9.86 16.59L10.32 16.82Q10.50 16.91 10.72 16.94L11.28 17.03Q11.50 17.06 11.72 17.05L12.28 17.04Q12.50 17.03 12.72 17.00L13.28 16.94Q13.50 16.91 13.63 16.82L13.98 16.59Q14.11 16.50 14.20 16.44L14.41 16.30Q14.50 16.24 14.72 16.10L15.28 15.75Q15.50 15.61 15.53 15.59L15.59 15.53Q15.61 15.50 15.78 15.28L16.22 14.72Q16.39 14.50 16.41 14.46L16.48 14.36Q16.50 14.32 16.59 14.14L16.82 13.68Q16.91 13.50 16.94 13.28L17.03 12.72Q17.06 12.50 17.05 12.28L17.04 11.72Q17.03 11.50 17.00 11.28L16.94 10.72Q16.91 10.50 16.82 10.36L16.59 10.02Q16.50 9.88 16.44 9.80L16.30 9.58Q16.25 9.50 16.11 9.28L15.76 8.72Q15.62 8.50 15.59 8.47L15.53 8.41Q15.50 8.38 15.28 8.21L14.72 7.78Q14.50 7.61 14.46 7.59L14.36 7.52Q14.32 7.50 14.14 7.41L13.68 7.18Q13.50 7.09 13.28 7.06L12.72 6.97Q12.50 6.94 12.28 6.95L11.72 6.96Q11.50 6.97 11.28 7.00ZM11.72 9.10Q11.50 9.10 11.31 9.19L10.82 9.41Q10.63 9.50 10.60 9.53L10.53 9.59Q10.50 9.61 10.28 9.81L9.72 10.30Q9.50 10.49 9.50 10.49L9.49 10.50Q9.49 10.50 9.40 10.72L9.18 11.28Q9.10 11.50 9.10 11.72L9.10 12.28Q9.10 12.50 9.19 12.69L9.41 13.18Q9.50 13.37 9.53 13.40L9.59 13.47Q9.61 13.50 9.81 13.72L10.30 14.28Q10.50 14.50 10.50 14.50L10.50 14.50Q10.50 14.50 10.72 14.59L11.28 14.82Q11.50 14.90 11.72 14.90L12.28 14.90Q12.50 14.90 12.69 14.81L13.17 14.59Q13.36 14.50 13.39 14.47L13.47 14.41Q13.50 14.38 13.72 14.19L14.28 13.70Q14.50 13.50 14.50 13.50L14.50 13.50Q14.50 13.50 14.59 13.28L14.82 12.72Q14.90 12.50 14.90 12.28L14.90 11.72Q14.90 11.50 14.81 11.31L14.59 10.82Q14.50 10.63 14.47 10.60L14.41 10.53Q14.39 10.50 14.19 10.28L13.70 9.72Q13.50 9.50 13.50 9.50L13.50 9.50Q13.50 9.50 13.28 9.41L12.72 9.18Q12.50 9.10 12.28 9.10ZM1.72 10.99Q1.50 11.00 1.39 11.11L1.11 11.39Q1.00 11.50 1.00 11.72L1.00 12.28Q1.00 12.50 1.11 12.61L1.39 12.89Q1.50 13.00 1.72 13.01L2.28 13.04Q2.50 13.06 2.72 13.04L3.28 13.01Q3.50 13.00 3.61 12.89L3.89 12.61Q4.00 12.50 4.00 12.28L4.00 11.72Q4.00 11.50 3.89 11.39L3.61 11.11Q3.50 11.00 3.28 10.99L2.72 10.96Q2.50 10.94 2.28 10.96ZM20.72 10.99Q20.50 11.00 20.39 11.11L20.11 11.39Q20.00 11.50 20.00 11.72L20.00 12.28Q20.00 12.50 20.11 12.61L20.39 12.89Q20.50 13.00 20.72 13.01L21.28 13.04Q21.50 13.06 21.72 13.04L22.28 13.01Q22.50 13.00 22.61 12.89L22.89 12.61Q23.00 12.50 23.00 12.28L23.00 11.72Q23.00 11.50 22.89 11.39L22.61 11.11Q22.50 11.00 22.28 10.99L21.72 10.96Q21.50 10.94 21.28 10.96ZM5.53 17.41Q5.50 17.39 5.47 17.41L5.38 17.47Q5.35 17.50 5.16 17.59L4.69 17.83Q4.50 17.92 4.37 18.05L4.05 18.37Q3.92 18.50 3.83 18.59L3.59 18.83Q3.50 18.92 3.39 19.05L3.11 19.37Q3.00 19.50 3.00 19.72L3.00 20.28Q3.00 20.50 3.11 20.61L3.39 20.89Q3.50 21.00 3.72 21.00L4.28 21.00Q4.50 21.00 4.63 20.89L4.95 20.61Q5.08 20.50 5.17 20.41L5.41 20.17Q5.50 20.08 5.63 19.95L5.95 19.63Q6.08 19.50 6.17 19.31L6.41 18.84Q6.50 18.65 6.53 18.62L6.59 18.53Q6.61 18.50 6.59 18.47L6.53 18.38Q6.50 18.35 6.31 18.16L5.84 17.69Q5.65 17.50 5.62 17.47ZM18.53 17.41Q18.50 17.39 18.47 17.41L18.38 17.47Q18.35 17.50 18.16 17.69L17.69 18.16Q17.50 18.35 17.47 18.38L17.41 18.47Q17.39 18.50 17.41 18.53L17.47 18.62Q17.50 18.65 17.59 18.84L17.83 19.31Q17.92 19.50 18.05 19.63L18.37 19.95Q18.50 20.08 18.59 20.17L18.83 20.41Q18.92 20.50 19.05 20.61L19.37 20.89Q19.50 21.00 19.72 21.00L20.28 21.00Q20.50 21.00 20.61 20.89L20.89 20.61Q21.00 20.50 21.00 20.28L21.00 19.72Q21.00 19.50 20.89 19.37L20.61 19.05Q20.50 18.92 20.41 18.83L20.17 18.59Q20.08 18.50 19.95 18.37L19.63 18.05Q19.50 17.92 19.31 17.83L18.84 17.59Q18.65 17.50 18.62 17.47ZM11.72 20.00Q11.50 20.00 11.39 20.11L11.11 20.39Q11.00 20.50 10.99 20.72L10.96 21.28Q10.94 21.50 10.96 21.72L10.99 22.28Q11.00 22.50 11.11 22.61L11.39 22.89Q11.50 23.00 11.72 23.00L12.28 23.00Q12.50 23.00 12.61 22.89L12.89 22.61Q13.00 22.50 13.01 22.28L13.04 21.72Q13.06 21.50 13.04 21.28L13.01 20.72Q13.00 20.50 12.89 20.39L12.61 20.11Q12.50 20.00 12.28 20.00Z"],
+ "bi_leaf.png": ["16 16","M0.72 1.60Q0.50 1.55 0.45 1.76L0.33 2.29Q0.29 2.50 0.26 2.72L0.17 3.28Q0.14 3.50 0.14 3.72L0.14 4.28Q0.14 4.50 0.16 4.72L0.19 5.28Q0.21 5.50 0.22 5.72L0.27 6.28Q0.29 6.50 0.33 6.64L0.45 7.01Q0.50 7.15 0.55 7.23L0.66 7.42Q0.71 7.50 0.76 7.72L0.88 8.28Q0.93 8.50 0.97 8.72L1.05 9.28Q1.09 9.50 1.18 9.64L1.41 9.98Q1.50 10.12 1.56 10.20L1.72 10.42Q1.78 10.50 1.91 10.72L2.25 11.28Q2.39 11.50 2.41 11.53L2.47 11.59Q2.50 11.61 2.69 11.81L3.19 12.31Q3.39 12.50 3.41 12.53L3.47 12.59Q3.50 12.61 3.72 12.72L4.28 12.98Q4.50 13.08 4.64 13.17L4.99 13.41Q5.13 13.50 5.21 13.56L5.42 13.73Q5.50 13.79 5.72 13.83L6.28 13.92Q6.50 13.96 6.72 13.98L7.28 14.04Q7.50 14.06 7.72 14.06L8.28 14.06Q8.50 14.06 8.72 14.05L9.28 14.04Q9.50 14.03 9.72 14.00L10.28 13.94Q10.50 13.91 10.72 13.85L11.28 13.68Q11.50 13.61 11.53 13.59L11.60 13.53Q11.63 13.50 11.82 13.40L12.31 13.14Q12.50 13.03 12.72 13.13L13.28 13.39Q13.50 13.48 13.50 13.49L13.51 13.50Q13.51 13.50 13.60 13.72L13.82 14.28Q13.90 14.50 13.93 14.72L13.98 15.28Q14.00 15.50 14.11 15.61L14.39 15.89Q14.50 16.00 14.72 16.00L15.28 16.00Q15.50 16.00 15.61 15.89L15.89 15.61Q16.00 15.50 16.00 15.28L16.02 14.72Q16.03 14.50 16.00 14.28L15.94 13.72Q15.91 13.50 15.82 13.28L15.59 12.73Q15.50 12.52 15.50 12.51L15.49 12.50Q15.49 12.50 15.39 12.28L15.13 11.72Q15.03 11.50 14.92 11.33L14.62 10.90Q14.50 10.73 14.46 10.68L14.35 10.55Q14.31 10.50 14.35 10.28L14.44 9.72Q14.48 9.50 14.49 9.48L14.50 9.43Q14.50 9.41 14.53 9.21L14.59 8.70Q14.61 8.50 14.59 8.30L14.53 7.79Q14.50 7.59 14.49 7.57L14.48 7.52Q14.47 7.50 14.38 7.28L14.16 6.72Q14.07 6.50 13.99 6.28L13.79 5.72Q13.71 5.50 13.67 5.45L13.55 5.33Q13.50 5.29 13.33 5.11L12.89 4.67Q12.71 4.50 12.67 4.45L12.55 4.33Q12.50 4.29 12.28 4.21L11.72 4.00Q11.50 3.92 11.28 3.84L10.72 3.63Q10.50 3.55 10.48 3.54L10.43 3.51Q10.41 3.50 10.21 3.47L9.70 3.41Q9.50 3.39 9.28 3.39L8.72 3.39Q8.50 3.39 8.40 3.41L8.14 3.47Q8.03 3.50 7.92 3.56L7.62 3.70Q7.50 3.76 7.28 3.76L6.72 3.76Q6.50 3.76 6.38 3.70L6.08 3.56Q5.97 3.50 5.86 3.47L5.60 3.41Q5.50 3.39 5.28 3.33L4.72 3.20Q4.50 3.14 4.28 3.11L3.72 3.03Q3.50 3.00 3.28 2.93L2.72 2.73Q2.50 2.66 2.47 2.62L2.41 2.53Q2.38 2.50 2.19 2.34L1.69 1.94Q1.50 1.78 1.28 1.73ZM1.50 3.49Q1.50 3.49 1.49 3.49L1.48 3.50Q1.48 3.50 1.40 3.72L1.22 4.28Q1.15 4.50 1.17 4.72L1.21 5.28Q1.23 5.50 1.28 5.72L1.40 6.28Q1.45 6.50 1.46 6.51L1.49 6.52Q1.50 6.52 1.58 6.74L1.78 7.29Q1.86 7.50 1.90 7.72L2.02 8.28Q2.07 8.50 2.16 8.72L2.39 9.28Q2.48 9.50 2.49 9.50L2.50 9.51Q2.50 9.51 2.62 9.73L2.94 10.28Q3.07 10.50 3.16 10.61L3.40 10.89Q3.50 11.01 3.62 11.11L3.92 11.39Q4.04 11.50 4.14 11.59L4.40 11.83Q4.50 11.92 4.69 12.05L5.17 12.37Q5.36 12.50 5.39 12.56L5.47 12.71Q5.50 12.77 5.72 12.80L6.28 12.88Q6.50 12.91 6.72 12.91L7.28 12.93Q7.50 12.94 7.72 12.94L8.28 12.94Q8.50 12.94 8.72 12.93L9.28 12.90Q9.50 12.89 9.72 12.89L10.28 12.88Q10.50 12.88 10.61 12.80L10.90 12.58Q11.01 12.50 11.12 12.44L11.39 12.27Q11.50 12.21 11.66 12.05L12.05 11.66Q12.21 11.50 12.05 11.31L11.66 10.81Q11.50 10.61 11.47 10.59L11.38 10.53Q11.35 10.50 11.16 10.42L10.69 10.22Q10.50 10.14 10.28 10.10L9.72 10.00Q9.50 9.96 9.28 9.93L8.72 9.88Q8.50 9.86 8.33 9.78L7.88 9.58Q7.71 9.50 7.66 9.48L7.55 9.42Q7.50 9.40 7.28 9.33L6.72 9.15Q6.50 9.08 6.33 8.95L5.90 8.63Q5.73 8.50 5.68 8.45L5.55 8.32Q5.50 8.27 5.35 8.10L4.96 7.67Q4.81 7.50 4.96 7.38L5.35 7.08Q5.50 6.97 5.69 7.08L6.17 7.38Q6.36 7.50 6.39 7.53L6.47 7.61Q6.50 7.64 6.72 7.70L7.28 7.87Q7.50 7.94 7.72 7.97L8.28 8.06Q8.50 8.09 8.72 8.12L9.28 8.18Q9.50 8.21 9.72 8.25L10.28 8.35Q10.50 8.39 10.55 8.41L10.68 8.47Q10.73 8.50 10.90 8.56L11.33 8.70Q11.50 8.75 11.72 8.81L12.28 8.95Q12.50 9.00 12.69 8.89L13.19 8.61Q13.39 8.50 13.35 8.28L13.25 7.72Q13.21 7.50 13.15 7.28L12.99 6.72Q12.93 6.50 12.84 6.35L12.60 5.98Q12.50 5.83 12.43 5.76L12.27 5.57Q12.20 5.50 12.05 5.39L11.65 5.11Q11.50 5.00 11.28 4.93L10.72 4.78Q10.50 4.71 10.28 4.69L9.72 4.64Q9.50 4.61 9.28 4.61L8.72 4.61Q8.50 4.61 8.28 4.65L7.72 4.75Q7.50 4.79 7.28 4.79L6.72 4.79Q6.50 4.79 6.28 4.75L5.72 4.65Q5.50 4.61 5.43 4.59L5.26 4.53Q5.20 4.50 5.04 4.42L4.65 4.23Q4.50 4.15 4.28 4.14L3.72 4.09Q3.50 4.08 3.28 4.05L2.72 3.98Q2.50 3.96 2.28 3.86L1.73 3.60Q1.52 3.50 1.51 3.50Z"],
+ "hugeicons_user-round.png": ["24 24","M9.72 3.05Q9.50 3.09 9.39 3.18L9.11 3.41Q9.01 3.50 8.89 3.59L8.61 3.80Q8.50 3.89 8.37 4.02L8.02 4.37Q7.89 4.50 7.80 4.59L7.59 4.83Q7.50 4.92 7.39 5.05L7.11 5.37Q7.00 5.50 6.92 5.72L6.69 6.28Q6.60 6.50 6.58 6.55L6.52 6.66Q6.50 6.71 6.42 6.88L6.22 7.33Q6.14 7.50 6.13 7.72L6.10 8.28Q6.09 8.50 6.12 8.72L6.18 9.28Q6.21 9.50 6.27 9.71L6.44 10.26Q6.50 10.47 6.50 10.48L6.51 10.49Q6.51 10.50 6.61 10.72L6.87 11.28Q6.97 11.50 7.08 11.64L7.38 11.99Q7.50 12.13 7.58 12.21L7.79 12.42Q7.87 12.50 7.96 12.72L8.19 13.28Q8.29 13.50 8.11 13.62L7.67 13.92Q7.50 14.04 7.38 14.14L7.08 14.40Q6.96 14.50 6.86 14.59L6.60 14.83Q6.50 14.92 6.37 15.05L6.05 15.37Q5.92 15.50 5.83 15.64L5.59 15.99Q5.50 16.13 5.44 16.21L5.27 16.42Q5.21 16.50 5.13 16.72L4.94 17.28Q4.86 17.50 4.78 17.72L4.59 18.28Q4.51 18.50 4.51 18.51L4.50 18.52Q4.50 18.52 4.42 18.74L4.22 19.29Q4.14 19.50 4.14 19.72L4.14 20.28Q4.14 20.50 4.22 20.60L4.42 20.84Q4.50 20.94 4.72 20.94L5.28 20.95Q5.50 20.95 5.59 20.85L5.82 20.60Q5.91 20.50 5.92 20.28L5.95 19.72Q5.96 19.50 6.00 19.28L6.10 18.72Q6.14 18.50 6.22 18.31L6.42 17.84Q6.50 17.65 6.53 17.62L6.59 17.53Q6.61 17.50 6.74 17.28L7.06 16.72Q7.19 16.50 7.26 16.43L7.43 16.24Q7.50 16.16 7.68 16.02L8.12 15.65Q8.30 15.50 8.34 15.46L8.46 15.36Q8.50 15.31 8.72 15.23L9.28 15.00Q9.50 14.91 9.72 14.82L10.27 14.59Q10.48 14.50 10.49 14.50L10.50 14.49Q10.50 14.49 10.72 14.45L11.28 14.35Q11.50 14.31 11.72 14.29L12.28 14.26Q12.50 14.24 12.72 14.30L13.28 14.44Q13.50 14.49 13.50 14.49L13.51 14.50Q13.52 14.50 13.73 14.59L14.28 14.82Q14.50 14.91 14.72 15.02L15.28 15.29Q15.50 15.40 15.53 15.42L15.59 15.48Q15.62 15.50 15.81 15.65L16.31 16.02Q16.50 16.16 16.57 16.24L16.74 16.43Q16.81 16.50 16.94 16.72L17.26 17.28Q17.39 17.50 17.41 17.53L17.47 17.60Q17.50 17.63 17.59 17.82L17.81 18.31Q17.90 18.50 17.93 18.72L17.98 19.28Q18.00 19.50 18.03 19.72L18.11 20.28Q18.14 20.50 18.22 20.60L18.42 20.84Q18.50 20.94 18.72 20.94L19.28 20.95Q19.50 20.95 19.59 20.85L19.82 20.60Q19.91 20.50 19.90 20.28L19.87 19.72Q19.86 19.50 19.80 19.28L19.67 18.72Q19.61 18.50 19.59 18.46L19.53 18.36Q19.50 18.32 19.43 18.14L19.26 17.68Q19.19 17.50 19.10 17.28L18.88 16.72Q18.79 16.50 18.73 16.43L18.56 16.25Q18.50 16.17 18.40 16.03L18.14 15.65Q18.03 15.50 17.92 15.37L17.62 15.05Q17.50 14.92 17.41 14.83L17.17 14.59Q17.08 14.50 16.95 14.39L16.63 14.11Q16.50 14.00 16.31 13.89L15.81 13.61Q15.61 13.50 15.72 13.28L16.00 12.72Q16.11 12.50 16.20 12.41L16.41 12.17Q16.50 12.08 16.61 11.95L16.89 11.63Q17.00 11.50 17.08 11.28L17.30 10.72Q17.39 10.50 17.41 10.45L17.48 10.33Q17.50 10.28 17.58 10.11L17.78 9.67Q17.86 9.50 17.87 9.28L17.90 8.72Q17.91 8.50 17.88 8.28L17.82 7.72Q17.79 7.50 17.73 7.29L17.56 6.74Q17.50 6.53 17.50 6.52L17.49 6.51Q17.49 6.50 17.39 6.28L17.13 5.72Q17.03 5.50 16.92 5.36L16.62 5.01Q16.50 4.87 16.42 4.79L16.21 4.58Q16.13 4.50 15.99 4.37L15.64 4.05Q15.50 3.92 15.36 3.83L15.01 3.59Q14.87 3.50 14.79 3.44L14.58 3.27Q14.50 3.21 14.28 3.14L13.72 2.97Q13.50 2.90 13.28 2.87L12.72 2.79Q12.50 2.75 12.28 2.77L11.72 2.80Q11.50 2.81 11.28 2.83L10.72 2.88Q10.50 2.90 10.28 2.94ZM11.72 4.29Q11.50 4.31 11.35 4.35L10.96 4.46Q10.80 4.50 10.74 4.53L10.57 4.59Q10.50 4.61 10.28 4.72L9.72 5.00Q9.50 5.11 9.41 5.20L9.17 5.41Q9.08 5.50 8.95 5.65L8.63 6.04Q8.50 6.19 8.44 6.26L8.30 6.43Q8.24 6.50 8.19 6.72L8.05 7.28Q8.00 7.50 7.98 7.72L7.93 8.28Q7.91 8.50 7.93 8.72L7.98 9.28Q8.00 9.50 8.05 9.72L8.19 10.28Q8.25 10.50 8.30 10.57L8.44 10.74Q8.50 10.81 8.63 10.96L8.95 11.35Q9.08 11.50 9.17 11.59L9.41 11.83Q9.50 11.92 9.72 11.98L10.28 12.14Q10.50 12.21 10.61 12.27L10.88 12.44Q10.99 12.50 11.10 12.56L11.39 12.70Q11.50 12.75 11.72 12.74L12.28 12.70Q12.50 12.69 12.65 12.64L13.03 12.54Q13.18 12.50 13.25 12.47L13.43 12.41Q13.50 12.38 13.72 12.27L14.28 12.00Q14.50 11.89 14.59 11.80L14.83 11.59Q14.92 11.50 15.05 11.35L15.37 10.96Q15.50 10.81 15.56 10.74L15.70 10.57Q15.75 10.50 15.81 10.28L15.95 9.72Q16.00 9.50 16.02 9.28L16.07 8.72Q16.09 8.50 16.07 8.28L16.02 7.72Q16.00 7.50 15.95 7.28L15.81 6.72Q15.75 6.50 15.70 6.43L15.56 6.26Q15.50 6.19 15.37 6.04L15.05 5.65Q14.92 5.50 14.83 5.41L14.59 5.17Q14.50 5.08 14.28 5.02L13.72 4.86Q13.50 4.79 13.39 4.73L13.12 4.56Q13.02 4.50 12.90 4.44L12.61 4.30Q12.50 4.24 12.28 4.26Z"],
+ "lucide_briefcase-business.png": ["24 24","M8.72 1.29Q8.50 1.38 8.47 1.41L8.41 1.47Q8.38 1.50 8.19 1.67L7.69 2.11Q7.50 2.28 7.45 2.33L7.33 2.45Q7.28 2.50 7.21 2.72L7.04 3.28Q6.97 3.50 6.96 3.72L6.95 4.28Q6.94 4.50 6.84 4.60L6.60 4.84Q6.50 4.94 6.28 4.94L5.72 4.94Q5.50 4.94 5.28 4.94L4.72 4.94Q4.50 4.94 4.28 4.95L3.72 4.96Q3.50 4.97 3.28 5.06L2.72 5.29Q2.50 5.38 2.47 5.41L2.41 5.47Q2.38 5.50 2.19 5.67L1.69 6.11Q1.50 6.28 1.45 6.33L1.33 6.45Q1.28 6.50 1.21 6.72L1.04 7.28Q0.97 7.50 0.96 7.72L0.95 8.28Q0.94 8.50 0.94 8.72L0.94 9.28Q0.94 9.50 0.94 9.72L0.94 10.28Q0.94 10.50 0.94 10.72L0.94 11.28Q0.94 11.50 0.94 11.72L0.94 12.28Q0.94 12.50 0.94 12.72L0.94 13.28Q0.94 13.50 0.94 13.72L0.94 14.28Q0.94 14.50 0.94 14.72L0.94 15.28Q0.94 15.50 0.94 15.72L0.94 16.28Q0.94 16.50 0.94 16.72L0.94 17.28Q0.94 17.50 0.95 17.72L0.96 18.28Q0.97 18.50 1.06 18.72L1.29 19.28Q1.39 19.50 1.41 19.53L1.47 19.59Q1.50 19.61 1.67 19.81L2.11 20.31Q2.29 20.50 2.33 20.55L2.45 20.67Q2.50 20.71 2.72 20.78L3.28 20.96Q3.50 21.03 3.72 21.04L4.28 21.05Q4.50 21.06 4.72 21.06L5.28 21.06Q5.50 21.06 5.72 21.06L6.28 21.06Q6.50 21.06 6.72 21.06L7.28 21.06Q7.50 21.06 7.72 21.06L8.28 21.06Q8.50 21.06 8.72 21.06L9.28 21.06Q9.50 21.06 9.72 21.06L10.28 21.06Q10.50 21.06 10.72 21.06L11.28 21.06Q11.50 21.06 11.72 21.06L12.28 21.06Q12.50 21.06 12.72 21.06L13.28 21.06Q13.50 21.06 13.72 21.06L14.28 21.06Q14.50 21.06 14.72 21.06L15.28 21.06Q15.50 21.06 15.72 21.06L16.28 21.06Q16.50 21.06 16.72 21.06L17.28 21.06Q17.50 21.06 17.72 21.06L18.28 21.06Q18.50 21.06 18.72 21.06L19.28 21.06Q19.50 21.06 19.72 21.05L20.28 21.04Q20.50 21.03 20.72 20.94L21.28 20.71Q21.50 20.61 21.53 20.59L21.59 20.53Q21.61 20.50 21.81 20.33L22.31 19.89Q22.50 19.71 22.55 19.67L22.67 19.55Q22.71 19.50 22.78 19.28L22.96 18.72Q23.03 18.50 23.04 18.28L23.05 17.72Q23.06 17.50 23.06 17.28L23.06 16.72Q23.06 16.50 23.06 16.28L23.06 15.72Q23.06 15.50 23.06 15.28L23.06 14.72Q23.06 14.50 23.06 14.28L23.06 13.72Q23.06 13.50 23.06 13.28L23.06 12.72Q23.06 12.50 23.06 12.28L23.06 11.72Q23.06 11.50 23.06 11.28L23.06 10.72Q23.06 10.50 23.06 10.28L23.06 9.72Q23.06 9.50 23.06 9.28L23.06 8.72Q23.06 8.50 23.05 8.28L23.04 7.72Q23.03 7.50 22.94 7.28L22.71 6.72Q22.61 6.50 22.59 6.47L22.53 6.41Q22.50 6.39 22.33 6.19L21.89 5.69Q21.71 5.50 21.67 5.45L21.55 5.33Q21.50 5.29 21.28 5.22L20.72 5.04Q20.50 4.97 20.28 4.96L19.72 4.95Q19.50 4.94 19.28 4.94L18.72 4.94Q18.50 4.94 18.28 4.94L17.72 4.94Q17.50 4.94 17.40 4.84L17.16 4.60Q17.06 4.50 17.05 4.28L17.04 3.72Q17.03 3.50 16.94 3.28L16.71 2.72Q16.61 2.50 16.59 2.47L16.53 2.41Q16.50 2.39 16.33 2.19L15.89 1.69Q15.71 1.50 15.67 1.45L15.55 1.33Q15.50 1.29 15.28 1.22L14.72 1.04Q14.50 0.97 14.28 0.96L13.72 0.95Q13.50 0.94 13.28 0.94L12.72 0.94Q12.50 0.94 12.28 0.94L11.72 0.94Q11.50 0.94 11.28 0.94L10.72 0.94Q10.50 0.94 10.28 0.95L9.72 0.96Q9.50 0.97 9.28 1.06ZM9.72 3.12Q9.50 3.14 9.42 3.22L9.22 3.42Q9.14 3.50 9.12 3.72L9.08 4.28Q9.06 4.50 9.16 4.60L9.40 4.84Q9.50 4.94 9.72 4.94L10.28 4.94Q10.50 4.94 10.72 4.94L11.28 4.94Q11.50 4.94 11.72 4.94L12.28 4.94Q12.50 4.94 12.72 4.94L13.28 4.94Q13.50 4.94 13.72 4.94L14.28 4.94Q14.50 4.94 14.60 4.84L14.84 4.60Q14.94 4.50 14.92 4.28L14.88 3.72Q14.86 3.50 14.78 3.42L14.58 3.22Q14.50 3.14 14.28 3.12L13.72 3.08Q13.50 3.06 13.28 3.06L12.72 3.06Q12.50 3.06 12.28 3.06L11.72 3.06Q11.50 3.06 11.28 3.06L10.72 3.06Q10.50 3.06 10.28 3.08ZM3.72 7.12Q3.50 7.14 3.42 7.22L3.22 7.42Q3.14 7.50 3.12 7.72L3.08 8.28Q3.06 8.50 3.06 8.72L3.06 9.28Q3.06 9.50 3.06 9.72L3.06 10.28Q3.06 10.50 3.06 10.72L3.06 11.28Q3.06 11.50 3.10 11.72L3.20 12.28Q3.25 12.50 3.30 12.56L3.44 12.70Q3.50 12.75 3.72 12.83L4.28 13.02Q4.50 13.09 4.64 13.18L4.98 13.41Q5.12 13.50 5.20 13.56L5.42 13.70Q5.50 13.75 5.72 13.81L6.28 13.95Q6.50 14.00 6.72 14.05L7.28 14.16Q7.50 14.21 7.63 14.27L7.96 14.44Q8.09 14.50 8.18 14.54L8.41 14.64Q8.50 14.69 8.72 14.71L9.28 14.78Q9.50 14.81 9.72 14.83L10.28 14.88Q10.50 14.90 10.72 14.91L11.28 14.93Q11.50 14.94 11.72 14.94L12.28 14.94Q12.50 14.94 12.72 14.93L13.28 14.91Q13.50 14.90 13.72 14.88L14.28 14.83Q14.50 14.81 14.72 14.77L15.28 14.65Q15.50 14.60 15.58 14.58L15.77 14.52Q15.85 14.50 15.99 14.45L16.36 14.33Q16.50 14.29 16.72 14.22L17.28 14.04Q17.50 13.97 17.72 13.92L18.28 13.80Q18.50 13.75 18.58 13.70L18.80 13.56Q18.88 13.50 19.02 13.41L19.36 13.18Q19.50 13.09 19.72 13.02L20.28 12.83Q20.50 12.75 20.56 12.70L20.70 12.56Q20.75 12.50 20.80 12.28L20.90 11.72Q20.94 11.50 20.94 11.28L20.94 10.72Q20.94 10.50 20.94 10.28L20.94 9.72Q20.94 9.50 20.94 9.28L20.94 8.72Q20.94 8.50 20.92 8.28L20.88 7.72Q20.86 7.50 20.78 7.42L20.58 7.22Q20.50 7.14 20.28 7.12L19.72 7.08Q19.50 7.06 19.28 7.06L18.72 7.06Q18.50 7.06 18.28 7.06L17.72 7.06Q17.50 7.06 17.28 7.06L16.72 7.06Q16.50 7.06 16.28 7.06L15.72 7.06Q15.50 7.06 15.28 7.06L14.72 7.06Q14.50 7.06 14.28 7.06L13.72 7.06Q13.50 7.06 13.28 7.06L12.72 7.06Q12.50 7.06 12.28 7.06L11.72 7.06Q11.50 7.06 11.28 7.06L10.72 7.06Q10.50 7.06 10.28 7.06L9.72 7.06Q9.50 7.06 9.28 7.06L8.72 7.06Q8.50 7.06 8.28 7.06L7.72 7.06Q7.50 7.06 7.28 7.06L6.72 7.06Q6.50 7.06 6.28 7.06L5.72 7.06Q5.50 7.06 5.28 7.06L4.72 7.06Q4.50 7.06 4.28 7.08ZM11.72 11.00Q11.50 11.00 11.39 11.11L11.11 11.39Q11.00 11.50 11.00 11.72L11.00 12.28Q11.00 12.50 11.11 12.61L11.39 12.89Q11.50 13.00 11.72 13.00L12.28 13.00Q12.50 13.00 12.61 12.89L12.89 12.61Q13.00 12.50 13.00 12.28L13.00 11.72Q13.00 11.50 12.89 11.39L12.61 11.11Q12.50 11.00 12.28 11.00ZM3.72 15.15Q3.50 15.08 3.42 15.17L3.22 15.41Q3.14 15.50 3.12 15.72L3.08 16.28Q3.06 16.50 3.06 16.72L3.06 17.28Q3.06 17.50 3.08 17.72L3.12 18.28Q3.14 18.50 3.22 18.58L3.42 18.78Q3.50 18.86 3.72 18.88L4.28 18.92Q4.50 18.94 4.72 18.94L5.28 18.94Q5.50 18.94 5.72 18.94L6.28 18.94Q6.50 18.94 6.72 18.94L7.28 18.94Q7.50 18.94 7.72 18.94L8.28 18.94Q8.50 18.94 8.72 18.94L9.28 18.94Q9.50 18.94 9.72 18.94L10.28 18.94Q10.50 18.94 10.72 18.94L11.28 18.94Q11.50 18.94 11.72 18.94L12.28 18.94Q12.50 18.94 12.72 18.94L13.28 18.94Q13.50 18.94 13.72 18.94L14.28 18.94Q14.50 18.94 14.72 18.94L15.28 18.94Q15.50 18.94 15.72 18.94L16.28 18.94Q16.50 18.94 16.72 18.94L17.28 18.94Q17.50 18.94 17.72 18.94L18.28 18.94Q18.50 18.94 18.72 18.94L19.28 18.94Q19.50 18.94 19.72 18.92L20.28 18.88Q20.50 18.86 20.58 18.78L20.78 18.58Q20.86 18.50 20.88 18.28L20.92 17.72Q20.94 17.50 20.94 17.28L20.94 16.72Q20.94 16.50 20.93 16.28L20.91 15.72Q20.90 15.50 20.81 15.40L20.59 15.16Q20.50 15.07 20.31 15.16L19.82 15.40Q19.63 15.50 19.60 15.53L19.53 15.59Q19.50 15.61 19.28 15.70L18.72 15.91Q18.50 16.00 18.28 16.05L17.72 16.19Q17.50 16.24 17.28 16.30L16.72 16.44Q16.50 16.49 16.49 16.49L16.48 16.50Q16.48 16.50 16.26 16.58L15.71 16.78Q15.50 16.86 15.28 16.89L14.72 16.97Q14.50 17.00 14.28 17.00L13.72 17.02Q13.50 17.03 13.28 17.04L12.72 17.05Q12.50 17.06 12.28 17.06L11.72 17.06Q11.50 17.06 11.28 17.05L10.72 17.04Q10.50 17.03 10.28 17.01L9.72 16.97Q9.50 16.96 9.28 16.93L8.72 16.88Q8.50 16.86 8.29 16.78L7.74 16.58Q7.52 16.50 7.52 16.50L7.51 16.49Q7.50 16.49 7.28 16.42L6.72 16.25Q6.50 16.19 6.28 16.15L5.72 16.04Q5.50 16.00 5.31 15.89L4.82 15.61Q4.63 15.50 4.60 15.48L4.53 15.42Q4.50 15.40 4.28 15.33Z"],
+ "lucide_flower-2.png": ["24 24","M7.72 1.06Q7.50 1.09 7.39 1.18L7.11 1.41Q7.01 1.50 6.89 1.59L6.61 1.80Q6.50 1.89 6.37 2.02L6.02 2.37Q5.89 2.50 5.80 2.62L5.59 2.94Q5.50 3.06 5.42 3.16L5.22 3.40Q5.14 3.50 5.10 3.72L4.99 4.28Q4.94 4.50 4.95 4.72L4.96 5.28Q4.97 5.50 5.00 5.72L5.06 6.28Q5.09 6.50 5.18 6.61L5.41 6.89Q5.50 6.99 5.59 7.11L5.80 7.39Q5.89 7.50 5.89 7.72L5.89 8.28Q5.89 8.50 5.80 8.62L5.59 8.94Q5.50 9.06 5.42 9.16L5.22 9.40Q5.14 9.50 5.10 9.72L4.99 10.28Q4.94 10.50 4.95 10.72L4.96 11.28Q4.97 11.50 5.00 11.72L5.06 12.28Q5.09 12.50 5.18 12.61L5.41 12.89Q5.50 12.99 5.59 13.11L5.80 13.39Q5.89 13.50 6.02 13.63L6.37 13.98Q6.50 14.11 6.62 14.20L6.94 14.41Q7.06 14.50 7.16 14.58L7.40 14.78Q7.50 14.86 7.72 14.90L8.28 15.01Q8.50 15.06 8.72 15.05L9.28 15.04Q9.50 15.03 9.72 15.00L10.28 14.94Q10.50 14.91 10.60 15.04L10.84 15.37Q10.94 15.50 10.94 15.72L10.94 16.28Q10.94 16.50 10.84 16.66L10.60 17.05Q10.50 17.21 10.28 17.13L9.72 16.94Q9.50 16.86 9.34 16.78L8.93 16.58Q8.77 16.50 8.71 16.45L8.56 16.33Q8.50 16.29 8.28 16.24L7.72 16.13Q7.50 16.09 7.28 16.06L6.72 16.00Q6.50 15.97 6.28 15.96L5.72 15.95Q5.50 15.94 5.28 15.96L4.72 15.99Q4.50 16.00 4.39 16.11L4.11 16.39Q4.00 16.50 3.99 16.72L3.96 17.28Q3.94 17.50 3.96 17.72L4.02 18.28Q4.04 18.50 4.12 18.72L4.31 19.28Q4.39 19.50 4.41 19.53L4.47 19.59Q4.50 19.61 4.62 19.81L4.92 20.31Q5.04 20.50 5.14 20.61L5.40 20.89Q5.50 20.99 5.65 21.11L6.03 21.39Q6.17 21.50 6.25 21.56L6.43 21.73Q6.50 21.79 6.72 21.87L7.28 22.06Q7.50 22.14 7.66 22.22L8.07 22.42Q8.23 22.50 8.29 22.55L8.44 22.67Q8.50 22.71 8.72 22.76L9.28 22.87Q9.50 22.91 9.72 22.94L10.28 23.00Q10.50 23.03 10.72 23.04L11.28 23.05Q11.50 23.06 11.72 23.06L12.28 23.06Q12.50 23.06 12.72 23.05L13.28 23.04Q13.50 23.03 13.72 23.01L14.28 22.97Q14.50 22.96 14.72 22.90L15.28 22.77Q15.50 22.71 15.58 22.67L15.80 22.55Q15.88 22.50 16.02 22.44L16.36 22.30Q16.50 22.24 16.72 22.16L17.28 21.94Q17.50 21.86 17.59 21.78L17.81 21.58Q17.89 21.50 18.03 21.39L18.37 21.11Q18.50 20.99 18.60 20.89L18.86 20.61Q18.96 20.50 19.05 20.28L19.30 19.72Q19.39 19.50 19.41 19.47L19.48 19.38Q19.50 19.34 19.60 19.16L19.86 18.69Q19.96 18.50 19.98 18.28L20.04 17.72Q20.06 17.50 20.04 17.28L20.01 16.72Q20.00 16.50 19.89 16.39L19.61 16.11Q19.50 16.00 19.28 15.99L18.72 15.96Q18.50 15.94 18.28 15.95L17.72 15.96Q17.50 15.97 17.28 15.99L16.72 16.03Q16.50 16.04 16.28 16.10L15.72 16.23Q15.50 16.29 15.42 16.33L15.20 16.45Q15.11 16.50 14.98 16.56L14.64 16.70Q14.50 16.75 14.28 16.84L13.72 17.06Q13.50 17.14 13.40 17.00L13.16 16.64Q13.06 16.50 13.06 16.28L13.06 15.72Q13.06 15.50 13.16 15.36L13.40 15.00Q13.50 14.86 13.72 14.90L14.28 15.01Q14.50 15.06 14.72 15.05L15.28 15.04Q15.50 15.03 15.72 15.00L16.28 14.94Q16.50 14.91 16.61 14.82L16.89 14.59Q16.99 14.50 17.11 14.41L17.39 14.20Q17.50 14.11 17.63 13.98L17.98 13.63Q18.11 13.50 18.20 13.38L18.41 13.06Q18.50 12.94 18.58 12.84L18.78 12.60Q18.86 12.50 18.90 12.28L19.01 11.72Q19.06 11.50 19.05 11.28L19.04 10.72Q19.03 10.50 19.00 10.28L18.94 9.72Q18.91 9.50 18.82 9.39L18.59 9.11Q18.50 9.01 18.41 8.89L18.20 8.61Q18.11 8.50 18.11 8.28L18.11 7.72Q18.11 7.50 18.20 7.38L18.41 7.06Q18.50 6.94 18.58 6.84L18.78 6.60Q18.86 6.50 18.90 6.28L19.01 5.72Q19.06 5.50 19.05 5.28L19.04 4.72Q19.03 4.50 19.00 4.28L18.94 3.72Q18.91 3.50 18.82 3.39L18.59 3.11Q18.50 3.01 18.41 2.89L18.20 2.61Q18.11 2.50 17.98 2.37L17.63 2.02Q17.50 1.89 17.38 1.80L17.06 1.59Q16.94 1.50 16.84 1.42L16.60 1.22Q16.50 1.14 16.28 1.10L15.72 0.99Q15.50 0.94 15.28 0.95L14.72 0.96Q14.50 0.97 14.28 1.00L13.72 1.06Q13.50 1.09 13.39 1.18L13.11 1.41Q13.01 1.50 12.89 1.59L12.61 1.80Q12.50 1.89 12.28 1.89L11.72 1.89Q11.50 1.89 11.38 1.80L11.06 1.59Q10.94 1.50 10.84 1.42L10.60 1.22Q10.50 1.14 10.28 1.10L9.72 0.99Q9.50 0.94 9.28 0.95L8.72 0.96Q8.50 0.97 8.28 1.00ZM8.72 3.11Q8.50 3.10 8.35 3.19L7.97 3.41Q7.83 3.50 7.75 3.58L7.57 3.79Q7.50 3.87 7.42 4.01L7.22 4.36Q7.14 4.50 7.13 4.72L7.11 5.28Q7.10 5.50 7.19 5.65L7.41 6.03Q7.50 6.17 7.58 6.25L7.79 6.43Q7.87 6.50 8.01 6.58L8.36 6.78Q8.50 6.86 8.66 6.78L9.06 6.58Q9.22 6.50 9.28 6.45L9.44 6.33Q9.50 6.28 9.69 6.11L10.19 5.67Q10.38 5.50 10.41 5.47L10.47 5.39Q10.50 5.36 10.59 5.17L10.81 4.69Q10.90 4.50 10.81 4.35L10.59 3.98Q10.50 3.83 10.42 3.76L10.21 3.57Q10.13 3.50 9.99 3.42L9.64 3.22Q9.50 3.14 9.28 3.13ZM14.72 3.11Q14.50 3.10 14.35 3.19L13.97 3.41Q13.83 3.50 13.75 3.58L13.57 3.79Q13.50 3.87 13.42 4.01L13.22 4.36Q13.14 4.50 13.22 4.66L13.42 5.07Q13.50 5.23 13.55 5.29L13.67 5.44Q13.71 5.50 13.89 5.69L14.33 6.19Q14.50 6.39 14.53 6.41L14.60 6.47Q14.63 6.50 14.82 6.59L15.31 6.81Q15.50 6.90 15.65 6.81L16.02 6.59Q16.17 6.50 16.24 6.42L16.43 6.21Q16.50 6.13 16.58 5.99L16.78 5.64Q16.86 5.50 16.87 5.28L16.89 4.72Q16.90 4.50 16.81 4.35L16.59 3.98Q16.50 3.83 16.42 3.76L16.21 3.57Q16.13 3.50 15.99 3.42L15.64 3.22Q15.50 3.14 15.28 3.13ZM11.72 7.14Q11.50 7.14 11.42 7.22L11.22 7.42Q11.14 7.50 11.14 7.72L11.14 8.28Q11.14 8.50 11.22 8.58L11.42 8.78Q11.50 8.86 11.72 8.86L12.28 8.86Q12.50 8.86 12.58 8.78L12.78 8.58Q12.86 8.50 12.86 8.28L12.86 7.72Q12.86 7.50 12.78 7.42L12.58 7.22Q12.50 7.14 12.28 7.14ZM8.69 9.19Q8.50 9.10 8.35 9.19L7.97 9.41Q7.83 9.50 7.75 9.58L7.57 9.79Q7.50 9.87 7.42 10.01L7.22 10.36Q7.14 10.50 7.13 10.72L7.11 11.28Q7.10 11.50 7.19 11.65L7.41 12.03Q7.50 12.17 7.58 12.25L7.79 12.43Q7.87 12.50 8.01 12.58L8.36 12.78Q8.50 12.86 8.72 12.87L9.28 12.89Q9.50 12.90 9.65 12.81L10.02 12.59Q10.17 12.50 10.24 12.42L10.43 12.21Q10.50 12.13 10.58 11.99L10.78 11.64Q10.86 11.50 10.78 11.34L10.58 10.93Q10.50 10.77 10.45 10.71L10.33 10.56Q10.29 10.50 10.11 10.31L9.67 9.81Q9.50 9.61 9.47 9.59L9.40 9.53Q9.37 9.50 9.18 9.41ZM15.64 9.22Q15.50 9.14 15.34 9.22L14.93 9.42Q14.77 9.50 14.71 9.55L14.56 9.67Q14.50 9.71 14.31 9.89L13.81 10.33Q13.61 10.50 13.59 10.53L13.53 10.60Q13.50 10.63 13.41 10.82L13.19 11.31Q13.10 11.50 13.19 11.65L13.41 12.03Q13.50 12.17 13.58 12.25L13.79 12.43Q13.87 12.50 14.01 12.58L14.36 12.78Q14.50 12.86 14.72 12.87L15.28 12.89Q15.50 12.90 15.65 12.81L16.02 12.59Q16.17 12.50 16.24 12.42L16.43 12.21Q16.50 12.13 16.58 11.99L16.78 11.64Q16.86 11.50 16.87 11.28L16.89 10.72Q16.90 10.50 16.81 10.35L16.59 9.98Q16.50 9.83 16.42 9.76L16.21 9.57Q16.13 9.50 15.99 9.42ZM6.72 18.29Q6.50 18.31 6.46 18.35L6.35 18.46Q6.31 18.50 6.35 18.55L6.46 18.68Q6.50 18.73 6.63 18.90L6.95 19.33Q7.08 19.50 7.17 19.59L7.41 19.80Q7.50 19.89 7.72 19.96L8.28 20.14Q8.50 20.21 8.61 20.27L8.88 20.44Q8.99 20.50 9.10 20.56L9.39 20.70Q9.50 20.75 9.72 20.74L10.28 20.70Q10.50 20.69 10.54 20.64L10.64 20.54Q10.69 20.50 10.64 20.45L10.54 20.32Q10.50 20.27 10.37 20.10L10.05 19.67Q9.92 19.50 9.83 19.41L9.59 19.20Q9.50 19.11 9.28 19.04L8.72 18.86Q8.50 18.79 8.39 18.73L8.12 18.56Q8.02 18.50 7.90 18.44L7.61 18.30Q7.50 18.24 7.28 18.26ZM16.72 18.30Q16.50 18.24 16.36 18.30L16.02 18.44Q15.88 18.50 15.80 18.55L15.58 18.67Q15.50 18.71 15.28 18.80L14.72 19.02Q14.50 19.11 14.41 19.20L14.17 19.41Q14.08 19.50 13.95 19.72L13.63 20.27Q13.50 20.49 13.50 20.49L13.49 20.50Q13.49 20.50 13.49 20.50L13.50 20.51Q13.50 20.51 13.72 20.56L14.28 20.70Q14.50 20.75 14.64 20.70L14.98 20.56Q15.11 20.50 15.20 20.45L15.42 20.33Q15.50 20.29 15.72 20.20L16.28 19.98Q16.50 19.89 16.59 19.80L16.83 19.59Q16.92 19.50 17.05 19.28L17.37 18.73Q17.50 18.51 17.50 18.51L17.51 18.50Q17.51 18.50 17.51 18.50L17.50 18.49Q17.50 18.49 17.28 18.44Z"],
+ "withicons_users-round.png": ["24 24","M14.72 2.22Q14.50 2.29 14.44 2.33L14.29 2.45Q14.23 2.50 14.13 2.72L13.90 3.28Q13.81 3.50 13.96 3.65L14.35 4.04Q14.50 4.19 14.72 4.15L15.28 4.06Q15.50 4.03 15.72 4.03L16.28 4.03Q16.50 4.03 16.72 4.13L17.28 4.39Q17.50 4.50 17.50 4.50L17.50 4.50Q17.50 4.50 17.68 4.72L18.11 5.28Q18.29 5.50 18.33 5.64L18.45 6.01Q18.50 6.15 18.52 6.23L18.58 6.42Q18.60 6.50 18.58 6.56L18.52 6.70Q18.50 6.76 18.44 6.92L18.27 7.34Q18.21 7.50 18.07 7.72L17.74 8.28Q17.60 8.50 17.58 8.52L17.52 8.58Q17.50 8.60 17.28 8.68L16.72 8.89Q16.50 8.97 16.28 9.02L15.72 9.15Q15.50 9.20 15.43 9.27L15.27 9.43Q15.20 9.50 15.20 9.72L15.21 10.28Q15.21 10.50 15.27 10.56L15.44 10.73Q15.50 10.79 15.72 10.84L16.28 10.95Q16.50 11.00 16.72 10.93L17.28 10.78Q17.50 10.71 17.56 10.67L17.71 10.55Q17.77 10.50 17.93 10.41L18.34 10.20Q18.50 10.11 18.65 9.98L19.02 9.63Q19.16 9.50 19.24 9.42L19.43 9.21Q19.50 9.13 19.61 8.99L19.89 8.64Q20.00 8.50 20.05 8.28L20.19 7.72Q20.24 7.50 20.27 7.28L20.36 6.72Q20.39 6.50 20.36 6.28L20.28 5.72Q20.25 5.50 20.19 5.28L20.05 4.72Q20.00 4.50 19.89 4.36L19.61 4.01Q19.50 3.87 19.43 3.79L19.24 3.58Q19.16 3.50 19.02 3.37L18.65 3.02Q18.50 2.89 18.36 2.80L18.01 2.59Q17.87 2.50 17.79 2.44L17.58 2.27Q17.50 2.21 17.28 2.17L16.72 2.08Q16.50 2.04 16.28 2.03L15.72 2.01Q15.50 2.00 15.28 2.07ZM6.72 4.20Q6.50 4.28 6.45 4.33L6.33 4.45Q6.28 4.50 6.11 4.67L5.67 5.11Q5.50 5.28 5.45 5.33L5.33 5.45Q5.28 5.50 5.19 5.72L4.95 6.28Q4.86 6.50 4.82 6.72L4.72 7.28Q4.69 7.50 4.67 7.72L4.62 8.28Q4.60 8.50 4.67 8.72L4.84 9.28Q4.90 9.50 4.99 9.72L5.20 10.28Q5.29 10.50 5.33 10.55L5.45 10.67Q5.50 10.71 5.67 10.89L6.11 11.33Q6.29 11.50 6.33 11.55L6.45 11.67Q6.50 11.71 6.72 11.81L7.28 12.05Q7.50 12.14 7.72 12.18L8.28 12.27Q8.50 12.31 8.72 12.33L9.28 12.37Q9.50 12.39 9.72 12.33L10.28 12.16Q10.50 12.10 10.72 12.01L11.28 11.80Q11.50 11.71 11.55 11.67L11.67 11.55Q11.71 11.50 11.89 11.33L12.33 10.89Q12.50 10.71 12.55 10.67L12.67 10.55Q12.71 10.50 12.81 10.28L13.05 9.72Q13.14 9.50 13.18 9.28L13.27 8.72Q13.31 8.50 13.33 8.28L13.37 7.72Q13.39 7.50 13.33 7.28L13.16 6.72Q13.10 6.50 13.01 6.28L12.80 5.72Q12.71 5.50 12.67 5.45L12.55 5.33Q12.50 5.29 12.33 5.11L11.89 4.67Q11.71 4.50 11.67 4.45L11.55 4.33Q11.50 4.29 11.28 4.19L10.72 3.95Q10.50 3.86 10.28 3.82L9.72 3.72Q9.50 3.69 9.28 3.67L8.72 3.62Q8.50 3.60 8.28 3.67L7.72 3.84Q7.50 3.90 7.28 3.99ZM8.72 5.49Q8.50 5.49 8.50 5.49L8.49 5.50Q8.48 5.50 8.27 5.61L7.72 5.89Q7.50 5.99 7.40 6.11L7.14 6.39Q7.03 6.50 6.92 6.72L6.62 7.27Q6.50 7.49 6.50 7.49L6.49 7.50Q6.49 7.50 6.49 7.72L6.49 8.28Q6.49 8.50 6.49 8.50L6.50 8.51Q6.50 8.52 6.61 8.73L6.89 9.28Q6.99 9.50 7.11 9.60L7.39 9.86Q7.50 9.97 7.72 10.08L8.27 10.38Q8.49 10.50 8.49 10.50L8.50 10.51Q8.50 10.51 8.72 10.51L9.28 10.51Q9.50 10.51 9.50 10.51L9.51 10.50Q9.52 10.50 9.73 10.39L10.28 10.11Q10.50 10.01 10.60 9.89L10.86 9.61Q10.97 9.50 11.08 9.28L11.38 8.73Q11.50 8.51 11.50 8.51L11.51 8.50Q11.51 8.50 11.51 8.28L11.51 7.72Q11.51 7.50 11.51 7.50L11.50 7.49Q11.50 7.48 11.39 7.27L11.11 6.72Q11.01 6.50 10.89 6.40L10.61 6.14Q10.50 6.03 10.28 5.92L9.73 5.62Q9.51 5.50 9.51 5.50L9.50 5.49Q9.50 5.49 9.28 5.49ZM17.72 14.02Q17.50 14.00 17.37 14.11L17.05 14.39Q16.92 14.50 16.92 14.72L16.91 15.28Q16.91 15.50 17.04 15.60L17.37 15.86Q17.50 15.96 17.72 16.00L18.28 16.10Q18.50 16.14 18.59 16.22L18.83 16.42Q18.92 16.50 19.05 16.65L19.37 17.04Q19.50 17.19 19.56 17.26L19.70 17.43Q19.75 17.50 19.83 17.72L20.02 18.28Q20.09 18.50 20.13 18.72L20.24 19.28Q20.29 19.50 20.33 19.64L20.45 20.01Q20.50 20.15 20.52 20.23L20.58 20.42Q20.60 20.50 20.67 20.72L20.84 21.28Q20.91 21.50 21.04 21.60L21.37 21.86Q21.50 21.96 21.62 21.86L21.92 21.60Q22.04 21.50 22.12 21.28L22.31 20.72Q22.39 20.50 22.36 20.28L22.28 19.72Q22.25 19.50 22.21 19.28L22.13 18.72Q22.10 18.50 22.06 18.28L21.95 17.72Q21.91 17.50 21.82 17.36L21.59 17.02Q21.50 16.88 21.44 16.80L21.30 16.58Q21.25 16.50 21.11 16.28L20.76 15.72Q20.62 15.50 20.59 15.47L20.53 15.41Q20.50 15.38 20.28 15.21L19.72 14.78Q19.50 14.61 19.46 14.59L19.36 14.52Q19.32 14.50 19.14 14.41L18.68 14.18Q18.50 14.09 18.28 14.07ZM5.72 15.05Q5.50 15.09 5.36 15.18L5.02 15.41Q4.88 15.50 4.80 15.56L4.58 15.70Q4.50 15.75 4.28 15.87L3.72 16.17Q3.50 16.28 3.45 16.33L3.33 16.45Q3.28 16.50 3.11 16.69L2.67 17.19Q2.50 17.38 2.47 17.41L2.41 17.47Q2.38 17.50 2.24 17.72L1.89 18.28Q1.75 18.50 1.70 18.61L1.56 18.90Q1.50 19.01 1.44 19.12L1.27 19.39Q1.21 19.50 1.17 19.72L1.08 20.28Q1.04 20.50 1.10 20.72L1.23 21.28Q1.29 21.50 1.33 21.55L1.45 21.67Q1.50 21.71 1.72 21.71L2.28 21.71Q2.50 21.71 2.55 21.67L2.67 21.55Q2.71 21.50 2.78 21.28L2.96 20.72Q3.03 20.50 3.06 20.28L3.15 19.72Q3.19 19.50 3.26 19.42L3.43 19.21Q3.50 19.13 3.62 18.99L3.92 18.64Q4.03 18.50 4.14 18.40L4.40 18.14Q4.50 18.03 4.65 17.92L5.04 17.62Q5.19 17.50 5.26 17.44L5.43 17.30Q5.50 17.24 5.72 17.17L6.28 16.98Q6.50 16.91 6.72 16.87L7.28 16.76Q7.50 16.71 7.64 16.67L8.00 16.55Q8.14 16.50 8.22 16.48L8.42 16.41Q8.50 16.39 8.72 16.39L9.28 16.39Q9.50 16.39 9.62 16.41L9.93 16.48Q10.05 16.50 10.15 16.53L10.40 16.59Q10.50 16.61 10.72 16.68L11.28 16.85Q11.50 16.91 11.72 16.96L12.28 17.09Q12.50 17.14 12.59 17.22L12.83 17.42Q12.92 17.50 13.05 17.62L13.37 17.92Q13.50 18.03 13.61 18.14L13.89 18.40Q14.01 18.50 14.11 18.65L14.39 19.02Q14.50 19.16 14.56 19.24L14.70 19.43Q14.75 19.50 14.80 19.72L14.92 20.28Q14.97 20.50 15.04 20.72L15.22 21.28Q15.29 21.50 15.33 21.55L15.45 21.67Q15.50 21.71 15.72 21.71L16.28 21.71Q16.50 21.71 16.55 21.67L16.67 21.55Q16.71 21.50 16.78 21.28L16.93 20.72Q17.00 20.50 16.95 20.28L16.84 19.72Q16.79 19.50 16.73 19.39L16.56 19.12Q16.50 19.01 16.44 18.90L16.30 18.61Q16.25 18.50 16.13 18.28L15.83 17.72Q15.71 17.50 15.67 17.45L15.55 17.33Q15.50 17.29 15.31 17.11L14.81 16.67Q14.62 16.50 14.59 16.47L14.53 16.41Q14.50 16.38 14.28 16.25L13.72 15.94Q13.50 15.81 13.40 15.74L13.15 15.57Q13.05 15.50 12.93 15.41L12.62 15.18Q12.50 15.09 12.28 15.05L11.72 14.94Q11.50 14.90 11.28 14.87L10.72 14.79Q10.50 14.75 10.28 14.72L9.72 14.64Q9.50 14.60 9.28 14.60L8.72 14.60Q8.50 14.60 8.28 14.64L7.72 14.72Q7.50 14.75 7.28 14.79L6.72 14.87Q6.50 14.90 6.28 14.94Z"]
+};
+
 function bottleLabel(theme) {
- const icon = new Image();
- icon.className = 'bottle-icon';
- icon.src = media('../assets/emotion/' + theme.icon);
- icon.alt = '';
+ const [size, outline] = bottleIcons[theme.icon];
+ const icon = document.createElementNS(svgNamespace,'svg');
+ icon.setAttribute('class','bottle-icon');
+ icon.setAttribute('viewBox','0 0 ' + size);
+ const iconPath = document.createElementNS(svgNamespace,'path');
+ iconPath.setAttribute('d',outline);
+ iconPath.setAttribute('fill-rule','evenodd');
+ icon.append(iconPath);
  const word = document.createElementNS(svgNamespace,'svg');
  word.setAttribute('class','bottle-word');
  word.setAttribute('viewBox','0 0 100 22');
@@ -1219,6 +1469,7 @@ async function openBottle(caught, sealed, theme) {
  const sheet = bottleLayer('parchment-sheet');
  const parchment = bottleLayer('parchment',sheet);
  caught.prepend(parchment);
+ stage.setAttribute('data-unfolding','');
  await Promise.all([
   motion(roll,[{opacity:1},{opacity:0}],240),
   motion(sheet,[{clipPath:'inset(0 48.5% round 3% 4% 4% 3%)'},{clipPath:'inset(0 round 3% 4% 4% 3%)'}],910)
@@ -1232,6 +1483,8 @@ async function openBottle(caught, sealed, theme) {
 const fishingMedium = matchMedia('(any-hover: hover) and (any-pointer: fine)');
 const brandCursor = get('brand-cursor');
 const cursorPress = brandCursor.firstElementChild;
+const cursorHint = brandCursor.querySelector('.cursor-hint');
+const corkGlyph = cursorPress.querySelector('.cursor-cork');
 const cursorLinks = 'a[href],button:not(:disabled),summary,input:not(:disabled),select:not(:disabled),label[for],video[controls],[role="button"],[role="link"][href]';
 let cursorPoint = null;
 let cursorFrame = 0;
@@ -1274,6 +1527,16 @@ function renderBrandCursor() {
  if (tone !== brandCursor.dataset.tone) brandCursor.dataset.tone = tone;
  brandCursor.style.transform = `translate3d(${cursorPoint.x}px,${cursorPoint.y}px,0)`;
  setBrandCursorVisible(true);
+ if (mode === 'cork') {
+  const width = cursorHint.offsetWidth;
+  const height = cursorHint.offsetHeight;
+  const right = cursorPoint.x + 27.4;
+  const left = right + width + 8 <= document.documentElement.clientWidth ? right : cursorPoint.x - 27.4 - width;
+  const x = Math.max(8,left) - cursorPoint.x;
+  const y = Math.max(8,Math.min(innerHeight - height - 8,cursorPoint.y - 25)) - cursorPoint.y;
+  cursorHint.style.setProperty('--hint-x',x + 'px');
+  cursorHint.style.setProperty('--hint-y',y + 'px');
+ }
 }
 
 function queueBrandCursor() {
@@ -1325,18 +1588,29 @@ fishingPointer.setAttribute('aria-hidden','true');
 fishingPointer.setAttribute('hidden','');
 const fishingLine = document.createElementNS(svgNamespace,'line');
 fishingLine.setAttribute('class','fishing-line');
+// Size the hook artwork in its own viewport without scaling the stage SVG or the line.
+const hookGeometry = {left:-11,top:-13,width:14,height:21,scale:1.518};
+const hookTip = {x:-7.2,y:-.2};
+const hookEye = {x:0,y:-10};
+const fishingGlyph = document.createElementNS(svgNamespace,'svg');
+fishingGlyph.setAttribute('viewBox',[hookGeometry.left,hookGeometry.top,hookGeometry.width,hookGeometry.height].join(' '));
+fishingGlyph.setAttribute('width',hookGeometry.width*hookGeometry.scale);
+fishingGlyph.setAttribute('height',hookGeometry.height*hookGeometry.scale);
 const fishingHook = document.createElementNS(svgNamespace,'path');
 fishingHook.setAttribute('class','fishing-hook');
 fishingHook.setAttribute('d','M 0 -10 a 1.6 1.6 0 1 0 0 .01 M 0 -8 v 9 a 4.5 4.5 0 0 1 -9 0 v -3 l 1.8 1.8');
-fishingPointer.append(fishingLine,fishingHook);
+fishingGlyph.append(fishingHook);
+fishingPointer.append(fishingLine,fishingGlyph);
 stage.append(fishingPointer);
 
 function drawFishingPointer(point,box) {
  fishingLine.setAttribute('x1',box.width/2);
  fishingLine.setAttribute('y1',-12);
- fishingLine.setAttribute('x2',point.x);
- fishingLine.setAttribute('y2',point.y-10);
- fishingHook.setAttribute('transform','translate('+point.x+' '+point.y+')');
+ const {left,top,scale} = hookGeometry;
+ fishingGlyph.setAttribute('x',point.x-(hookTip.x-left)*scale);
+ fishingGlyph.setAttribute('y',point.y-(hookTip.y-top)*scale);
+ fishingLine.setAttribute('x2',point.x+(hookEye.x-hookTip.x)*scale);
+ fishingLine.setAttribute('y2',point.y+(hookEye.y-hookTip.y)*scale);
  fishingPointer.removeAttribute('hidden');
 }
 function clearFishingPointer() {
@@ -1402,7 +1676,11 @@ async function selectTheme(theme, button, event) {
  hit.className = 'caught-hit';
  hit.disabled = true;
  hit.setAttribute('aria-label', theme.name + ' 유리병 열기');
- const hint = bottleLayer('catch-hint','유리병 열기');
+ const hintIcon = corkGlyph.cloneNode(true);
+ hintIcon.setAttribute('class','catch-hint-icon');
+ hintIcon.setAttribute('aria-hidden','true');
+ const hint = bottleLayer('catch-hint',hintIcon,'유리병 열기');
+ hint.setAttribute('aria-hidden','true');
  hint.hidden = true;
  caught.append(sealed,hit,hint);
  caught.style.zIndex = getComputedStyle(button).zIndex;
@@ -1418,12 +1696,10 @@ async function selectTheme(theme, button, event) {
  await Promise.all([
   motion(caught,[{transform:'translate('+dx+'px,'+dy+'px) rotate('+angle+'rad) scale('+scale+')'},{transform:'none'}],950),
   motion(sea,[{transform:'translateY(0)'},{transform:'translateY(110%)'}],950),
-  ...waves.map(wave => motion(wave,[{translate:'0 0'},{translate:'0 '+stage.clientHeight+'px'}],950)),
   motion(opening,[{opacity:1},{opacity:0}],400)
  ]);
  caught.getAnimations().forEach(animation => animation.cancel());
  opening.style.opacity = '0';
- sea.style.visibility = 'hidden';
  caught.style.zIndex = '7';
  stage.append(caught);
  stage.dataset.phase = 'sealed';
@@ -1432,6 +1708,13 @@ async function selectTheme(theme, button, event) {
  caught.classList.add('released');
  hit.disabled = false;
  hint.hidden = false;
+ const hover = reduced.matches ? null : sealed.animate([
+  {transform:'translateY(0) rotate(0deg)'},
+  {transform:'translateY(-7px) rotate(.8deg)'},
+  {transform:'translateY(0) rotate(0deg)'},
+  {transform:'translateY(7px) rotate(-.8deg)'},
+  {transform:'translateY(0) rotate(0deg)'}
+ ].map(frame=>({...frame,easing:'ease-in-out'})),{duration:4000,iterations:Infinity});
  status.textContent = theme.name + ' 유리병이 도착했습니다. 유리병을 열어 보세요.';
  const opened = new Promise(resolve => hit.addEventListener('click',resolve,{once:true}));
  hit.focus({preventScroll:true});
@@ -1441,9 +1724,15 @@ async function selectTheme(theme, button, event) {
  stage.dataset.phase = 'opening';
  stage.setAttribute('aria-busy','true');
  status.textContent = theme.name + ' 유리병을 열고 있습니다.';
+ if (hover) {
+  const pose = getComputedStyle(sealed).transform;
+  hover.cancel();
+  await motion(sealed,[{transform:pose},{transform:'none'}],190,'ease-out');
+ }
  const parchment = await openBottle(caught,sealed,theme);
  const bounds = stage.getBoundingClientRect();
  stage.dataset.phase = 'theme';
+ stage.removeAttribute('data-unfolding');
  const radius = Math.hypot(bounds.width/2,bounds.height*.52)+30;
  await Promise.all([
   motion(bloom,[
@@ -1467,7 +1756,7 @@ async function selectTheme(theme, button, event) {
  stage.dataset.phase = 'spread';
  const others = recommendations.map(recommendation=>makeCover(recommendation,theme));
  shelf.insertBefore(book,others.at(-1));
- const covers = [...shelf.children];
+ const covers = getBookCovers();
  layoutBookGroup();
  book.getAnimations().forEach(animation=>animation.cancel());
  await Promise.all(covers.map(cover=>{
@@ -1703,14 +1992,17 @@ async function playHeroIntro() {
 }
 playHeroIntro();
 
-get('detail-back').addEventListener('click',restoreBookGroup);
+get('detail-close').addEventListener('click',restoreBookGroup);
 get('reset').addEventListener('click',() => {
+ const wasExtended = stage.clientHeight > innerHeight && window.scrollY > 0;
+ clearBookDetail();
  ending.hidden = true;
  shelf.inert = true;
  shelf.classList.remove('is-interactive');
  shelf.replaceChildren();
+ if (wasExtended) window.scrollTo({top:0,behavior:'instant'});
+ stage.style.removeProperty('--recommendation-height');
  for (const node of [sea,opening,bloom]) node.getAnimations().forEach(animation => animation.cancel());
- sea.style.visibility = '';
  opening.style.opacity = '';
  for (const wave of waves) wave.getAnimations().filter(animation => !(animation instanceof CSSAnimation)).forEach(animation => animation.cancel());
  stage.dataset.phase = 'idle';
@@ -1755,9 +2047,11 @@ function filmInView() {
  if (document.fullscreenElement === filmPlayer || filmPlayer.webkitDisplayingFullscreen) return true;
  const rect = filmPlayer.getBoundingClientRect();
  const header = siteHeader.offsetHeight;
- // The next sticky panel can cover the video even when its bounding box stays in view.
- const nextTop = sectionStarts[filmIndex+1]-window.scrollY;
- const visible = Math.min(rect.bottom,window.innerHeight,nextTop)-Math.max(rect.top,header);
+ const position = window.scrollY;
+ if (position < sectionDestination(filmPanel) - 1 || !rect.height) return false;
+ // Use the film panel’s actual end to exclude any part covered by the footer.
+ const filmEnd = sectionBounds.get(filmPanel).bottom - position;
+ const visible = Math.min(rect.bottom,window.innerHeight,filmEnd)-Math.max(rect.top,header);
  return visible >= Math.min(rect.height*.8,(window.innerHeight-header)*.85);
 }
 
@@ -1790,55 +2084,107 @@ document.addEventListener('fullscreenchange',syncFilmPlayback);
 new ResizeObserver(syncFilmPlayback).observe(filmPlayer);
 
 const goodsProducts = [
- {name:'책갈피',tagline:'이야기의 자리를 기억하다.',description:'읽다가 멈춘 페이지에 작은 표시를 남겨 보세요. 책을 다시 펼치는 순간, 그 자리에서 이야기가 이어집니다.',image:null},
- {name:'머그',tagline:'독서 시간 곁의 온기.',description:'좋아하는 음료 한 잔을 책 옆에 두어 보세요. 이야기에 천천히 머무는 시간을 함께합니다.',image:null},
- {name:'독서대',tagline:'이야기를 가까이 두다.',description:'펼친 책을 손 닿는 곳에 놓아 보세요. 책상 위에 잠깐씩 읽고 돌아올 자리를 마련해 줍니다.',image:null}
+ {name:'책갈피',tagline:'이야기의 자리를 기억하다.',description:'읽다가 멈춘 페이지에 작은 표시를 남겨 보세요.\n책을 다시 펼치는 순간, 그 자리에서 이야기가 이어집니다.',scenes:['책갈피 단독','정원 테라스에서 책갈피를 꽂아 둔 책','밤에 침구 위에서 책갈피를 꽂아 둔 책']},
+ {name:'머그컵',tagline:'이야기 곁에 머무는 온기.',description:'하루를 시작하는 커피부터 하루를 마무리하는 따뜻한 차까지.\n당신의 독서 시간에 작은 온기를 더합니다.',scenes:['머그컵 단독','아침 식탁의 커피와 책','밤에 거실 소파 옆 사이드 테이블에 놓인 머그컵과 책']},
+ {name:'독서대',tagline:'이야기를 더 가까이.',description:'책을 펼쳐두고 조금 더 편안하게 이야기에 집중해 보세요.\n읽는 순간을 위한 당신만의 공간을 완성합니다.',scenes:['독서대 단독','낮에 창가 서재의 독서대 위에 펼친 책','밤에 스탠드를 켠 작업실의 독서대 위에 펼친 책']}
 ];
+const goodsSceneFiles = ['오브젝트','오전','밤'];
 const goodsSlider = get('goods-slider');
+const goodsGallery = get('goods-gallery');
 const goodsMedia = get('goods-media');
 const goodsCopy = get('goods-copy');
-const goodsImage = get('goods-product-image');
-const goodsPlaceholder = get('goods-image-placeholder');
+const goodsSceneButtons = [...get('goods-scenes').querySelectorAll('button')];
 const goodsNumber = number => String(number).padStart(2,'0');
-let goodsStep = 0;
+const goodsImageCache = new Map();
+const goodsSelection = {product:0,scene:0};
+let goodsPresented = -1;
+let displayedGoodsImage = null;
+let goodsRevision = 0;
 
-function renderGoods(change) {
- goodsStep = (goodsStep + change + goodsProducts.length) % goodsProducts.length;
- const product = goodsProducts[goodsStep];
- const number = goodsNumber(goodsStep+1);
- get('goods-kicker').textContent = 'GALPI GOODS / '+number;
+function getGoodsImage(productIndex,sceneIndex) {
+ const product = goodsProducts[productIndex];
+ const url = media('../assets/goods/rewards/'+product.name+'-'+goodsSceneFiles[sceneIndex]+'.png');
+ if (!goodsImageCache.has(url)) {
+  const image = new Image(1448,1086);
+  image.alt = product.scenes[sceneIndex];
+  image.draggable = false;
+  image.src = url;
+  const ready = image.decode().catch(()=>Boolean(image.naturalWidth));
+  goodsImageCache.set(url,{image,ready});
+ }
+ return goodsImageCache.get(url);
+}
+
+function updateGoodsProduct(productIndex) {
+ const product = goodsProducts[productIndex];
+ const number = goodsNumber(productIndex+1);
+ get('goods-kicker').textContent = 'READING REWARD / '+number;
  get('goods-name').textContent = product.name;
  get('goods-tagline').textContent = product.tagline;
  get('goods-description').textContent = product.description;
  get('goods-count').textContent = number+' / '+goodsNumber(goodsProducts.length);
- goodsImage.hidden = !product.image;
- goodsPlaceholder.hidden = Boolean(product.image);
- if (product.image) {
-  goodsImage.alt = product.name+' 제품 이미지';
-  goodsImage.src = media(product.image);
- } else {
-  goodsImage.removeAttribute('src');
-  goodsImage.alt = '';
+ goodsSceneButtons.forEach((button,scene)=>{
+  button.querySelector('img').src = getGoodsImage(productIndex,scene).image.src;
+ });
+ // Warm both neighboring products in the direction of the next arrow press.
+ getGoodsImage((productIndex+1)%goodsProducts.length,0);
+ getGoodsImage((productIndex+goodsProducts.length-1)%goodsProducts.length,0);
+}
+
+async function displayGoods(change=0) {
+ const {product,scene} = goodsSelection;
+ const revision = ++goodsRevision;
+ const {image,ready} = getGoodsImage(product,scene);
+ await ready;
+ if (revision !== goodsRevision || !image.naturalWidth) return;
+ const previous = displayedGoodsImage;
+ const productChanged = product !== goodsPresented;
+ const sceneChanged = image !== previous;
+ if (productChanged) updateGoodsProduct(product);
+ goodsSceneButtons.forEach((button,index)=>{
+  button.setAttribute('aria-pressed',String(index === scene));
+ });
+ goodsPresented = product;
+ if (!sceneChanged) return;
+ displayedGoodsImage = image;
+ for (const child of goodsMedia.children) child.getAnimations().forEach(animation=>animation.cancel());
+ if (previous && !productChanged && !reduced.matches) {
+  previous.setAttribute('aria-hidden','true');
+  image.removeAttribute('aria-hidden');
+  goodsMedia.replaceChildren(previous,image);
+  const fade = image.animate([{opacity:0},{opacity:1}],{duration:600,easing:'ease-in-out'});
+  await fade.finished.catch(()=>{});
+  if (displayedGoodsImage === image) goodsMedia.replaceChildren(image);
+  return;
  }
- if (!change || reduced.matches) return;
- for (const element of [goodsMedia,goodsCopy]) {
+ image.removeAttribute('aria-hidden');
+ goodsMedia.replaceChildren(image);
+ if (!previous || !productChanged || reduced.matches) return;
+ for (const element of [goodsGallery,goodsCopy]) {
   element.getAnimations().forEach(animation=>animation.cancel());
   element.animate([
-   {opacity:.2,translate:change>0?'16px 0':'-16px 0'},
+   {opacity:.25,translate:change>0?'16px 0':'-16px 0'},
    {opacity:1,translate:'0 0'}
-  ],{duration:480,easing:'ease-out'});
+  ],{duration:500,easing:'ease-out'});
  }
 }
-goodsImage.addEventListener('error',()=>{
- goodsImage.hidden = true;
- goodsPlaceholder.hidden = false;
-});
-get('goods-prev').addEventListener('click',()=>renderGoods(-1));
-get('goods-next').addEventListener('click',()=>renderGoods(1));
+
+function changeGoodsProduct(change) {
+ goodsSelection.product = (goodsSelection.product+change+goodsProducts.length)%goodsProducts.length;
+ goodsSelection.scene = 0;
+ void displayGoods(change);
+}
+get('goods-prev').addEventListener('click',()=>changeGoodsProduct(-1));
+get('goods-next').addEventListener('click',()=>changeGoodsProduct(1));
+goodsSceneButtons.forEach((button,scene)=>button.addEventListener('click',()=>{
+ if (goodsSelection.product !== goodsPresented || goodsSelection.scene === scene) return;
+ goodsSelection.scene = scene;
+ void displayGoods();
+}));
 goodsSlider.addEventListener('keydown',event=>{
  if (!['ArrowLeft','ArrowRight'].includes(event.key)) return;
  event.preventDefault();
- renderGoods(event.key==='ArrowRight'?1:-1);
+ changeGoodsProduct(event.key==='ArrowRight'?1:-1);
 });
 let goodsTouch = null;
 goodsSlider.addEventListener('pointerdown',event=>{
@@ -1852,9 +2198,9 @@ goodsSlider.addEventListener('pointerup',event=>{
  const x = event.clientX-goodsTouch.x;
  const y = event.clientY-goodsTouch.y;
  goodsTouch = null;
- if (Math.abs(x)>42 && Math.abs(x)>Math.abs(y)*1.25) renderGoods(x<0?1:-1);
+ if (Math.abs(x)>42 && Math.abs(x)>Math.abs(y)*1.25) changeGoodsProduct(x<0?1:-1);
 });
-renderGoods(0);
+void displayGoods();
 </script>
 </body>
 </html>

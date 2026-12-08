@@ -60,7 +60,9 @@ def build(output, style_board_output, encoded_video):
     catalog = json.loads(catalog_path.read_text(encoding="utf-8").strip().removeprefix("const BOOK_CATALOG = ").removesuffix(";"))
     packages = {}
     for category in sorted(ASSET_GROUPS):
-        for path in sorted((ROOT / "assets" / category).iterdir()):
+        directory = ROOT / "assets" / category
+        paths = directory.rglob("*") if category == "goods" else directory.iterdir()
+        for path in sorted(paths):
             if not path.is_file():
                 continue
             key = "../" + path.relative_to(ROOT).as_posix()
