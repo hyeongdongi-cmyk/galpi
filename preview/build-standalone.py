@@ -9,7 +9,7 @@ import subprocess
 import tempfile
 
 ROOT = Path(__file__).resolve().parent.parent
-ASSET_GROUPS = {"logo", "app", "bottles", "emotion", "goods", "sea", "video", "fonts"}
+ASSET_GROUPS = {"logo", "app", "bottles", "emotion", "goods", "place", "sea", "video", "fonts"}
 COVER_MIME_TYPES = {".png": "image/png", ".jpg": "image/jpeg", ".jpeg": "image/jpeg", ".webp": "image/webp"}
 
 MEDIA_BOOT = """<script type="application/json" id="galpi-assets">__PAYLOAD__</script>
@@ -61,13 +61,15 @@ def build(output, style_board_output, encoded_video):
     packages = {}
     for category in sorted(ASSET_GROUPS):
         directory = ROOT / "assets" / category
-        paths = directory.rglob("*") if category == "goods" else directory.iterdir()
+        if category == "place" and not directory.is_dir():
+            continue
+        paths = directory.rglob("*") if category in {"goods", "place"} else directory.iterdir()
         for path in sorted(paths):
             if not path.is_file():
                 continue
             key = "../" + path.relative_to(ROOT).as_posix()
             mime = "font/otf" if path.suffix.lower() == ".otf" else mimetypes.guess_type(path.name)[0]
-            if category == "goods" and path.suffix.lower() in COVER_MIME_TYPES:
+            if category in {"app", "goods", "place"} and path.suffix.lower() in COVER_MIME_TYPES:
                 packages[key] = data_url(path, COVER_MIME_TYPES[path.suffix.lower()])
             elif mime in ("image/png", "video/mp4", "font/otf"):
                 packages[key] = data_url(encoded_video if mime == "video/mp4" else path, mime)

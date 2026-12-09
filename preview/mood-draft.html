@@ -32,7 +32,7 @@ a{text-underline-offset:.32em}
  --section-padding:clamp(48px,6vw,80px);
  --site-header-height:72px;
 --object-hover-scale:1.12;--object-hover-transition:180ms ease-out;--object-hover-shadow:drop-shadow(0 7px 9px color-mix(in srgb,var(--ink) 40%,transparent))}
-@media(min-width:1200px){:root{--content-width:1400px}}
+@media(min-width:1200px){:root{--content-width:min(82vw,2160px)}}
 .site-header{position:fixed;inset:0 0 auto;z-index:20;color:var(--ink);pointer-events:none;transition:color 350ms ease}
 .site-header::before{content:"";position:absolute;inset:0;background:var(--header-fill,var(--paper));opacity:0;transition:opacity 350ms ease}
 .site-header.is-solid[data-backdrop="dark"]{
@@ -156,7 +156,7 @@ body:has(.download-panel.is-open) .section-index{visibility:hidden;transition-de
 .index-fold.is-flat .index-crease{transform:none}
 .index-fold + .index-fold .index-item{border-block-start:1px dashed var(--index-border)}
 .index-item{
- display:grid;place-content:center;gap:2px;width:100%;height:clamp(24px,calc((100dvh - var(--index-top) - var(--folder-height) - 20px)/5),58px);
+ display:grid;place-content:center;gap:2px;width:100%;height:clamp(24px,calc((100dvh - var(--index-top) - var(--folder-height) - 20px)/6),58px);
  padding:0 4px;border:0;background:transparent;font:var(--button);letter-spacing:.07em;text-align:center;
  color:transparent;
 }
@@ -308,19 +308,15 @@ button.float:focus-visible .float-paper{filter:var(--object-hover-shadow);animat
 .bloom{position:absolute;inset:0;z-index:1;pointer-events:none;background:var(--ink);opacity:0;clip-path:circle(0 at 50% 48%);transition:none}
 .shelf{position:absolute;inset:0;z-index:4;pointer-events:none}
 .cover{position:absolute;left:50%;top:var(--book-center,48%);width:var(--book-width,104px);aspect-ratio:2/3;display:block;border:0;border-radius:var(--control-radius);background:transparent;transform:var(--book-layout,translate(-50%,-50%));z-index:var(--book-order,0);visibility:hidden}
-.shelf.is-interactive .cover{transition:transform 400ms cubic-bezier(.2,.75,.25,1),opacity 400ms ease-out}
-.shelf[data-detail-layout] .cover{transform:var(--book-detail-layout)}
-.shelf[data-detail-layout] .cover[aria-pressed="false"]{opacity:.5}
-.shelf[data-detail-layout] .cover[aria-pressed="false"]:focus-visible{opacity:1}
-@media(hover:hover) and (pointer:fine){.shelf[data-detail-layout] .cover[aria-pressed="false"]:hover{opacity:1}}
-.shelf[data-detail-layout] .cover[aria-pressed="true"] .cover-visual{box-shadow:none}
+.shelf.is-interactive .cover{transition:transform 300ms ease-out,width 300ms ease-out,top 300ms ease-out}
+.stage[data-fit-layout] .cover{transition:none}
 .cover-float,.cover-visual{display:block;width:100%;height:100%;border-radius:inherit}
 .cover-visual{
  background:var(--ink);box-shadow:0 16px 32px color-mix(in srgb,var(--ink) 16%,transparent);outline:1px solid transparent;outline-offset:2px;
  transition:transform 180ms ease-out,box-shadow 180ms ease-out,outline-color 180ms ease-out;
 }
 .shelf.is-interactive .cover-float{animation:book-drift var(--book-period) ease-in-out var(--book-delay) infinite paused}
-.stage[data-phase="collection"] .cover .cover-float{animation-play-state:running}
+.stage:is([data-phase="collection"],[data-phase^="detail"]) .cover .cover-float{animation-play-state:running}
 @media(hover:hover) and (pointer:fine){
  .stage[data-phase="collection"] .cover:hover .cover-float{animation-play-state:paused}
  .stage[data-phase="collection"] .cover:hover .cover-visual{
@@ -333,17 +329,25 @@ button.float:focus-visible .float-paper{filter:var(--object-hover-shadow);animat
  0%,100%{transform:translateY(calc(-1 * var(--book-bob)))}
  50%{transform:translateY(var(--book-bob))}
 }
-.stage{min-height:max(var(--recommendation-height,0px),var(--detail-height,0px))}
+.stage{min-height:var(--recommendation-height,0px)}
 .recommendation-copy{position:absolute;z-index:5;inset-inline:0;top:var(--recommendation-copy-top);text-align:left;visibility:hidden}
 .recommendation-copy h2{font-size:clamp(26px,3.75vw,43px)}
 .recommendation-copy p{margin-block-start:var(--space-1);font-size:18px}
 .recommendation-guide{position:absolute;z-index:5;inset-inline:0;top:var(--recommendation-guide-top);display:grid;justify-items:center;gap:7px;text-align:center;color:#242220;font:var(--body);font-size:18px;line-height:1.35;opacity:0;visibility:hidden;pointer-events:none}
-.recommendation-guide svg{width:16px;height:16px}
-.recommendation-guide svg,.recommendation-guide .brand-accent{color:#A64B38}
+.recommendation-guide::before{content:"";height:16px}
+.recommendation-guide .brand-accent{color:#A64B38}
 .stage:is([data-phase="collection"],[data-phase^="detail"]) .recommendation-copy,.stage[data-phase="collection"] .recommendation-guide{visibility:visible}
 .stage[data-phase="collection"] .recommendation-guide{opacity:1;transition:opacity 300ms ease-out}
+.book-cue{
+ position:absolute;z-index:6;left:0;top:0;width:16px;height:16px;
+ color:var(--accent);pointer-events:none;visibility:hidden;
+ transform:translate(var(--cue-x,0px),var(--cue-y,0px));
+ transition:transform 220ms cubic-bezier(.16,1,.3,1)
+}
+.stage:is([data-phase="collection"],[data-cue-opening]) .book-cue{visibility:visible}
+.book-cue svg{display:block;width:100%;height:100%;overflow:visible}
 @media(prefers-reduced-motion:reduce){.stage[data-phase="collection"] .recommendation-guide{transition:none}}
-.ending{position:absolute;z-index:5;inset-inline:0;bottom:calc(clamp(16px,4dvh,48px) + var(--ending-lift,0px))}
+.ending{position:absolute;z-index:5;inset-inline:0;top:var(--ending-top)}
 .stage:is([data-phase="book"],[data-phase="spread"]) .ending[hidden]{display:block!important;visibility:hidden}
 .actions{display:flex;justify-content:flex-end;gap:var(--space-2);flex-wrap:wrap}
 @media(max-width:720px){
@@ -362,7 +366,7 @@ section.follow.film,section.follow.closing,footer{
 }
 .section-heading span,.closing h2 > span{display:block}
 .brand-accent{color:var(--accent)}
-.film .wrap,.app .wrap,.goods .wrap{display:grid;align-items:center;gap:clamp(24px,4vw,64px)}
+.film .wrap,.goods .wrap{display:grid;align-items:center;gap:clamp(24px,4vw,64px)}
 .film .wrap{grid-template-columns:minmax(0,1fr) minmax(0,3fr)}
 .film .section-heading{color:#FAF8F3}
 .film .section-heading span{display:block}
@@ -399,16 +403,33 @@ section.follow.closing{padding-block:clamp(64px,10vw,128px) clamp(48px,7vw,96px)
  .cover-label span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 }
 .stage:is([data-phase="collection"],[data-phase^="detail"]) .cover{pointer-events:auto;scroll-margin-top:calc(var(--site-header-height) + 8px)}
-.book-detail{--detail-title-size:clamp(34px,4.4vw,50px);--detail-section-size:20px;--detail-text-size:15px;--time-ring-size:94px;position:absolute;z-index:5;left:var(--detail-left);top:var(--detail-top);width:var(--detail-width);padding-block-end:4px;text-align:left;background:var(--paper);opacity:0;transition:opacity 120ms ease-out;scroll-margin-top:calc(var(--site-header-height) + 12px)}
-.selected-book-group{position:absolute;inset:0;--detail-outline:rgba(36,34,32,.08);--detail-shadow:0 12px 32px rgba(36,34,32,.12);--detail-radius:5px}
-.shelf[data-detail-layout="inline"] .selected-book-group::before{content:"";position:absolute;left:var(--group-left);top:var(--group-top);width:var(--group-width);height:var(--group-height);background:var(--paper);border:1px solid var(--detail-outline);border-radius:var(--detail-radius);box-shadow:var(--detail-shadow);opacity:0;transition:opacity 120ms ease-out;pointer-events:none}
-.shelf[data-detail-layout="inline"] .selected-book-group:has(.book-detail.is-visible)::before{opacity:1}
+.book-detail{
+ --detail-title-size:clamp(34px,4.4vw,50px);--detail-section-size:20px;--detail-text-size:15px;--time-ring-size:94px;
+ position:absolute;z-index:5;inset-inline:0;top:var(--detail-top);display:grid;
+ grid-template-columns:minmax(0,1fr) minmax(0,1.2fr);gap:clamp(18px,3vw,48px);
+ padding-block:16px 4px;
+ text-align:left;opacity:0;transition:opacity 120ms ease-out;overflow-anchor:none
+}
+.book-detail[hidden]{display:none}
+.book-rule{
+ position:absolute;inset:0 0 auto;height:2px;pointer-events:none;
+ background:linear-gradient(rgba(36,34,32,.18),rgba(36,34,32,.18)) top/100% 1px no-repeat
+}
+.book-connector{
+ position:absolute;top:0;left:var(--connector-left);width:var(--connector-width);height:2px;
+ background:var(--accent);pointer-events:none;transition:left 300ms cubic-bezier(.16,1,.3,1)
+}
+.book-link{
+ position:absolute;left:var(--connector-center);bottom:100%;height:var(--connector-height);
+ border-left:1px solid var(--accent);transform:translateX(-50%);pointer-events:none;
+ transition:left 300ms cubic-bezier(.16,1,.3,1),height 300ms cubic-bezier(.16,1,.3,1)
+}
+.book-detail[data-line-hidden] .book-link{visibility:hidden}
+.book-detail[data-opening] :is(.book-detail-basics,.book-detail-copy,.book-detail-close){opacity:0}
+.book-detail[data-opening] .book-rule{clip-path:inset(0 calc(100% - var(--connector-center)) 0 var(--connector-center))}
+.cover[aria-pressed="true"] .cover-visual{outline-color:var(--accent)}
+.book-detail.is-visible)::before{opacity:1}
 .book-detail.is-visible{opacity:1;pointer-events:auto}
-.detail-cover-preview{display:none}
-.shelf[data-detail-layout="below"] .book-detail{padding:18px;border:1px solid var(--detail-outline);border-radius:var(--detail-radius);box-shadow:var(--detail-shadow)}
-.shelf[data-detail-layout="below"] .book-detail-close{inset:8px 8px auto auto}
-.shelf[data-detail-layout="below"] .book-detail-basics{grid-template-columns:90px minmax(0,1fr) auto}
-.shelf[data-detail-layout="below"] .detail-cover-preview{display:block;width:100%;aspect-ratio:2/3;object-fit:contain;border-radius:var(--control-radius)}
 .book-detail h2{font:var(--section-title);font-size:var(--detail-title-size);overflow-wrap:anywhere;word-break:keep-all}
 .book-detail h2:focus{outline:none}
 .book-detail h2:focus-visible{text-decoration:underline;text-underline-offset:.24em}
@@ -421,7 +442,7 @@ section.follow.closing{padding-block:clamp(64px,10vw,128px) clamp(48px,7vw,96px)
 .book-detail #detail-author,.book-detail .book-meta,.book-detail .book-reason h3{font-size:var(--detail-section-size)}
 .book-detail .book-reason{margin-block-start:var(--space-2)}
 .book-detail .book-reason h3{color:var(--accent)}
-.book-detail-close{position:absolute;inset:0 0 auto auto;display:grid;place-items:center;width:32px;height:32px;padding:0;border:0;background:transparent;color:inherit}
+.book-detail-close{position:absolute;inset:10px 0 auto auto;display:grid;place-items:center;width:32px;height:32px;padding:0;border:0;background:transparent;color:inherit}
 .book-detail-close svg{width:16px;height:16px}
 .book-detail-basics{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:start;gap:14px}
 .book-detail-basics header{min-width:0}
@@ -430,52 +451,55 @@ section.follow.closing{padding-block:clamp(64px,10vw,128px) clamp(48px,7vw,96px)
 .book-detail-byline #detail-author{font-weight:700}
 .book-time-block{display:grid;justify-items:center;gap:8px;margin-block-start:34px;text-align:center}
 .book-time-block .book-time-label{white-space:nowrap}
-.book-detail-copy{border-top:1px solid rgba(36,34,32,.15);margin-block-start:18px;padding-block-start:18px}
+.book-detail-copy{border-inline-start:1px solid rgba(36,34,32,.15);padding-inline:clamp(18px,3vw,48px) 38px}
 .book-detail-copy #detail-copy{margin-block-start:0}
-@media(max-width:720px){
- .book-detail-copy{margin-block-start:14px;padding-block-start:14px}
- .shelf[data-detail-layout="below"] .book-detail-basics{grid-template-columns:72px minmax(0,1fr) auto}
+@media(max-width:780px){
+ .book-detail{grid-template-columns:1fr;padding-block-start:18px}
+ .book-detail-basics{padding-inline-end:38px}
+ .book-detail-copy{border-inline-start:0;border-top:1px solid rgba(36,34,32,.15);padding:14px 0 0}
 }
-@media(max-width:480px){
- .shelf[data-detail-layout="below"] .book-detail-basics{grid-template-columns:72px minmax(0,1fr);gap:12px}
- .shelf[data-detail-layout="below"] .book-detail-basics header{padding-inline-end:24px}
- .book-time-block{grid-column:2;justify-self:end;margin-block-start:0}
+@media(max-width:520px){
+ .book-time-block{margin-block-start:0}
+}
+.book-measure{position:absolute;visibility:hidden;pointer-events:none}
+@media(min-width:781px) and (max-height:850px){
+ .book-detail{padding-block-start:10px}
+ .book-detail-basics{row-gap:4px;align-items:center}
+ .book-detail-basics header{display:contents}
+ .book-detail-basics :is(.book-context,h2){grid-column:1/-1;margin:0}
+ .book-detail-byline{margin:0}
+ .book-time-block{margin:0}
+ .book-detail .book-reason{margin-block-start:10px}
+}
+@media(min-width:781px) and (hover:hover) and (pointer:fine){
+ .book-detail{
+  --detail-title-size:clamp(30px,calc(1.875rem + 1.25vmin),52px);
+  --detail-section-size:clamp(16px,calc(.85rem + .42vmin),22px);
+  --detail-text-size:clamp(14px,calc(.75rem + .36vmin),18px);
+  --time-ring-size:clamp(68px,8.7vh,94px);
+  grid-template-columns:minmax(0,1fr) minmax(0,1.2fr);
+  gap:clamp(14px,2.2vmin,38px);
+ }
+ .book-detail :is(#detail-copy,#detail-reason,.book-time-label){font-size:var(--detail-section-size);line-height:1.42}
+ .book-detail :is(#detail-author,.book-meta){font-size:var(--detail-text-size)}
+ .book-detail .book-reason h3{line-height:1.3}
+ .book-detail-copy{padding-inline-start:clamp(14px,2.2vmin,38px)}
+ .book-time-badge{font-size:clamp(27px,3.2vh,34px)}
+}
+@media(min-width:781px) and (max-height:850px) and (hover:hover) and (pointer:fine){
+ .book-detail .book-reason{margin-block-start:6px}
+ .book-detail :is(#detail-reason,.book-keywords){margin-block-start:4px}
+ .book-time-block{gap:5px}
+}
+@media(prefers-reduced-motion:reduce){
+ .book-cue,.book-connector,.book-link{transition:none}
 }
 .book-time-badge{position:relative;display:grid;align-content:center;justify-items:center;width:var(--time-ring-size);aspect-ratio:1;color:#A64B38;font:700 34px/1 var(--sans);font-variant-numeric:tabular-nums}
 .book-time-badge svg{position:absolute;inset:0;width:100%;height:100%;fill:none}
 .book-time-badge small{margin-block-start:4px;font-size:11px}
 @media(max-width:720px){.book-detail{--time-ring-size:78px}.book-time-badge{font-size:30px}}
-@media(prefers-reduced-motion:reduce){.shelf.is-interactive .cover,.cover-visual,.book-detail,.shelf[data-detail-layout="inline"] .selected-book-group::before{transition:none}.shelf.is-interactive .cover-float{animation:none}.stage[data-phase="collection"] .cover:hover .cover-visual{transform:none}}
+@media(prefers-reduced-motion:reduce){.shelf.is-interactive .cover,.cover-visual,.book-detail{transition:none}.shelf.is-interactive .cover-float{animation:none}.stage[data-phase="collection"] .cover:hover .cover-visual{transform:none}}
 
-.app .wrap{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}
-.app-device{
- position:relative;z-index:1;justify-self:center;
- width:min(100%,360px,42svh);aspect-ratio:1312 / 2656;
-}
-.app-frame{width:100%;height:auto;display:block}
-.app-frame-reward{position:absolute;inset:0;visibility:hidden}
-#app:has([data-reward-frame][aria-pressed="true"]) .app-device{--app-screen-fill:#A3A19E}
-#app:has([data-reward-frame][aria-pressed="true"]) .app-frame-base{visibility:hidden}
-#app:has([data-reward-frame][aria-pressed="true"]) .app-frame-reward{visibility:visible}
-.app-window{
- position:absolute;inset:6.7% 5.35% 4.6% 5.65%;overflow:hidden;
- border-radius:4.5% 4.5% 9% 9% / 2.5% 2.5% 4% 4%;background:var(--app-screen-fill,var(--paper));
-}
-.app-window img{display:block;width:100%;height:100%;object-fit:contain;animation:scene-in .36s ease-out both}
-@keyframes scene-in{from{transform:translateX(var(--entry));opacity:.35}}
-.app .feature-index{display:grid;gap:0;margin:0;padding:0;list-style:none}
-.app .feature-index li+li{border-block-start:1px solid var(--line)}
-.app .feature-index button{
- display:grid;grid-template-columns:2ch minmax(0,1fr) 1em;align-items:center;gap:var(--space-2);
- width:100%;min-height:clamp(72px,6.2vw,88px);padding:var(--space-1) 0;
- border:0;background:none;color:var(--ink);font:600 clamp(32px,3.3vw,44px) / 1.15 var(--sans);
- text-align:left;word-break:keep-all;letter-spacing:-.04em;
-}
-.app-feature-number{font:600 clamp(14px,1.4vw,18px) / 1.4 var(--sans);font-variant-numeric:tabular-nums;letter-spacing:0}
-.app-feature-arrow{visibility:hidden;font:var(--card-title);justify-self:end}
-.app .feature-index button[aria-pressed="true"]{color:var(--accent)}
-.app .feature-index button[aria-pressed="true"] .app-feature-arrow{visibility:visible}
-.app .feature-index button:hover .app-feature-name{text-decoration:underline;text-underline-offset:.22em}
 .goods .wrap{grid-template-columns:minmax(0,1.65fr) minmax(0,1fr)}
 .goods-slider{touch-action:pan-y}
 .goods-gallery{position:relative;min-width:0;container-type:inline-size}
@@ -514,31 +538,24 @@ section.follow.closing{padding-block:clamp(64px,10vw,128px) clamp(48px,7vw,96px)
  .film .wrap{display:block;width:100%}
  .film .section-heading{display:none}
  .film video{border-radius:0}
- .app .wrap,.goods .wrap{grid-template-columns:minmax(0,1fr)}
- .app-device{width:min(100%,265px)}
- .app .feature-index{grid-template-columns:repeat(5,minmax(0,1fr));gap:8px}
- .app .feature-index li+li{border:0}
- .app .feature-index button{
-  grid-template-columns:1fr;place-items:center;gap:0;width:100%;height:44px;min-height:44px;padding:0;
-  border:1px solid #242220;border-radius:4px;background:transparent;color:#242220;
- }
- .app .feature-index button[aria-pressed="true"]{background:#A64B38;border-color:#A64B38;color:#FAF8F3}
- .app-feature-number{font:600 17px/1 var(--sans)}
- .app-feature-name{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
- .app .feature-index button .app-feature-arrow{display:none}
- .app .app-selection{
-  position:static;width:auto;height:auto;overflow:visible;clip-path:none;white-space:normal;
-  margin-block-start:12px;font:600 20px/1.3 var(--sans);
- }
+ .goods .wrap{grid-template-columns:minmax(0,1fr)}
  #top > .follow.goods{min-height:0;padding-block:calc(var(--site-header-height) + 16px) var(--space-4)}
  .goods .wrap{gap:24px}
  .goods-description{min-block-size:6.6em}
 }
-@media(prefers-reduced-motion:reduce){.app-window img{animation:none}}
+
 
 html.hero-locked{overflow:hidden;overscroll-behavior:none}
 #top{position:relative}
-#top > .follow{min-height:100svh;min-height:100dvh;display:grid;align-items:center}
+#top > .follow{display:grid;align-items:center}
+#top > :is(.app,.place,.goods,.film){min-height:100svh}
+#top > :is(.app,.place,.goods,.film){padding-block-start:max(var(--section-padding),calc(var(--site-header-height) + 16px))}
+#top > .closing{min-height:min(84svh,62rem)}
+@media(max-width:760px){
+ #top > :is(.app,.place,.goods,.film,.closing){min-height:0}
+ #top > .follow.film{padding-block-start:0}
+}
+html{overflow-anchor:none}
 .scroll-checkpoints{position:absolute;inset:0;pointer-events:none}
 .scroll-checkpoint{position:absolute;left:0;width:1px;height:1px}
 @media(min-width:761px) and (prefers-reduced-motion:no-preference){
@@ -556,6 +573,104 @@ html.hero-locked{overflow:hidden;overscroll-behavior:none}
  .opening h1{font-size:clamp(28px,5vw,46px)}
  .recommendation-copy h2{font-size:clamp(20px,4.3vw,26px)}
 }
+#top > .app,#top > .place{overflow:clip}
+.app-layout{
+ --phone-width:min(clamp(190px,18vw,410px),max(165px,calc((100svh - 355px) * .494)));
+ --rail-gap:clamp(24px,1.7vw,40px);
+ --phone-inset:max(0px,calc(19vw - max(40px,9vw,(100vw - 2160px)/2)));
+ display:grid;position:relative;isolation:isolate;
+ grid-template-columns:calc(var(--phone-inset) + var(--phone-width)) minmax(0,1fr);
+ grid-template-rows:auto auto;column-gap:var(--rail-gap);row-gap:24px
+}
+.app-intro{grid-area:1/2;z-index:4;min-width:0;align-self:start}
+.app-caption{min-block-size:clamp(108px,6.6vw,140px)}
+.app-count{font:600 clamp(14px,.9vw,18px)/1.35 var(--sans);color:var(--accent);font-variant-numeric:tabular-nums}
+.app-caption h2{font:700 clamp(29px,2.8vw,56px)/1.12 var(--sans);margin-block:7px 9px;word-break:keep-all}
+#app-description{font-size:clamp(16px,1.1vw,22px);line-height:1.4;word-break:keep-all}
+.app-progress{display:grid;grid-template-columns:repeat(11,minmax(0,1fr));gap:5px;width:min(100%,clamp(390px,27vw,550px));margin-block:0 -24px}
+.app-progress button{
+ display:grid;align-content:start;gap:5px;min-height:64px;padding:15px 0 0;border:0;
+ color:color-mix(in srgb,var(--ink) 76%,var(--paper));background:transparent;
+ font:500 clamp(12px,.75vw,15px)/1.2 var(--sans);font-variant-numeric:tabular-nums
+}
+.app-progress button::before{content:"";height:4px;border-radius:2px;background:color-mix(in srgb,var(--ink) 20%,transparent)}
+.app-progress button:hover,.app-progress button:focus-visible{color:var(--accent)}
+.app-progress button:hover::before,.app-progress button:focus-visible::before{background:var(--accent)}
+.app-progress button.is-past::before{background:color-mix(in srgb,var(--accent) 45%,transparent)}
+.app-progress button[aria-pressed="true"]{color:var(--accent);font-weight:700}
+.app-progress button[aria-pressed="true"]::before{background:var(--accent)}
+.app-device{
+ --screen-left:6.8%;--screen-right:6.3%;--screen-top:6.85%;--screen-bottom:5.6%;
+ grid-area:2/1;position:relative;align-self:start;width:var(--phone-width);margin-inline-start:var(--phone-inset);
+ aspect-ratio:1312/2656;pointer-events:none
+}
+.app-device::before{content:"";position:absolute;inset:2% 4%;border-radius:12% / 6%;background:var(--ink)}
+.app-frame{
+ display:block;position:absolute;inset:0;width:100%;height:100%;z-index:3;
+ clip-path:url(#app-frame-clip)
+}
+.app-home-indicator{position:absolute;z-index:4;bottom:2.7%;left:33%;width:34%;height:3px;border-radius:10px;background:var(--ink)}
+.app-frame-dark{opacity:0}
+.app-device[data-dark-frame] .app-frame-dark{opacity:1}
+.app-device[data-dark-frame] .app-home-indicator{opacity:0}
+.app-gallery{
+ position:absolute;z-index:2;left:var(--app-gallery-left);top:var(--app-gallery-top);
+ right:calc((100% - 100vw)/2);height:var(--app-screen-height);
+ overflow:hidden;touch-action:pan-y
+}
+.app-viewport,.app-queue{position:absolute;inset:0;pointer-events:none}
+.app-viewport{clip-path:url(#app-screen-clip)}
+.app-queue{clip-path:url(#app-rail-clip)}
+.app-clip-definitions{position:absolute;width:0;height:0;overflow:hidden}
+.app-device{z-index:auto}
+.app-frame,.app-home-indicator{pointer-events:none}
+.app-slide,.app-viewport-slide{
+ position:absolute;inset:0 auto auto 0;display:grid;place-items:center;width:var(--app-screen-width);height:var(--app-screen-height);
+ overflow:hidden;background:color-mix(in srgb,var(--accent) 9%,var(--paper));color:var(--ink);
+ border:0;border-radius:0;padding:0;font:var(--card-title);text-align:center;pointer-events:none
+}
+.app-slide:not(:disabled){pointer-events:auto}
+.app-viewport-slide[hidden]{display:none}
+.app-slide:focus-visible{outline:2px solid var(--accent);outline-offset:-3px}
+:is(.app-slide,.app-viewport-slide):has(img){background:var(--paper)}
+:is(.app-slide,.app-viewport-slide) img{display:block;width:100%;height:100%;object-fit:contain}
+.app-viewport-slide img{object-fit:cover}
+.place h2{margin-block-end:clamp(20px,3vw,46px)}
+.place-layout{display:grid;grid-template-columns:minmax(0,3fr) minmax(0,2fr);gap:clamp(18px,3vw,48px)}
+.place-map{position:relative;min-height:clamp(360px,40vw,640px);background:#ebe6dc;overflow:hidden;border-radius:var(--control-radius)}
+.place-map-drawing{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+.place-map-label{position:absolute;left:12px;bottom:12px;padding:5px 9px;background:var(--paper);font:var(--caption)}
+.place-pin{
+ position:absolute;left:var(--pin-x);top:var(--pin-y);translate:-50% -50%;display:grid;place-items:center;
+ width:46px;height:46px;padding:0;border:2px solid var(--paper);border-radius:50%;
+ background:#805638;color:#fff;font:700 14px/1 var(--sans);touch-action:manipulation
+}
+.place-pin:hover,.place-pin:focus-visible{outline:2px solid var(--ink);outline-offset:2px}
+.place-pin[aria-pressed="true"]{background:var(--accent)}
+.place-card{min-width:0}
+.place-photo{display:grid;place-items:center;aspect-ratio:16/9;background:color-mix(in srgb,var(--ink) 7%,var(--paper));border-radius:var(--control-radius);overflow:hidden;text-align:center;font:var(--caption)}
+.place-photo img{width:100%;height:100%;object-fit:cover}
+.place-copy{padding-block-start:20px}
+.place-category{font:var(--caption);color:var(--accent)}
+.place-copy h3{font:var(--section-title);margin-block:4px 8px}
+.place-feature{font-weight:700;margin-block-end:6px}
+.place-keywords{display:flex;flex-wrap:wrap;gap:8px;list-style:none;margin:12px 0 0;padding:0}
+.place-keywords li{border:1px solid var(--line);border-radius:20px;padding:4px 10px;font:var(--caption)}
+@media(max-width:760px),(orientation:portrait) and (max-width:1024px){
+ .app-layout{
+  --phone-width:min(70vw,300px);
+  --phone-inset:0px;--rail-gap:18px;
+  grid-template-columns:minmax(0,1fr);grid-template-rows:auto auto;gap:24px;padding-block-end:0
+ }
+ .app-intro{grid-area:1/1}
+ .app-device{grid-area:2/1}
+ .app-caption{min-height:7.5rem}
+ .app-caption h2{font-size:clamp(26px,7vw,40px)}
+ .app-progress{width:100%;gap:3px}
+ .place-layout{grid-template-columns:1fr}
+ .place-map{min-height:clamp(280px,72vw,460px)}
+}
+
 </style>
 </head>
 <body>
@@ -591,8 +706,9 @@ html.hero-locked{overflow:hidden;overscroll-behavior:none}
     <div class="index-paper" id="index-paper" inert>
      <div class="index-fold"><div class="index-crease"><button class="index-item" type="button" data-section="hero" aria-current="location"><span>01</span> HOME</button></div></div>
      <div class="index-fold"><div class="index-crease"><button class="index-item" type="button" data-section="app"><span>02</span> APP</button></div></div>
-     <div class="index-fold"><div class="index-crease"><button class="index-item" type="button" data-section="goods"><span>03</span> GOODS</button></div></div>
-     <div class="index-fold"><div class="index-crease"><button class="index-item" type="button" data-section="film"><span>04</span> FILM</button></div></div>
+     <div class="index-fold"><div class="index-crease"><button class="index-item" type="button" data-section="place"><span>03</span> PLACE</button></div></div>
+     <div class="index-fold"><div class="index-crease"><button class="index-item" type="button" data-section="goods"><span>04</span> GOODS</button></div></div>
+     <div class="index-fold"><div class="index-crease"><button class="index-item" type="button" data-section="film"><span>05</span> FILM</button></div></div>
      <div class="index-fold"><div class="index-crease"><button class="index-item" id="index-top-button" type="button"><span aria-hidden="true">↑</span> TOP</button></div></div>
     </div>
    </div>
@@ -619,13 +735,16 @@ html.hero-locked{overflow:hidden;overscroll-behavior:none}
   </div>
   <div class="shelf" id="shelf" role="group" aria-label="추천 책 표지" aria-describedby="recommendation-guide" inert></div>
   <div class="recommendation-guide wrap" id="recommendation-guide">
-   <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 14V2m-5 5 5-5 5 5"/></svg>
    <p>책을 선택해 <span class="brand-accent">이야기</span>를 살펴보세요.</p>
   </div>
-  <article class="book-detail" id="book-detail" aria-labelledby="detail-title" hidden inert>
+  <span class="book-cue" id="book-cue" aria-hidden="true">
+   <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M8 14V2"/><path id="book-cue-tip" d="m3 7 5-5 5 5"/></svg>
+  </span>
+  <article class="book-detail wrap" id="book-detail" aria-labelledby="detail-title" hidden inert>
    <button class="book-detail-close" id="detail-close" type="button" aria-label="도서 정보 닫기"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" aria-hidden="true"><path d="m3 3 10 10M13 3 3 13"/></svg></button>
+   <span class="book-rule" id="book-rule" aria-hidden="true"><span class="book-connector"></span></span>
+   <span class="book-link" aria-hidden="true"></span>
    <div class="book-detail-basics">
-    <img class="detail-cover-preview" alt="" hidden>
     <header>
      <p class="book-context" id="detail-context"></p>
      <h2 id="detail-title" tabindex="-1"></h2>
@@ -663,23 +782,60 @@ html.hero-locked{overflow:hidden;overscroll-behavior:none}
   <p class="status" id="status" role="status"></p>
  </div>
 </section>
-<section class="follow app" id="app"><div class="wrap">
- <div>
-  <ol class="feature-index">
-   <li><button type="button" data-app-screen="screen-places.png" aria-pressed="true" aria-controls="app-device"><span class="app-feature-number" aria-hidden="true">01</span> <span class="app-feature-name">장소 탐색</span> <span class="app-feature-arrow" aria-hidden="true">→</span></button></li>
-   <li><button type="button" data-app-screen="screen-library.png" aria-pressed="false" aria-controls="app-device"><span class="app-feature-number" aria-hidden="true">02</span> <span class="app-feature-name">나의 이야기 보관함</span> <span class="app-feature-arrow" aria-hidden="true">→</span></button></li>
-   <li><button type="button" data-app-screen="screen-mood.png" aria-pressed="false" aria-controls="app-device"><span class="app-feature-number" aria-hidden="true">03</span> <span class="app-feature-name">감정 선택</span> <span class="app-feature-arrow" aria-hidden="true">→</span></button></li>
-   <li><button type="button" data-app-screen="screen-finished.png" aria-pressed="false" aria-controls="app-device"><span class="app-feature-number" aria-hidden="true">04</span> <span class="app-feature-name">완독</span> <span class="app-feature-arrow" aria-hidden="true">→</span></button></li>
-   <li><button type="button" data-app-screen="screen-reward.png" data-reward-frame aria-pressed="false" aria-controls="app-device"><span class="app-feature-number" aria-hidden="true">05</span> <span class="app-feature-name">리워드</span> <span class="app-feature-arrow" aria-hidden="true">→</span></button></li>
-  </ol>
-  <p class="status app-selection" id="app-status" role="status">장소 탐색</p>
+<section class="follow app" id="app" aria-label="갈피 앱">
+ <div class="wrap app-layout" id="app-layout">
+  <div class="app-intro">
+   <div class="app-caption" id="app-caption" aria-live="polite" aria-atomic="true">
+    <p class="app-count" id="app-count"></p>
+    <h2 id="app-title"></h2>
+    <p id="app-description"></p>
+   </div>
+   <div class="app-progress" id="app-progress" role="group" aria-label="앱 화면 이동"></div>
+  </div>
+  <div class="app-device" id="app-device">
+   <img class="app-frame" data-media="../assets/app/스마트폰 프레임.png" alt="">
+   <img class="app-frame app-frame-dark" id="app-frame-dark" data-media="../assets/app/Free Transparent iPhone 17e Mockup (Mockuuups Studio).png" alt="">
+   <span class="app-home-indicator" id="app-home-indicator" aria-hidden="true"></span>
+  </div>
+  <svg class="app-clip-definitions" aria-hidden="true">
+   <defs>
+    <clipPath id="app-frame-clip"><path id="app-frame-outline" clip-rule="evenodd"/></clipPath>
+    <clipPath id="app-screen-clip"><path id="app-viewport-clip"/></clipPath>
+    <clipPath id="app-rail-clip"><rect id="app-queue-clip"/></clipPath>
+   </defs>
+  </svg>
+  <div class="app-gallery" id="app-gallery">
+   <div class="app-viewport" id="app-viewport" aria-hidden="true"></div>
+   <div class="app-queue" id="app-queue" role="group" aria-label="다음 앱 화면"></div>
+  </div>
  </div>
- <figure class="app-device" id="app-device">
-  <img class="app-frame app-frame-base" data-media="../assets/app/스마트폰 프레임.png" alt="">
-  <img class="app-frame app-frame-reward" data-media="../assets/app/phone-frame-reward.png" alt="">
-  <div class="app-window" id="app-window"><img data-media="../assets/app/screen-places.png" alt="장소 탐색 화면"></div>
- </figure>
-</div></section>
+</section>
+<section class="follow place" id="place" aria-labelledby="place-title">
+ <div class="wrap">
+  <h2 class="section-heading" id="place-title">이야기가 머무는 곳</h2>
+  <div class="place-layout">
+   <div class="place-map" id="place-map" role="group" aria-label="장소 선택 · 임시 지도">
+    <svg class="place-map-drawing" viewBox="0 0 720 560" preserveAspectRatio="none" aria-hidden="true">
+     <path fill="#dde0d2" d="M0 0H220L260 85 165 148 0 118ZM489 0H720V179L616 155 523 85ZM720 389V560H494L511 491 622 439ZM0 413L105 385 207 469 173 560H0Z"/>
+     <path fill="none" stroke="#FAF8F3" stroke-width="5" d="M0 102 720 222M0 174 720 294M0 245 720 378M0 344 720 462M55 560 325 0M146 560 423 0M239 560 518 0M330 560 600 0M417 560 682 0"/>
+     <path fill="none" stroke="#bfcfd0" stroke-width="39" d="M-25 242C98 200 136 321 246 328S426 175 531 220 638 332 745 252"/>
+     <path fill="none" stroke="#FAF8F3" stroke-width="8" d="M174 560 519 0M-20 384 745 120M413 560 646 0"/>
+    </svg>
+    <small class="place-map-label">임시 지도</small>
+   </div>
+   <div class="place-card" id="place-card" aria-live="polite" aria-atomic="true">
+    <div class="place-photo" id="place-photo"></div>
+    <div class="place-copy">
+     <p class="place-category" id="place-category"></p>
+     <h3 id="place-name"></h3>
+     <p class="place-feature" id="place-feature"></p>
+     <p id="place-description"></p>
+     <ul class="place-keywords" id="place-keywords" aria-label="독서 환경"></ul>
+    </div>
+   </div>
+  </div>
+ </div>
+</section>
 <section class="follow goods" id="goods" aria-label="갈피 굿즈">
  <div class="wrap goods-slider" id="goods-slider" role="group" aria-label="제품 슬라이드" tabindex="0">
   <div class="goods-gallery" id="goods-gallery">
@@ -1049,6 +1205,8 @@ const shelf = get('shelf');
 const ending = get('ending');
 const recommendationCopy = get('recommendation-copy');
 const recommendationGuide = get('recommendation-guide');
+const bookCue = get('book-cue');
+const bookCueTip = get('book-cue-tip');
 const status = get('status');
 let picked = null;
 const recommendationCount = 4;
@@ -1057,31 +1215,38 @@ const bookDrift = [[1.25,4.7,-.4],[2,5.6,-2.1],[1.5,4.3,-1.3],[1.75,5.2,-3.2]];
 let activeCover = null;
 let detailRevision = 0;
 const detail = get('book-detail');
-const detailCoverPreview = detail.querySelector('.detail-cover-preview');
-const selectedBookGroup = document.createElement('div');
-selectedBookGroup.className = 'selected-book-group';
-selectedBookGroup.setAttribute('role','group');
-selectedBookGroup.setAttribute('aria-label','선택된 책 상세 영역');
+const bookRule = get('book-rule');
+const detailContent = [...detail.querySelectorAll('.book-detail-basics,.book-detail-copy,.book-detail-close')];
+let hoveredCover = null;
+let detailMotion = [];
+
+function moveBookCue(cover) {
+ const stageBounds = stage.getBoundingClientRect();
+ const guide = recommendationGuide.getBoundingClientRect();
+ const bounds = cover?.getBoundingClientRect() ?? guide;
+ bookCue.style.setProperty('--cue-x',(bounds.left+bounds.width/2-stageBounds.left-8)+'px');
+ bookCue.style.setProperty('--cue-y',(guide.top-stageBounds.top)+'px');
+}
+
+function setCueCover(cover) {
+ if (stage.dataset.phase !== 'collection') return;
+ hoveredCover = cover;
+ moveBookCue(cover);
+}
+
+function animateDetail(node,keyframes,duration) {
+ const animation = node.animate(keyframes,{duration,easing:'cubic-bezier(.22,.75,.25,1)',fill:'both'});
+ detailMotion.push(animation);
+ return animation;
+}
+
+function cancelDetailMotion() {
+ detailMotion.forEach(animation=>animation.cancel());
+ detailMotion = [];
+}
 
 function getBookCovers() {
  return [...shelf.querySelectorAll('.cover')];
-}
-
-function releaseBookGroup() {
- if (!selectedBookGroup.parentElement) return;
- selectedBookGroup.before(selectedBookGroup.querySelector('.cover'));
- recommendationGuide.after(detail);
- selectedBookGroup.remove();
- detailCoverPreview.hidden = true;
- detailCoverPreview.removeAttribute('src');
-}
-
-function groupSelectedBook(cover,book) {
- releaseBookGroup();
- cover.before(selectedBookGroup);
- selectedBookGroup.append(cover,detail);
- detailCoverPreview.hidden = !book.cover;
- if (book.cover) detailCoverPreview.src = media(book.cover);
 }
 const ease = 'cubic-bezier(.16, 1, .3, 1)';
 
@@ -1117,6 +1282,10 @@ function renderBookCover(visual,book) {
  image.src = media(book.cover);
 }
 
+const coverBooks = new WeakMap();
+let detailBudget = 0;
+let detailBudgetWidth = 0;
+
 function makeCover(book, theme) {
  const cover = document.createElement('button');
  cover.type = 'button';
@@ -1131,7 +1300,21 @@ function makeCover(book, theme) {
  renderBookCover(visual,book);
  floating.append(visual);
  cover.append(floating);
+ cover.addEventListener('pointerenter',event=>{
+  if (event.pointerType === 'mouse' || event.pointerType === 'pen') setCueCover(cover);
+ });
+ cover.addEventListener('pointerleave',()=>{
+  if (hoveredCover === cover) setCueCover(null);
+ });
+ cover.addEventListener('focus',()=>{
+  if (cover.matches(':focus-visible')) setCueCover(cover);
+ });
+ cover.addEventListener('blur',()=>{
+  if (hoveredCover === cover) setCueCover(null);
+ });
  cover.addEventListener('click',event=>showBookDetail(cover,book,theme,event.detail === 0));
+ coverBooks.set(cover,{book,theme});
+ detailBudgetWidth = 0;
  shelf.append(cover);
  return cover;
 }
@@ -1140,50 +1323,91 @@ function bookTransform(x,y,angle=0,scale=1) {
  return `translate(calc(-50% + ${x}px),calc(-50% + ${y}px)) rotate(${angle}deg) scale(${scale})`;
 }
 
+function renderBookDetail(panel,book,theme) {
+ const field = id=>panel.querySelector('[id="'+id+'"]');
+ field('detail-context').textContent = theme.name + ' 추천 · 갈피의 가상 도서';
+ field('detail-title').textContent = book.title;
+ field('detail-author').textContent = book.author;
+ field('detail-meta').textContent = book.genre;
+ field('detail-minutes').textContent = book.minutes;
+ field('detail-time').setAttribute('aria-label',book.minutes + '분');
+ field('detail-copy').textContent = book.description;
+ field('detail-reason').textContent = book.reason;
+ field('detail-keywords').textContent = book.keywords.join(' · ');
+}
+
+function measureBookDetails(covers, width) {
+ if (detailBudgetWidth === width) return detailBudget;
+ const sample = detail.cloneNode(true);
+ sample.classList.add('book-measure');
+ sample.hidden = false;
+ sample.inert = true;
+ sample.setAttribute('aria-hidden','true');
+ sample.style.top = '0';
+ sample.removeAttribute('data-opening');
+ stage.append(sample);
+ detailBudget = Math.max(...covers.map(cover=>{
+  const {book,theme} = coverBooks.get(cover);
+  renderBookDetail(sample,book,theme);
+  return sample.offsetHeight;
+ }));
+ sample.remove();
+ detailBudgetWidth = width;
+ return detailBudget;
+}
+
 function layoutBookGroup() {
  const covers = getBookCovers();
- const rowWidth = ending.offsetWidth * .9;
- const height = window.innerHeight;
- const headerHeight = siteHeader.offsetHeight;
- const compact = matchMedia("(max-width:720px)").matches;
+ const contentWidth = ending.offsetWidth;
+ const rowWidth = contentWidth * .9;
+ const height = Math.round(window.visualViewport?.height ?? innerHeight);
+ const selected = Boolean(activeCover);
+ const desktopDetail = selected && matchMedia('(min-width:781px) and (hover:hover) and (pointer:fine)').matches;
  const twoRows = matchMedia("(max-width:520px)").matches;
+ const rows = twoRows ? 2 : 1;
+ const compactDetail = height <= 850;
  const actionsHeight = ending.offsetHeight;
  const copyHeight = recommendationCopy.offsetHeight;
- const actionGap = parseFloat(getComputedStyle(ending.firstElementChild).rowGap);
- const bottomInset = Math.max(16,Math.min(48,height*.04));
- const previousEndingHeight = compact ? copyHeight + actionGap + actionsHeight : Math.max(copyHeight,actionsHeight);
- // Use the previous cover sizing budget. Give short two-row layouts the room of the existing mobile breakpoint.
- const sizingHeight = twoRows ? Math.max(620,height) : height;
- const previousTop = headerHeight + 12;
- const previousBottom = sizingHeight - bottomInset - previousEndingHeight - Math.min(32,sizingHeight*.035);
- const stepY = Math.max(4,Math.min(18,height*.02));
+ const bottomInset = selected && !twoRows ? 10 : Math.max(16,Math.min(48,height*.04));
+ const gap = selected ? (compactDetail ? (desktopDetail ? 8 : 10) : 16) : Math.max(14,Math.min(38,height*.026));
+ const topInset = siteHeader.offsetHeight + gap;
+ const stepY = Math.max(4,Math.min(selected && compactDetail ? (desktopDetail ? 6 : 8) : 18,height*.02));
  const diagonalHeight = twoRows ? 12 : stepY * (recommendationCount - 1);
  const rowGap = twoRows ? 16 : 0;
- const naturalWidth = Math.max(156,Math.min(stage.clientWidth*.21,263));
- const width = Math.max(28,Math.min(
-  naturalWidth,rowWidth/(twoRows ? 2.25 : 4.18),
-  (previousBottom-previousTop-diagonalHeight-rowGap-16)/(twoRows ? 3 : 1.5)
- ));
- const horizontalTravel = Math.max(0,rowWidth-width*1.05);
- const groupHeight = width*(twoRows ? 3 : 1.5)+diagonalHeight+rowGap;
- // Account for the existing cover tilt and drift without measuring animated rectangles.
- const halfGroup = groupHeight/2 + width*Math.sin(Math.PI/100)/2 + 2;
- const tight = height <= 620;
- const copyTop = headerHeight + (tight ? 12 : 24);
- const guideGap = tight ? 12 : 16;
+ const naturalWidth = Math.max(156,Math.min(stage.clientWidth*.21,Math.max(263,Math.min(448,(height-240)*.41))));
  const guideHeight = recommendationGuide.offsetHeight;
- const actionClearance = compact ? 12 : 8;
- const centerY = copyTop + copyHeight + (tight ? 10 : 14) + halfGroup;
- const previousLift = Math.max(0,Math.round((previousBottom-previousTop-groupHeight-16)/2));
- const earliestActionTop = centerY + halfGroup + guideGap + guideHeight + actionClearance;
- const stageHeight = Math.ceil(Math.max(height,earliestActionTop + bottomInset + actionsHeight));
- const lift = Math.max(0,Math.min(previousLift,stageHeight-bottomInset-actionsHeight-earliestActionTop));
- stage.style.setProperty('--recommendation-height',stageHeight+'px');
+ const baseBudget = Math.max(twoRows ? 620 : 480,height)-topInset-bottomInset-copyHeight-actionsHeight-100;
+ const baseWidth = Math.max(28,Math.min(
+  naturalWidth,rowWidth/(twoRows ? 2.25 : 4.18),
+  (baseBudget-diagonalHeight-rowGap)/(rows*1.5+.04)
+ ));
+ const linkHeight = compactDetail ? (desktopDetail ? 18 : 20) : 26;
+ const linkGap = 7;
+ const afterBooks = selected ? linkGap + linkHeight + measureBookDetails(covers,contentWidth) + gap : gap + guideHeight + gap;
+ const remaining = height-topInset-bottomInset-copyHeight-gap-afterBooks-actionsHeight-diagonalHeight-rowGap-8;
+ // Keep the covers readable when the detail and its text cannot share one viewport.
+ const readableWidth = desktopDetail ? Math.min(146,rowWidth/4.18) : twoRows ? baseWidth*.75 : Math.min(58,baseWidth*.75);
+ const width = selected ? Math.max(readableWidth,Math.min(baseWidth*.82,remaining/(rows*1.5+.04))) : baseWidth;
+ const horizontalTravel = Math.max(0,rowWidth-width*1.05);
+ const groupHeight = width*(rows*1.5)+diagonalHeight+rowGap;
+ // A fixed clearance below the entire row includes rotation, hover lift and floating drift.
+ const halfGroup = groupHeight/2 + width*.02+4;
+ const contentHeight = copyHeight + gap + 2*halfGroup + afterBooks + actionsHeight;
+ const copyTop = topInset + Math.max(0,(height-topInset-bottomInset-contentHeight)/2);
+ const centerY = copyTop + copyHeight + gap + halfGroup;
+ const guideTop = centerY + halfGroup + (selected ? linkGap : gap);
+ const endingTop = centerY + halfGroup + afterBooks;
+ stage.style.setProperty('--recommendation-height',Math.ceil(endingTop+actionsHeight+bottomInset)+'px');
  stage.style.setProperty('--recommendation-copy-top',copyTop+'px');
- stage.style.setProperty('--recommendation-guide-top',(centerY+halfGroup+guideGap)+'px');
+ stage.style.setProperty('--recommendation-guide-top',guideTop+'px');
  stage.style.setProperty('--book-width',width+'px');
  stage.style.setProperty('--book-center',centerY+'px');
- stage.style.setProperty('--ending-lift',lift+'px');
+ stage.style.setProperty('--ending-top',endingTop+'px');
+ if (selected) {
+  detail.style.setProperty('--detail-top',guideTop+linkHeight+'px');
+  detail.style.setProperty('--connector-height',linkHeight+'px');
+  detail.style.setProperty('--connector-width',width+'px');
+ }
  covers.forEach((cover,index)=>{
   const progress = covers.length === 1 ? 0 : index/(covers.length-1)-.5;
   const column = twoRows && covers.length > 1 ? index%2-.5 : progress;
@@ -1191,6 +1415,7 @@ function layoutBookGroup() {
   const rowOffset = twoRows && covers.length > 1 ? (Math.floor(index/2)-.5)*(width*1.5+rowGap) : 0;
   const y = diagonalHeight*progress+rowOffset;
   const [bob,period,delay] = bookDrift[index];
+  cover.dataset.centerX = stage.clientWidth/2+x;
   cover.style.setProperty('--book-layout',bookTransform(x,y,bookAngles[index]));
   cover.style.setProperty('--book-order',index);
   cover.style.setProperty('--book-bob',`${bob}px`);
@@ -1200,90 +1425,38 @@ function layoutBookGroup() {
 }
 
 function layoutBookDetail(cover) {
- const covers = getBookCovers();
- const selected = covers.indexOf(cover);
- const stageWidth = stage.clientWidth;
- const availableWidth = stageWidth*.89;
- const baseWidth = cover.offsetWidth;
- const bookGap = 20;
- const panelGap = 24;
- const cardPadding = 18;
- const cardGap = 32;
- const preferredPanelWidth = Math.max(380,Math.min(440,availableWidth*.32));
- const previousFit = (availableWidth-preferredPanelWidth-78)/covers.length;
- const selectedWidth = Math.min(baseWidth*.85,previousFit);
- const smallWidth = selectedWidth*.8;
- const cardWidth = selectedWidth+panelGap+preferredPanelWidth+2*cardPadding;
- const before = selected;
- const after = covers.length-selected-1;
- const precedingGap = before ? cardGap+(before-1)*bookGap : 0;
- const followingGap = after ? cardGap+(after-1)*bookGap : 0;
- const fullWidth = (before+after)*smallWidth+precedingGap+followingGap+cardWidth;
- const inline = stageWidth > 720 && previousFit >= Math.max(96,baseWidth*.74) && fullWidth <= availableWidth;
- const panelWidth = inline ? preferredPanelWidth : ending.offsetWidth;
- shelf.dataset.detailLayout = inline ? 'inline' : 'below';
- detail.style.setProperty('--detail-width',panelWidth+'px');
- const detailHeight = detail.offsetHeight;
- const bottomInset = Math.max(16,Math.min(48,innerHeight*.04));
- const originalLift = parseFloat(stage.style.getPropertyValue('--ending-lift'));
- const startY = recommendationCopy.offsetTop+recommendationCopy.offsetHeight;
- let panelLeft = (stageWidth-panelWidth)/2;
- let panelTop;
- let contentBottom;
- const placeBook = (item,x,y,width)=>{
-  item.style.setProperty('--book-detail-layout',bookTransform(x-item.offsetLeft,y-item.offsetTop,0,width/baseWidth));
- };
- if (inline) {
-  const groupLeft = (stageWidth-fullWidth)/2;
-  const cardLeft = groupLeft+before*smallWidth+precedingGap;
-  const cardTop = startY+16;
-  const cardHeight = Math.max(selectedWidth*1.5,detailHeight)+2*cardPadding;
-  const centerY = cardTop+cardHeight/2;
-  panelLeft = cardLeft+cardPadding+selectedWidth+panelGap;
-  panelTop = centerY-detailHeight/2;
-  contentBottom = cardTop+cardHeight;
-  selectedBookGroup.style.setProperty('--group-left',cardLeft+'px');
-  selectedBookGroup.style.setProperty('--group-top',cardTop+'px');
-  selectedBookGroup.style.setProperty('--group-width',cardWidth+'px');
-  selectedBookGroup.style.setProperty('--group-height',cardHeight+'px');
-  covers.forEach((item,index)=>{
-   if (index === selected) {
-    placeBook(item,cardLeft+cardPadding+selectedWidth/2,centerY,selectedWidth);
-    return;
-   }
-   const left = index < selected ? groupLeft+index*(smallWidth+bookGap)
-    : cardLeft+cardWidth+cardGap+(index-selected-1)*(smallWidth+bookGap);
-   placeBook(item,left+smallWidth/2,centerY,smallWidth);
-  });
- } else {
-  const columns = matchMedia("(max-width:520px)").matches ? 2 : covers.length;
-  const rowSpan = ending.offsetWidth*.9;
-  let top = startY+14;
-  for (let start=0;start<covers.length;start+=columns) {
-   const row = covers.slice(start,start+columns);
-   const widths = row.map(item=>item === cover ? baseWidth : baseWidth*.8);
-   const rowHeight = Math.max(...widths)*1.5;
-   const sumWidths = widths.reduce((total,width)=>total+width,0);
-   const gap = Math.max(0,(rowSpan-sumWidths)/(row.length-1));
-   let left = (stageWidth-sumWidths-gap*(row.length-1))/2;
-   row.forEach((item,index)=>{
-    placeBook(item,left+widths[index]/2,top+rowHeight/2,widths[index]);
-    left += widths[index]+gap;
-   });
-   top += rowHeight+16;
-  }
-  panelTop = top+4;
-  contentBottom = panelTop+detailHeight;
- }
- detail.style.setProperty('--detail-left',panelLeft+'px');
- detail.style.setProperty('--detail-top',panelTop+'px');
- stage.style.setProperty('--detail-height',Math.ceil(contentBottom+16+ending.offsetHeight+bottomInset+originalLift)+'px');
+ const center = Number(cover.dataset.centerX)-detail.offsetLeft;
+ const width = parseFloat(detail.style.getPropertyValue('--connector-width'));
+ detail.style.setProperty('--connector-center',center+'px');
+ detail.style.setProperty('--connector-left',center-width/2+'px');
+}
+
+function finishOpeningBookDetail() {
+ delete stage.dataset.cueOpening;
+ delete detail.dataset.lineHidden;
+ delete detail.dataset.opening;
+ recommendationGuide.style.removeProperty('visibility');
+ cancelDetailMotion();
+ detail.inert = false;
+ stage.dataset.phase = 'detail';
 }
 
 function alignCovers() {
  if (!getBookCovers().length) return;
+ stage.dataset.fitLayout = '';
+ detailBudgetWidth = 0;
  layoutBookGroup();
- if (activeCover && !detail.hidden) layoutBookDetail(activeCover);
+ if (activeCover && !detail.hidden) {
+  layoutBookDetail(activeCover);
+  if (stage.hasAttribute('data-cue-opening') || detail.hasAttribute('data-opening')) {
+   detailRevision++;
+   finishOpeningBookDetail();
+  }
+ } else if (stage.dataset.phase === 'collection') {
+  moveBookCue(hoveredCover);
+ }
+ stage.getBoundingClientRect();
+ delete stage.dataset.fitLayout;
 }
 
 function finishBookTransitions(...elements) {
@@ -1293,52 +1466,90 @@ function finishBookTransitions(...elements) {
 
 async function showBookDetail(cover,book,theme,keyboard) {
  const phase = stage.dataset.phase;
- if (phase !== 'collection' && !phase.startsWith('detail')) return;
- if (activeCover === cover && phase !== 'detail-exit') return;
- const firstOpen = phase === 'collection' || phase === 'detail-exit';
+ if ((phase !== 'collection' && phase !== 'detail') || activeCover === cover) return;
+ const firstOpen = phase === 'collection';
+ const animated = !reduced.matches;
  const revision = ++detailRevision;
+ cancelDetailMotion();
+ if (firstOpen && animated) {
+  moveBookCue(cover);
+  stage.dataset.cueOpening = '';
+  // Keep the guide paintable while its text fades independently of the cue.
+  recommendationGuide.style.visibility = 'visible';
+  animateDetail(recommendationGuide,[{opacity:1},{opacity:0}],150);
+ }
  stage.dataset.phase = 'detail-enter';
  activeCover?.setAttribute('aria-pressed','false');
  activeCover = cover;
  cover.setAttribute('aria-pressed','true');
  detail.inert = true;
- detail.classList.remove('is-visible');
- await finishBookTransitions(detail);
- if (revision !== detailRevision) return;
- get('detail-context').textContent = theme.name + ' 추천 · 갈피의 가상 도서';
- get('detail-title').textContent = book.title;
- get('detail-author').textContent = book.author;
- get('detail-meta').textContent = book.genre;
- get('detail-minutes').textContent = book.minutes;
- get('detail-time').setAttribute('aria-label',book.minutes + '분');
- get('detail-copy').textContent = book.description;
- get('detail-reason').textContent = book.reason;
- get('detail-keywords').textContent = book.keywords.join(' · ');
- groupSelectedBook(cover,book);
- detail.hidden = false;
- layoutBookDetail(cover);
- await finishBookTransitions(...getBookCovers());
- if (revision !== detailRevision) return;
- detail.classList.add('is-visible');
- detail.inert = false;
- stage.dataset.phase = 'detail';
- if (keyboard) get('detail-title').focus({preventScroll:true});
- const detailTop = detail.getBoundingClientRect().top;
- if (shelf.dataset.detailLayout === 'below' && (firstOpen || keyboard) && detailTop > innerHeight - 110) {
-  window.scrollBy({top:detailTop-Math.max(siteHeader.offsetHeight+12,innerHeight*.45),behavior:reduced.matches?'instant':'smooth'});
+ if (!firstOpen) {
+  layoutBookDetail(cover);
+  if (animated) {
+   await Promise.allSettled(detailContent.map(node=>animateDetail(node,[{opacity:1},{opacity:0}],105).finished));
+   if (revision !== detailRevision) return;
+   cancelDetailMotion();
+  }
  }
+ renderBookDetail(detail,book,theme);
+ detail.hidden = false;
+ if (firstOpen && animated) {
+  detail.dataset.opening = '';
+  detail.dataset.lineHidden = '';
+ }
+ if (firstOpen) layoutBookGroup();
+ layoutBookDetail(cover);
+ detail.classList.add('is-visible');
+ if (animated && firstOpen) {
+  await Promise.allSettled(detailMotion.map(animation=>animation.finished));
+  if (revision !== detailRevision) return;
+  recommendationGuide.style.removeProperty('visibility');
+  const cueBounds = bookCue.getBoundingClientRect();
+  const stageBounds = stage.getBoundingClientRect();
+  const x = Number(cover.dataset.centerX)-8;
+  const y = recommendationGuide.offsetTop;
+  const shaftScale = parseFloat(detail.style.getPropertyValue('--connector-height'))/12;
+  const from = 'translate('+(cueBounds.left-stageBounds.left)+'px,'+(cueBounds.top-stageBounds.top)+'px)';
+  await Promise.allSettled([
+   animateDetail(bookCue,[{transform:from},{transform:'translate('+x+'px,'+(y-2*shaftScale)+'px) scaleY('+shaftScale+')'}],220).finished,
+   animateDetail(bookCueTip,[{opacity:1},{opacity:0}],190).finished,
+   finishBookTransitions(...getBookCovers())
+  ]);
+  if (revision !== detailRevision) return;
+  delete stage.dataset.cueOpening;
+  delete detail.dataset.lineHidden;
+  const center = detail.style.getPropertyValue('--connector-center');
+  animateDetail(bookRule,[
+   {clipPath:'inset(0 calc(100% - '+center+') 0 '+center+')'},{clipPath:'inset(0)'}
+  ],350);
+ }
+ if (animated) {
+  if (firstOpen) {
+   await new Promise(resolve=>setTimeout(resolve,235));
+   if (revision !== detailRevision) return;
+  }
+  const frames = firstOpen ? [{opacity:0,clipPath:'inset(0 0 100% 0)'},{opacity:1,clipPath:'inset(0)'}]
+   : [{opacity:0},{opacity:1}];
+  await Promise.allSettled(detailContent.map(node=>animateDetail(node,frames,firstOpen ? 320 : 180).finished));
+  if (revision !== detailRevision) return;
+ }
+ finishOpeningBookDetail();
+ if (keyboard) get('detail-title').focus({preventScroll:true});
 }
 
 function clearBookDetail() {
  detailRevision++;
+ cancelDetailMotion();
+ hoveredCover = null;
+ delete stage.dataset.cueOpening;
+ delete detail.dataset.opening;
+ delete detail.dataset.lineHidden;
+ recommendationGuide.style.removeProperty('visibility');
  activeCover?.setAttribute('aria-pressed','false');
  activeCover = null;
  detail.inert = true;
  detail.hidden = true;
  detail.classList.remove('is-visible');
- releaseBookGroup();
- delete shelf.dataset.detailLayout;
- stage.style.removeProperty('--detail-height');
 }
 
 async function restoreBookGroup() {
@@ -1351,10 +1562,9 @@ async function restoreBookGroup() {
  await finishBookTransitions(detail);
  if (revision !== detailRevision) return;
  clearBookDetail();
- const closingRevision = detailRevision;
- await finishBookTransitions(...getBookCovers());
- if (closingRevision !== detailRevision) return;
  stage.dataset.phase = 'collection';
+ layoutBookGroup();
+ moveBookCue(null);
  cover.focus({preventScroll:true});
  const bounds = cover.getBoundingClientRect();
  if (bounds.bottom > innerHeight || bounds.top < siteHeader.offsetHeight) {
@@ -2011,31 +2221,374 @@ get('reset').addEventListener('click',() => {
  picked?.focus({preventScroll:true});
 });
 addEventListener('resize',alignCovers);
+visualViewport?.addEventListener('resize',alignCovers);
+document.fonts.ready.then(alignCovers);
+new ResizeObserver(alignCovers).observe(siteHeader);
 
-const appChoices = [...document.querySelectorAll('[data-app-screen]')];
+const appScreens = [
+ {title:'홈',description:'오늘의 이야기를 만나는 여정이 시작됩니다.',image:'홈.png'},
+ {title:'키워드 선택',description:'지금의 마음에 맞는 서랍을 열어봅니다.',image:'감정선택1-1.png'},
+ {title:'세부 항목 선택',description:'지금의 마음을 조금 더 구체적으로 살펴봅니다.',image:'감정선택1-2.png',darkFrame:true},
+ {title:'추천 조건 선택',description:'나에게 맞는 이야기의 조건을 설정합니다.',image:'screen-mood.png'},
+ {title:'이야기를 찾는 중',description:'당신의 마음에 어울리는 이야기를 찾습니다.',image:'찾는중.png'},
+ {title:'이야기 발견',description:'지금의 나에게 필요한 한 권을 만납니다.',image:'찾음.png'},
+ {title:'읽기',description:'이야기 속에서 잠시 나만의 시간을 보냅니다.',image:'읽기.png'},
+ {title:'완독',description:'짧은 이야기 한 편을 끝까지 읽는 즐거움.',image:'screen-finished.png'},
+ {title:'리워드',description:'쌓아온 독서의 시간이 작은 보상으로 돌아옵니다.',image:'screen-reward.png',darkFrame:true},
+ {title:'감상 기록',description:'이야기가 남긴 감정과 생각을 기록합니다.',image:'기록.png'},
+ {title:'나의 이야기 보관함',description:'읽어온 이야기와 지나온 마음을 한곳에 모아둡니다.',image:'screen-library.png'}
+];
+const appPanel = get('app');
+const appLayout = get('app-layout');
+const appDevice = get('app-device');
+const appDarkFrame = get('app-frame-dark');
+const appHomeIndicator = get('app-home-indicator');
+const appDarkFrameReady = appDarkFrame.decode().then(()=>true,()=>false);
+const appSlideTiming = {duration:620,easing:'cubic-bezier(.45,0,.55,1)'};
+const appGallery = get('app-gallery');
+const appViewport = get('app-viewport');
+const appQueue = get('app-queue');
+const appProgress = get('app-progress');
+const appCaption = get('app-caption');
+const appViewportClip = get('app-viewport-clip');
+const appQueueClip = get('app-queue-clip');
+const appFrameOutline = get('app-frame-outline');
+const compactApp = matchMedia('(max-width:760px),(orientation:portrait) and (max-width:1024px)');
+const appLastStep = appScreens.length-1;
+const formatStep = index=>String(index+1).padStart(2,'0');
 let appStep = 0;
-let appScreenRequest = 0;
-async function showAppStep(step) {
- const request = ++appScreenRequest;
- if (step === appStep) return;
- const choice = appChoices[step];
- const name = choice.querySelector('.app-feature-name').textContent;
- const image = new Image();
- image.src = media('../assets/app/'+choice.dataset.appScreen);
- image.alt = name+' 화면';
- try {
-  await image.decode();
- } catch {
+let appTravel = {width:0, first:0, pitch:0};
+let appMoving = false;
+let appMotion = [];
+let appWheelAt = -Infinity;
+let appWheelCaptured = false;
+let appPointer = null;
+
+function createAppSlide(slide,screen) {
+ if (screen.image) {
+  const image = new Image();
+  image.src = media('../assets/app/'+screen.image);
+  image.alt = '';
+  image.draggable = false;
+  slide.append(image);
+ } else {
+  slide.textContent = screen.title;
+ }
+ return slide;
+}
+
+const appSlides = appScreens.map((screen,index)=>{
+ const slide = createAppSlide(document.createElement('button'),screen);
+ slide.className = 'app-slide';
+ slide.type = 'button';
+ slide.dataset.appScreen = index;
+ slide.setAttribute('aria-label',formatStep(index)+' '+screen.title+' 화면 보기');
+ slide.addEventListener('click',event=>{
+  if (event.detail===0) void showAppStep(index);
+ });
+ appQueue.append(slide);
+ return slide;
+});
+const viewportSlides = appScreens.map(screen=>{
+ const slide = createAppSlide(document.createElement('div'),screen);
+ slide.className = 'app-viewport-slide';
+ appViewport.append(slide);
+ return slide;
+});
+const appImageReady = viewportSlides.map((slide,index)=>Promise.all(
+ [slide,appSlides[index]].map(async node=>{
+  const image = node.querySelector('img');
+  if (!image) return;
+  try {
+   await image.decode();
+  } catch {
+   node.textContent = appScreens[index].title;
+  }
+ })
+));
+
+const appButtons = appScreens.map((screen,index)=>{
+ const button = document.createElement('button');
+ button.type = 'button';
+ button.textContent = formatStep(index);
+ button.title = screen.title;
+ button.setAttribute('aria-label',formatStep(index)+' '+screen.title);
+ button.addEventListener('click',()=>showAppStep(index));
+ appProgress.append(button);
+ return button;
+});
+
+function appSlidePosition(index, step) {
+ if (index < step) return -appTravel.width;
+ if (index === step) return 0;
+ return appTravel.first + (index-step-1)*appTravel.pitch;
+}
+
+function appTransform(x) {
+ return 'translateX('+x+'px)';
+}
+
+function positionAppSlides() {
+ const galleryLeft = appGallery.getBoundingClientRect().left;
+ for (const [index,slide] of appSlides.entries()) {
+  const position = appSlidePosition(index,appStep);
+  slide.style.transform = appTransform(position);
+  slide.style.opacity = '.52';
+  slide.style.visibility = index <= appStep ? 'hidden' : 'visible';
+  slide.disabled = appMoving || index <= appStep;
+  slide.tabIndex = galleryLeft+position < innerWidth ? 0 : -1;
+  viewportSlides[index].hidden = index !== appStep;
+ }
+}
+
+function measureApp() {
+ const frame = appDevice.getBoundingClientRect();
+ const layout = appLayout.getBoundingClientRect();
+ const frameStyle = getComputedStyle(appDevice);
+ const fraction = name=>parseFloat(frameStyle.getPropertyValue(name))/100;
+ const screenLeft = frame.width*fraction('--screen-left');
+ const screenInsetTop = frame.height*fraction('--screen-top');
+ const left = frame.left-layout.left+screenLeft;
+ const screenTop = frame.top+screenInsetTop;
+ const width = frame.width*(1-fraction('--screen-left')-fraction('--screen-right'));
+ const height = frame.height*(1-fraction('--screen-top')-fraction('--screen-bottom'));
+ const frameRight = width+frame.width*fraction('--screen-right');
+ const gap = compactApp.matches ? 18 : Math.max(24,Math.min(40,innerWidth*.017));
+ appTravel = {width,first:frameRight+gap,pitch:width+gap};
+ appLayout.style.setProperty('--app-gallery-left',left+'px');
+ appLayout.style.setProperty('--app-gallery-top',screenTop-layout.top+'px');
+ appLayout.style.setProperty('--app-screen-height',height+'px');
+ appLayout.style.setProperty('--app-screen-width',width+'px');
+ const corner = width*.066;
+ function screenOutline(x,y,inset=0) {
+  const right = x+width-inset;
+  const bottom = y+height-inset;
+  const radius = Math.max(0,corner-inset);
+  x += inset;
+  y += inset;
+  return `M${x} ${y}H${right}V${bottom-radius}Q${right} ${bottom} ${right-radius} ${bottom}
+   H${x+radius}Q${x} ${bottom} ${x} ${bottom-radius}Z`;
+ }
+ appViewportClip.setAttribute('d',screenOutline(0,0));
+ // Overlap the frame's inner lip with the viewport so fractional clip edges cannot expose the backing.
+ const seamOverlap = 1 / (window.devicePixelRatio || 1);
+ appFrameOutline.setAttribute('d',`M0 0H${frame.width}V${frame.height}H0Z ${screenOutline(screenLeft,screenInsetTop,seamOverlap)}`);
+ appQueueClip.setAttribute('x',frameRight);
+ appQueueClip.setAttribute('width',innerWidth);
+ appQueueClip.setAttribute('height',height);
+ if (appMoving) appMotion.forEach(animation=>animation.cancel());
+ positionAppSlides();
+}
+
+function renderAppCaption() {
+ const screen = appScreens[appStep];
+ get('app-count').textContent = formatStep(appStep)+' / '+appScreens.length;
+ get('app-title').textContent = screen.title;
+ get('app-description').textContent = screen.description;
+ appButtons.forEach((button,index)=>{
+  button.classList.toggle('is-past',index<appStep);
+  button.setAttribute('aria-pressed',String(index===appStep));
+ });
+}
+
+async function showAppStep(step, animate = true) {
+ if (step < 0 || step > appLastStep || step === appStep || appMoving) return;
+ appMoving = true;
+ await appImageReady[step];
+ const previous = appStep;
+ const wasDark = appDevice.hasAttribute('data-dark-frame');
+ const darkFrame = Boolean(appScreens[step].darkFrame && await appDarkFrameReady);
+ appDevice.toggleAttribute('data-dark-frame',darkFrame);
+ if (appQueue.contains(document.activeElement)) appButtons[step].focus({preventScroll:true});
+ appStep = step;
+ renderAppCaption();
+ if (!animate || reduced.matches) {
+  appMoving = false;
+  positionAppSlides();
   return;
  }
- if (request !== appScreenRequest) return;
- image.style.setProperty('--entry',step>appStep?'16%':'-16%');
- get('app-window').replaceChildren(image);
- appStep = step;
- for (const [index,item] of appChoices.entries()) item.setAttribute('aria-pressed',String(index===step));
- get('app-status').textContent = name;
+ positionAppSlides();
+ const forward = step > previous;
+ const direction = forward ? 1 : -1;
+ // Overlap the two opaque layers by a subpixel to avoid a raster seam on fractional widths.
+ const width = Math.max(0,appTravel.width-.75);
+ function moveSlide(slide,start,end,fromOpacity=1,toOpacity=1,approach=0) {
+  slide.style.visibility = 'visible';
+  const frames = [{transform:appTransform(start),opacity:fromOpacity}];
+  if (approach) frames.push({transform:appTransform(approach),opacity:fromOpacity,offset:.28});
+  frames.push(
+   {transform:appTransform(end),opacity:toOpacity}
+  );
+  return slide.animate(frames,appSlideTiming);
+ }
+ viewportSlides[previous].hidden = false;
+ appMotion = [
+  moveSlide(viewportSlides[previous],0,-direction*width),
+  moveSlide(viewportSlides[step],direction*width,0)
+ ];
+ if (wasDark !== darkFrame) {
+  const from = Number(wasDark);
+  const to = Number(darkFrame);
+  appMotion.push(
+   appDarkFrame.animate([{opacity:from},{opacity:to}],appSlideTiming),
+   appHomeIndicator.animate([{opacity:1-from},{opacity:1-to}],appSlideTiming)
+  );
+ }
+ if (forward) {
+  const source = appSlidePosition(step,previous);
+  const skipped = step-previous>1;
+  appMotion.push(moveSlide(appSlides[step],source,0,.52,.52,skipped ? appTravel.first : 0));
+  for (let index=previous+1;index<step;index++) {
+   appMotion.push(moveSlide(appSlides[index],appSlidePosition(index,previous),0,.52,0));
+  }
+ }
+ else appMotion.push(moveSlide(appSlides[previous],0,appSlidePosition(previous,step),.52,.52));
+ for (let index = step+1; index < appSlides.length; index++) {
+  if (index === previous) continue;
+  const end = appSlidePosition(index,step);
+  const appeared = index < previous;
+  const start = appeared ? appTravel.first : appSlidePosition(index,previous);
+  appMotion.push(moveSlide(appSlides[index],start,end,appeared ? 0 : .52,.52));
+ }
+ appCaption.animate([{opacity:0},{opacity:1}],{duration:230,easing:'ease-out'});
+ Promise.allSettled(appMotion.map(animation=>animation.finished)).then(()=>{
+  appMoving = false;
+  appMotion = [];
+  positionAppSlides();
+ });
 }
-appChoices.forEach((choice,index)=>choice.addEventListener('click',()=>showAppStep(index)));
+
+renderAppCaption();
+measureApp();
+const appObserver = new ResizeObserver(measureApp);
+appObserver.observe(appDevice);
+appObserver.observe(appLayout);
+compactApp.addEventListener('change',measureApp);
+
+// Only a fresh gesture while APP is the current section can change its selection.
+addEventListener('wheel',event=>{
+ if (compactApp.matches || event.ctrlKey || event.metaKey || event.shiftKey ||
+     Math.abs(event.deltaX) >= Math.abs(event.deltaY) ||
+     document.documentElement.matches('.hero-locked,.is-section-jump') ||
+     sectionIndex.dataset.state !== 'stowed') return;
+ const delta = event.deltaY * (event.deltaMode === 1 ? 16 : event.deltaMode === 2 ? innerHeight : 1);
+ const appTop = sectionDestination(appPanel);
+ const position = scrollY;
+ const now = performance.now();
+ const newGesture = now-appWheelAt>170;
+ appWheelAt = now;
+ const rail = appGallery.getBoundingClientRect();
+ const edge = innerHeight*.1;
+ const overRail = Math.abs(position-appTop)<=4 && event.clientY>=Math.max(edge,rail.top)
+  && event.clientY<=Math.min(innerHeight-edge,rail.bottom)
+  && event.clientX>=appDevice.getBoundingClientRect().left && event.clientX<=rail.right;
+ if (!overRail) {
+  if (appWheelCaptured && appMoving) appMotion.forEach(animation=>animation.cancel());
+  appWheelCaptured = false;
+  return;
+ }
+ if (newGesture) appWheelCaptured = false;
+ if (appWheelCaptured || appMoving) {
+  if (event.cancelable) event.preventDefault();
+  return;
+ }
+ if (!newGesture) return;
+ if (delta<0 && appStep===0 || delta>0 && appStep===appLastStep) return;
+ if (!event.cancelable) return;
+ event.preventDefault();
+ appWheelCaptured = true;
+ showAppStep(appStep+Math.sign(delta));
+},{passive:false});
+
+addEventListener('scroll',()=>{
+ if (Math.abs(scrollY-sectionDestination(appPanel))<=4) return;
+ appWheelCaptured = false;
+ if (appMoving) appMotion.forEach(animation=>animation.cancel());
+},{passive:true});
+
+appGallery.addEventListener('pointerdown',event=>{
+ if (!event.isPrimary || event.button !== 0) return;
+ const card = event.target.closest('[data-app-screen]');
+ appPointer = {id:event.pointerId,x:event.clientX,y:event.clientY,card,moved:false};
+ if (event.pointerType !== 'mouse') appGallery.setPointerCapture(event.pointerId);
+});
+addEventListener('pointermove',event=>{
+ if (event.pointerId===appPointer?.id && Math.hypot(event.clientX-appPointer.x,event.clientY-appPointer.y)>9) appPointer.moved=true;
+});
+addEventListener('pointerup',event=>{
+ if (event.pointerId !== appPointer?.id) return;
+ const {x,y,card,moved} = appPointer;
+ appPointer = null;
+ const dx = event.clientX-x;
+ const dy = event.clientY-y;
+ if (event.pointerType !== 'mouse' && Math.abs(dx)>35 && Math.abs(dx)>Math.abs(dy)*1.25) {
+  void showAppStep(appStep-Math.sign(dx));
+ } else if (!moved && Math.hypot(dx,dy)<=9 && card?.contains(document.elementFromPoint(event.clientX,event.clientY))) {
+  void showAppStep(Number(card.dataset.appScreen));
+ }
+});
+addEventListener('pointercancel',event=>{if (event.pointerId===appPointer?.id) appPointer=null;});
+
+const places = [
+ {x:34,y:43,symbol:'☀',category:'채광',name:'장소 01',feature:'채광이 좋은 자리',description:'빛이 들어오는 독서 환경을 살펴보는 임시 항목입니다.',keywords:['채광','창가']},
+ {x:67,y:37,symbol:'♪',category:'소리',name:'장소 02',feature:'소리가 잔잔한 자리',description:'주변 소리를 기준으로 독서 환경을 살펴보는 임시 항목입니다.',keywords:['소리','고요함']},
+ {x:57,y:71,symbol:'◇',category:'자리',name:'장소 03',feature:'편하게 머무는 자리',description:'좌석을 기준으로 독서 환경을 살펴보는 임시 항목입니다.',keywords:['자리','좌석']}
+];
+const placePhoto = get('place-photo');
+let activePlace = -1;
+let placeFade;
+const placePins = places.map((place,index)=>{
+ const button = document.createElement('button');
+ button.className = 'place-pin';
+ button.type = 'button';
+ button.textContent = place.symbol;
+ button.setAttribute('aria-label',place.name+' '+place.category);
+ button.setAttribute('aria-controls','place-card');
+ button.style.setProperty('--pin-x',place.x+'%');
+ button.style.setProperty('--pin-y',place.y+'%');
+ button.addEventListener('click',()=>selectPlace(index));
+ let touchStart;
+ button.addEventListener('pointerdown',event=>{
+  if (event.pointerType === 'touch') touchStart = {id:event.pointerId,x:event.clientX,y:event.clientY};
+ });
+ button.addEventListener('pointercancel',()=>{touchStart = null;});
+ button.addEventListener('pointerup',event=>{
+  if (event.pointerId !== touchStart?.id) return;
+  const distance = Math.hypot(event.clientX-touchStart.x,event.clientY-touchStart.y);
+  touchStart = null;
+  if (distance < 10) selectPlace(index);
+ });
+ get('place-map').append(button);
+ return button;
+});
+
+function selectPlace(index, animate = true) {
+ if (index === activePlace) return;
+ activePlace = index;
+ const place = places[index];
+ placePins.forEach((pin,slot)=>pin.setAttribute('aria-pressed',String(slot===index)));
+ get('place-category').textContent = place.category;
+ get('place-name').textContent = place.name;
+ get('place-feature').textContent = place.feature;
+ get('place-description').textContent = place.description;
+ get('place-keywords').replaceChildren(...place.keywords.map(keyword=>{
+  const item = document.createElement('li');
+  item.textContent = keyword;
+  return item;
+ }));
+ if (place.image) {
+  const image = new Image();
+  image.src = media(place.image);
+  image.alt = place.name;
+  placePhoto.replaceChildren(image);
+ } else {
+  placePhoto.textContent = place.name+' 이미지 준비 중';
+ }
+ placeFade?.cancel();
+ if (animate && !reduced.matches) placeFade = placePhoto.animate([{opacity:.5},{opacity:1}],{duration:230,easing:'ease-out'});
+}
+selectPlace(0,false);
+
 
 const filmPlayer = get('film-player');
 let filmStartTimer = 0;
