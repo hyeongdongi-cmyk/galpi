@@ -92,6 +92,8 @@ def build(output, style_board_output, encoded_video):
     media_files = {url: data for url, data in packages.items() if not data.startswith("data:font/")}
     payload = json.dumps(media_files, ensure_ascii=False, separators=(",", ":")).replace("<", "\\u003c")
     landing = read_page("mood-draft", packages).replace(font_link, f"<style>\n{font_css}</style>", 1)
+    favicon = "../assets/logo/galpi-symbol.png"
+    landing = landing.replace(f'href="{favicon}"', f'href="{packages[favicon]}"', 1)
     catalog_json = json.dumps(catalog, ensure_ascii=False).replace("<", "\\u003c")
     landing = landing.replace('<script src="book-catalog.js"></script>', f"<script>const BOOK_CATALOG = {catalog_json};</script>", 1)
     landing = landing.replace("</head>", MEDIA_BOOT.replace("__PAYLOAD__", payload) + "</head>", 1)
